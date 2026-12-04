@@ -237,6 +237,64 @@ def _cmd_report(args: argparse.Namespace) -> int:
     return EXIT_POLICY if reasons else EXIT_OK
 
 
+def _load_json(path: str) -> dict[str, Any]:
+    data = json.loads(Path(path).read_text(encoding="utf-8"))
+    if not isinstance(data, dict):
+        raise ValueError(f"{path}: expected a JSON object")
+    return data
+
+
+def _cmd_diff(args: argparse.Namespace) -> int:
+    from .diff import compare, new_risk, to_markdown
+
+    try:
+        old_sbom, new_sbom = _load_json(args.old), _load_json(args.new)
+        old_rep = _load_json(args.old_report) if args.old_report else None
+        new_rep = _load_json(args.new_report) if args.new_report else None
+    except (OSError, ValueError) as exc:
+        print(f"error: cannot read input: {exc}", file=sys.stderr)
+        return EXIT_ERROR
+    if (old_rep is None) != (new_rep is None):
+        print("error: give both --old-report and --new-report, or neither", file=sys.stderr)
+        return EXIT_ERROR
+    if args.fail_on_new != "none" and old_rep is None:
+        print("error: --fail-on-new needs --old-report and --new-report", file=sys.stderr)
+        return EXIT_ERROR
+
+    d = compare(old_sbom, new_sbom, old_rep, new_rep)
+    md = to_markdown(d, Path(args.old).name if not args.old_name else args.old_name,
+                     Path(args.new).name if not args.new_name else args.new_name)
+    if args.markdown:
+        Path(args.markdown).write_text(md, encoding="utf-8")
+    else:
+        print(md, end="")
+    if args.json:
+        Path(args.json).write_text(json.dumps(asdict(d), indent=2) + "\n", encoding="utf-8")
+    blocking = new_risk(d, args.fail_on_new)
+    for f in blocking:
+        sev = f.get("severity", "")
+        print(f"POLICY FAIL: introduces {f['id']} in {f['component']} ({sev})", file=sys.stderr)
+    return EXIT_POLICY if blocking else EXIT_OK
+
+
+def _cmd_sign(args: argparse.Namespace) -> int:
+    from .signing import SigningError, sign, verify
+
+    try:
+        for f in args.files:
+            if args.cmd == "sign":
+                print(f"signed: {sign(Path(f), Path(args.key))}", file=sys.stderr)
+            elif verify(Path(f), Path(args.key)):
+                print(f"verified: {f}", file=sys.stderr)
+            else:
+                print(f"FAIL: signature does not match {f}", file=sys.stderr)
+                return EXIT_INTEGRITY
+    except SigningError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return EXIT_ERROR
+    return EXIT_OK
+
+
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(prog="qsp", description="QNX security pipeline")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -276,6 +334,28 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("--fail-on-hardening", choices=("none", "medium", "high"), default=None,
                    help="exit 3 on hardening findings at this severity or worse")
     r.set_defaults(func=_cmd_report)
+
+    d = sub.add_parser("diff", help="compare two builds: component changes, vulnerabilities introduced/fixed")
+    d.add_argument("old", help="previous SBOM (sbom.cdx.json)")
+    d.add_argument("new", help="new SBOM")
+    d.add_argument("--old-report", help="previous report.json, to compare vulnerabilities")
+    d.add_argument("--new-report", help="new report.json")
+    d.add_argument("--old-name", help="label for the previous build (default: file name)")
+    d.add_argument("--new-name", help="label for the new build")
+    d.add_argument("--markdown", help="write Markdown here instead of printing it")
+    d.add_argument("--json", help="also write the comparison as JSON")
+    d.add_argument("--fail-on-new", choices=FAIL_LEVELS, default="none",
+                   help="exit 3 if the new build introduces findings at this level (kev = known-exploited)")
+    d.set_defaults(func=_cmd_diff)
+
+    for name, helptext, keyhelp in (
+        ("sign", "sign files (SBOM, report) with an EC or RSA private key", "private key (PEM)"),
+        ("verify", "verify FILE.sig signatures with the public key", "public key (PEM)"),
+    ):
+        g = sub.add_parser(name, help=helptext)
+        g.add_argument("--key", required=True, help=keyhelp)
+        g.add_argument("files", nargs="+", help="files to sign or verify")
+        g.set_defaults(func=_cmd_sign)
     args = p.parse_args(argv)
     return int(args.func(args))
 

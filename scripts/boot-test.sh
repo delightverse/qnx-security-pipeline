@@ -12,6 +12,11 @@
 #   QSP_BOOT_TIMEOUT   seconds to wait for the tests to finish (default: 300)
 #   QSP_QEMU_CPU       QEMU CPU model (default: Haswell; emulated, works without KVM)
 #   QSP_QEMU_ACCEL     QEMU accelerator (default: tcg)
+#   QSP_QEMU           QEMU binary (default: qemu-system-x86_64)
+#   QSP_QEMU_MACHINE   machine arguments (default: "-machine pc,accel=$QSP_QEMU_ACCEL -cpu $QSP_QEMU_CPU")
+#   QSP_QEMU_DISK_IF   disk interface (default: ide)
+#   Other targets, e.g. aarch64 (untested here; match your mkqnximage image):
+#     QSP_QEMU=qemu-system-aarch64 QSP_QEMU_MACHINE="-machine virt -cpu cortex-a57" QSP_QEMU_DISK_IF=virtio
 #
 # Outputs in $QSP_OUT: boot-console.log, boot-test.json, boot-test.xml (JUnit).
 # Exit status: 0 all tests passed, 1 a test failed, 2 setup/boot problem.
@@ -42,13 +47,16 @@ project=$(cd "$1" && pwd) || die "project folder not found: $1"
 shift
 
 command -v mkqnximage >/dev/null || die "mkqnximage not found: source qnxsdp-env.sh (qnxenv) first"
-command -v qemu-system-x86_64 >/dev/null || die "qemu-system-x86_64 not found"
+qemu=${QSP_QEMU:-qemu-system-x86_64}
+command -v "$qemu" >/dev/null || die "$qemu not found"
 [[ -d $project/local/snippets ]] || die "$project is not a mkqnximage project (no local/snippets)"
 
 out=${QSP_OUT:-$PWD/out}
 timeout_s=${QSP_BOOT_TIMEOUT:-300}
 cpu=${QSP_QEMU_CPU:-Haswell}
 accel=${QSP_QEMU_ACCEL:-tcg}
+read -r -a machine <<< "${QSP_QEMU_MACHINE:--machine pc,accel=$accel -cpu $cpu}"
+disk_if=${QSP_QEMU_DISK_IF:-ide}
 mkdir -p "$out"
 out=$(cd "$out" && pwd)
 
@@ -89,9 +97,9 @@ done
 # 3. Boot headless. snapshot=on keeps the disk image unchanged by the test boot.
 log="$out/boot-console.log"
 : > "$log"
-echo "Booting QNX in QEMU (cpu=$cpu, accel=$accel, timeout ${timeout_s}s) ..."
-qemu-system-x86_64 -machine pc,accel="$accel" -cpu "$cpu" -smp 2 -m 1G \
-  -drive file="$project/output/disk-qemu.vmdk",if=ide,id=drv0,snapshot=on \
+echo "Booting QNX in QEMU ($qemu ${machine[*]}, timeout ${timeout_s}s) ..."
+"$qemu" "${machine[@]}" -smp 2 -m 1G \
+  -drive "file=$project/output/disk-qemu.vmdk,if=$disk_if,id=drv0,snapshot=on" \
   -nic none \
   -object rng-random,filename=/dev/urandom,id=rng0 -device virtio-rng-pci,rng=rng0 \
   -display none -monitor none -serial file:"$log" \

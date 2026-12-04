@@ -1,0 +1,39 @@
+# GitLab CI template: build, boot-test and audit a QNX image.
+# Include it from your .gitlab-ci.yml and run it on a runner tagged "qnx" that has the
+# QNX SDP, QEMU and Grype installed:
+#
+#   include:
+#     - remote: https://raw.githubusercontent.com/delightverse/qnx-security-pipeline/<commit-sha>/ci-templates/gitlab-qnx-audit.yml
+#   variables:
+#     QNX_SDP: /opt/qnx/qnx805
+#     QNX_IMAGE_PROJECT: /home/gitlab-runner/qnx-image
+#
+# Results: the HTML report as an artifact, boot tests in the merge-request test
+# widget (JUnit), and the SBOM as a CycloneDX report.
+variables:
+  QSP_REF: main            # pin a commit SHA for reproducible audits
+  QSP_OUT: qsp-out
+
+qnx-audit:
+  stage: test
+  tags: [qnx]
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+  script:
+    - git clone --quiet https://github.com/delightverse/qnx-security-pipeline.git qsp
+    - git -C qsp checkout --quiet "$QSP_REF"
+    - source "$QNX_SDP/qnxsdp-env.sh"
+    # Boot test: bakes the test programs into the image, boots it in QEMU and reads the
+    # results from the serial console. Replace the sample tests with your own.
+    - make -C qsp/tests/qnx
+    - QSP_OUT="$QSP_OUT" qsp/scripts/boot-test.sh "$QNX_IMAGE_PROJECT" qsp/out/qnx-tests/x86_64/*
+    - qsp/scripts/audit-image.sh "$QNX_IMAGE_PROJECT" "$QSP_OUT"
+  artifacts:
+    when: always
+    expire_in: 90 days
+    paths:
+      - $QSP_OUT/
+    reports:
+      junit: $QSP_OUT/boot-test.xml
+      cyclonedx: $QSP_OUT/sbom.cdx.json
