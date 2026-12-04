@@ -13,6 +13,7 @@ from typing import Any
 from . import __version__
 from .buildfile import Entry
 from .packages import Package, PackageIndex, sha256_hex, sha512_b64
+from .signatures import SigResult, verify_package
 from .versions import Resolved, cpe_for, resolve
 
 QNX_SUPPLIER = "BlackBerry Limited (QNX)"
@@ -42,6 +43,7 @@ class Analysis:
     counts: dict[str, int]
     unparsed: list[Entry]
     warnings: list[str]
+    signatures: dict[str, SigResult] = field(default_factory=dict)
 
 
 def _find_host(entry: Entry, bases: tuple[Path, ...], target: Path, arch: str) -> Path | None:
@@ -60,7 +62,8 @@ def _find_host(entry: Entry, bases: tuple[Path, ...], target: Path, arch: str) -
 
 
 def analyse(
-    entries: list[Entry], index: PackageIndex, build_dir: Path, arch: str, project_dir: Path | None = None
+    entries: list[Entry], index: PackageIndex, build_dir: Path, arch: str, project_dir: Path | None = None,
+    verify_signatures: bool = False, trusted_keys: frozenset[str] = frozenset(),
 ) -> Analysis:
     """project_dir is the mkqnximage project (default: two levels above output/build)."""
     target = index.sdp_root / "target" / "qnx"
@@ -102,16 +105,24 @@ def analyse(
         if use.package.is_third_party:
             use.resolved = resolve(use.package, [Path(f.host_path) for f in use.files])
 
+    signatures: dict[str, SigResult] = {}
+    if verify_signatures:
+        for pid, use in packages.items():
+            r = verify_package(index.sdp_root, use.package.meta_dir)
+            if trusted_keys and r.status == "valid" and r.key_fingerprint not in trusted_keys:
+                r = SigResult("untrusted", r.key_fingerprint, "signed by a key not in the trusted list")
+            signatures[pid] = r
+
     for rec in files:
         counts[rec.status] = counts.get(rec.status, 0) + 1
-    return Analysis(files, packages, first_party, counts, unparsed, list(index.warnings))
+    return Analysis(files, packages, first_party, counts, unparsed, list(index.warnings), signatures)
 
 
 def _prop(name: str, value: str) -> dict[str, str]:
     return {"name": f"qsp:{name}", "value": value}
 
 
-def _package_component(use: PackageUse) -> dict[str, Any]:
+def _package_component(use: PackageUse, sig: SigResult | None = None) -> dict[str, Any]:
     pkg = use.package
     statuses = {f.status for f in use.files}
     integrity = "verified" if statuses == {"verified"} else "mismatch"
@@ -121,6 +132,10 @@ def _package_component(use: PackageUse) -> dict[str, Any]:
         _prop("integrity", integrity),
         _prop("file-count", str(len(use.files))),
     ]
+    if sig is not None:
+        props.append(_prop("signature", sig.status))
+        if sig.key_fingerprint:
+            props.append(_prop("signer-key-sha256", sig.key_fingerprint))
     comp: dict[str, Any] = {
         "type": "library",
         "bom-ref": f"pkg:{pkg.id}",
@@ -169,7 +184,7 @@ def _first_party_component(rec: FileRecord) -> dict[str, Any]:
 
 
 def to_cyclonedx(a: Analysis, image_name: str, sdp_label: str) -> dict[str, Any]:
-    components = [_package_component(u) for u in a.packages.values()]
+    components = [_package_component(u, a.signatures.get(pid)) for pid, u in a.packages.items()]
     components += [_first_party_component(r) for r in a.first_party]
     components.sort(key=lambda c: c["bom-ref"])
 

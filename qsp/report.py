@@ -61,6 +61,7 @@ class Report:
     warnings: list[str] = field(default_factory=list)
     scanner: str = ""
     gate: list[str] | None = None  # None: no policy configured; []: passed
+    signatures: dict[str, Any] = field(default_factory=dict)
     policy: str = ""
 
     def counts(self) -> dict[str, int]:
@@ -156,6 +157,7 @@ def build(sbom: dict[str, Any], file_report: dict[str, Any], grype: dict[str, An
         secrets=secrets,
         warnings=[str(w) for w in file_report.get("warnings", [])],
         scanner=_scanner(grype),
+        signatures=dict(file_report.get("signatures") or {}),
     )
 
 
@@ -176,6 +178,12 @@ def policy_violations(r: Report, fail_on: str, fail_on_secrets: bool) -> list[st
     if r.integrity.get("mismatch", 0):
         changed = _n(r.integrity["mismatch"], "file differs", "files differ")
         reasons.append(f"{changed} from QNX package records")
+    sig_problems = len(r.signatures.get("problems", []))
+    if sig_problems:
+        reasons.append(_n(sig_problems, "package record lacks", "package records lack")
+                       + " a valid trusted signature")
+    if len(r.signatures.get("signers", {})) > 1:
+        reasons.append("package records are signed by more than one key")
     if fail_on == "kev":
         n = sum(f.kev for f in r.findings)
         if n:
