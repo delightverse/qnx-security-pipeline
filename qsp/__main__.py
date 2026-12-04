@@ -91,7 +91,8 @@ def _cmd_sbom(args: argparse.Namespace) -> int:
 def _cmd_report(args: argparse.Namespace) -> int:
     from datetime import datetime, timezone
 
-    from .report import build, policy_violations, to_html, to_json
+    from .report import build, policy_violations, to_json
+    from .report_html import render
     from .secrets import scan_files
 
     try:
@@ -107,9 +108,20 @@ def _cmd_report(args: argparse.Namespace) -> int:
     when = datetime.fromtimestamp(int(epoch), timezone.utc) if epoch else datetime.now(timezone.utc)
     stamp = when.strftime("%Y-%m-%d %H:%M UTC")
 
+    reasons = policy_violations(r, args.fail_on, args.fail_on_secrets)
+    configured = args.fail_on != "none" or args.fail_on_secrets
+    r.gate = reasons if configured else None
+    rules = [] if args.fail_on == "none" else [
+        "block on known-exploited vulnerabilities" if args.fail_on == "kev"
+        else f"block on {args.fail_on} or higher, or known-exploited"]
+    if args.fail_on_secrets:
+        rules.append("block on private keys in the image")
+    rules.append("block on files that differ from QNX package records")
+    r.policy = "; ".join(rules) + "." if configured else ""
+
     out = Path(args.output)
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(to_html(r, stamp), encoding="utf-8")
+    out.write_text(render(r, stamp), encoding="utf-8")
     if args.json:
         Path(args.json).write_text(json.dumps(to_json(r), indent=2) + "\n", encoding="utf-8")
 
@@ -124,7 +136,6 @@ def _cmd_report(args: argparse.Namespace) -> int:
     if not_scanned:
         print(f"  not scanned: {', '.join(not_scanned)}", file=sys.stderr)
 
-    reasons = policy_violations(r, args.fail_on, args.fail_on_secrets)
     for reason in reasons:
         print(f"POLICY FAIL: {reason}", file=sys.stderr)
     return EXIT_POLICY if reasons else EXIT_OK

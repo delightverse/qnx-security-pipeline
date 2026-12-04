@@ -8,7 +8,9 @@ import unittest
 from pathlib import Path
 
 from qsp.__main__ import EXIT_OK, EXIT_POLICY, main
-from qsp.report import build, coverage_from_sbom, parse_grype, policy_violations, to_html
+from qsp.remediation import plan, version_key
+from qsp.report import build, coverage_from_sbom, parse_grype, policy_violations
+from qsp.report_html import render
 from qsp.secrets import scan_files
 
 # Synthetic Grype output (invented IDs), shaped like Grype's JSON.
@@ -61,16 +63,37 @@ class ReportTests(unittest.TestCase):
 
     def test_html_escapes_untrusted_text(self) -> None:
         r = build(SBOM, {"counts": {"verified": 3}}, GRYPE, [])
-        page = to_html(r, "2026-01-01 00:00 UTC")
+        page = render(r, "2026-01-01 00:00 UTC")
         self.assertNotIn("<script>alert", page)
         self.assertIn("&lt;script&gt;", page)
         self.assertNotIn("javascript:", page)
+
+    def test_version_order(self) -> None:
+        vs = ["10.6p2", "10.4p1", "10.6", "10.5"]
+        self.assertEqual(sorted(vs, key=version_key), ["10.4p1", "10.5", "10.6", "10.6p2"])
+        self.assertLess(version_key("1.1.1zj"), version_key("1.1.1zk"))
+        self.assertLess(version_key("3.0.9"), version_key("3.0.22"))
+
+    def test_plan_prefers_installed_branch(self) -> None:
+        g = {"matches": [
+            {"vulnerability": {"id": "A", "severity": "High",
+                               "fix": {"versions": ["1.1.1zk", "*3.0.24", "3.5.10"]}},
+             "artifact": {"name": "openssl", "version": "3.0.22"}},
+            {"vulnerability": {"id": "B", "severity": "Low", "fix": {"versions": ["3.0.23", "3.4.8"]}},
+             "artifact": {"name": "openssl", "version": "3.0.22"}},
+            {"vulnerability": {"id": "C", "severity": "Low", "fix": {"versions": []}},
+             "artifact": {"name": "openssl", "version": "3.0.22"}},
+        ]}
+        [up] = plan(parse_grype(g))
+        self.assertEqual(up.target, "3.0.24")
+        self.assertEqual(sorted(f.id for f in up.resolves), ["A", "B"])
+        self.assertEqual([f.id for f in up.unresolved], ["C"])
 
     def test_policy(self) -> None:
         r = build(SBOM, {"counts": {}}, GRYPE, [])
         self.assertEqual(policy_violations(r, "none", False), [])
         self.assertEqual(len(policy_violations(r, "kev", False)), 1)
-        self.assertIn("2 finding(s)", policy_violations(r, "high", False)[0])  # high + KEV
+        self.assertIn("2 findings", policy_violations(r, "high", False)[0])  # high + KEV
 
     def test_secret_detection_and_cli(self) -> None:
         with tempfile.TemporaryDirectory() as d:

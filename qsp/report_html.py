@@ -1,0 +1,554 @@
+"""Render the security report as one self-contained, offline HTML dashboard.
+
+No external scripts, fonts or images. Every value that came from the SBOM or
+the scanner is escaped; only http(s) links are emitted.
+"""
+
+from __future__ import annotations
+
+import html
+import math
+from typing import Any
+
+from .remediation import Upgrade, pick_fix, plan
+from .report import Finding, Report
+
+SEVERITIES = ("critical", "high", "medium", "low", "other")
+SEV_LABEL = {"critical": "Critical", "high": "High", "medium": "Medium", "low": "Low", "other": "Other"}
+
+CSS = """
+:root{
+  --black:#000;--white:#fff;--red:#d7182a;--red-strong:#a50f1f;
+  --bg:#fff;--surface:#f4f4f4;--surface-2:#e9e9e9;--ink:#0d0d0d;--ink-2:#4a4a4a;--line:#d6d6d6;
+  --crit:#8a0012;--high:#d7182a;--med:#9a5b00;--low:#4a5a6a;--other:#767676;--ok:#1f6f43;
+  --focus:#d7182a;
+  --sans:"Segoe UI Variable Text","Segoe UI","SF Pro Text",-apple-system,Ubuntu,Cantarell,"Noto Sans",sans-serif;
+  --mono:"Cascadia Mono","SF Mono","JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+:root[data-theme="dark"]{
+  --bg:#000;--surface:#121212;--surface-2:#1d1d1d;--ink:#f5f5f5;--ink-2:#b3b3b3;--line:#2e2e2e;
+  --crit:#ff8fc8;--high:#ff4d5e;--med:#f2b04a;--low:#a9b8c7;--other:#9a9a9a;--ok:#5fd39a;
+  --focus:#ff4d5e;color-scheme:dark;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#000;--surface:#121212;--surface-2:#1d1d1d;--ink:#f5f5f5;--ink-2:#b3b3b3;--line:#2e2e2e;
+  --crit:#ff8fc8;--high:#ff4d5e;--med:#f2b04a;--low:#a9b8c7;--other:#9a9a9a;--ok:#5fd39a;
+  --focus:#ff4d5e;color-scheme:dark;}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--sans);
+  font-variant-numeric:tabular-nums}
+a{color:inherit;text-decoration-color:var(--red);text-underline-offset:3px}
+a:hover{color:var(--high)}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+code,.id{font-family:var(--mono);font-size:.9em}
+.wrap{max-width:1240px;margin:0 auto;padding:0 24px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* masthead */
+.mast{background:var(--black);color:var(--white);border-bottom:4px solid var(--red)}
+.mast .wrap{display:flex;gap:24px;align-items:center;justify-content:space-between;padding-top:18px;
+  padding-bottom:18px;flex-wrap:wrap}
+.brand{display:flex;gap:14px;align-items:center}
+.mark{width:14px;height:34px;background:var(--red)}
+.brand h1{margin:0;font-size:17px;font-weight:600}
+.brand p{margin:0;color:#bdbdbd;font-size:13px}
+.mast dl{display:flex;gap:28px;margin:0;font-size:13px;flex-wrap:wrap}
+.mast dt{color:#9e9e9e}.mast dd{margin:0;color:#fff}
+.theme{background:transparent;color:#fff;border:1px solid #555;padding:6px 12px;font:inherit;
+  font-size:13px;cursor:pointer}
+.theme:hover{border-color:#fff}
+
+/* verdict */
+.verdict{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:0;border-bottom:1px solid var(--line)}
+.verdict-main{padding:36px 32px 32px 0}
+.status{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:13px;padding:4px 10px;
+  border:2px solid currentColor}
+.status.blocked{color:var(--high)}.status.passed{color:var(--ok)}.status.none{color:var(--ink-2)}
+.verdict h2{font-size:clamp(28px,4vw,44px);line-height:1.08;margin:14px 0 10px;font-weight:700;
+  letter-spacing:-.015em;max-width:18ch}
+.reasons{list-style:none;padding:0;margin:16px 0 0;display:grid;gap:8px}
+.reasons li{display:flex;gap:10px;align-items:baseline}
+.reasons li::before{content:"";flex:none;width:10px;height:10px;background:var(--red);transform:translateY(1px)}
+.verdict p.lede{color:var(--ink-2);max-width:60ch;margin:16px 0 0}
+.verdict-side{border-left:1px solid var(--line);padding:32px 0 32px 32px;display:flex;gap:24px;align-items:center}
+.donut text{fill:var(--ink)}
+.legend{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:14px;min-width:150px}
+.legend li{display:grid;grid-template-columns:12px 1fr auto;gap:10px;align-items:center}
+.sw{width:12px;height:12px}
+
+/* fix first */
+section{border-bottom:1px solid var(--line)}
+section.wrap{padding-top:40px;padding-bottom:40px}
+section.wrap.figs{padding-top:32px;padding-bottom:0;border-bottom:0}
+section>header{display:flex;justify-content:space-between;align-items:end;gap:16px;margin-bottom:18px;
+  flex-wrap:wrap}
+section h3{margin:0;font-size:20px;font-weight:650;letter-spacing:-.005em}
+section header p{margin:4px 0 0;color:var(--ink-2);max-width:70ch}
+.plan{display:grid;gap:0;border-top:2px solid var(--ink)}
+.step{display:grid;grid-template-columns:44px minmax(160px,1.1fr) minmax(220px,1.4fr) minmax(200px,1.6fr) 110px;
+  gap:16px;align-items:center;padding:16px 0;border-bottom:1px solid var(--line)}
+.step .n{font-size:22px;font-weight:700;color:var(--ink-2)}
+.step .comp{font-weight:650;font-size:16px}
+.step .ver{font-family:var(--mono);font-size:14px}
+.step .ver b{color:var(--high)}
+.step .ver .arrow{color:var(--ink-2);padding:0 6px}
+.step .gain{text-align:right;font-size:14px;color:var(--ink-2)}
+.step .gain b{display:block;font-size:22px;color:var(--ink)}
+.stack{display:flex;height:10px;background:var(--surface-2);width:100%}
+.stack span{display:block;height:100%}
+.stack+small{display:block;margin-top:6px;color:var(--ink-2);font-size:12.5px}
+.kevtag{display:inline-block;background:var(--red);color:#fff;font-weight:700;font-size:11.5px;
+  padding:1px 6px;margin-left:8px;vertical-align:2px}
+.nofix{padding:14px 0 0;color:var(--ink-2);font-size:14px}
+
+/* figures */
+.figures{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));border:1px solid var(--line)}
+.fig{padding:18px 18px 16px;border-right:1px solid var(--line)}
+.fig:last-child{border-right:0}
+.fig dt{font-size:13px;color:var(--ink-2)}
+.fig dd{margin:6px 0 0;font-size:30px;font-weight:700;line-height:1}
+.fig dd small{font-size:15px;color:var(--ink-2);font-weight:500}
+.fig .meter{height:4px;background:var(--surface-2);margin-top:12px}
+.fig .meter i{display:block;height:100%;background:var(--ink)}
+.fig.alert dd{color:var(--high)}.fig.alert .meter i{background:var(--high)}
+.fig.good dd{color:var(--ok)}.fig.good .meter i{background:var(--ok)}
+
+/* component risk */
+.bars{display:grid;gap:10px}
+.bar{display:grid;grid-template-columns:150px 1fr 70px;gap:14px;align-items:center;font-size:14px}
+.bar .label{font-weight:600}.bar .label small{display:block;font-weight:400;color:var(--ink-2);
+  font-family:var(--mono);font-size:12px}
+.bar .total{text-align:right;color:var(--ink-2)}
+
+/* findings table */
+.toolbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{font:inherit;font-size:13px;padding:5px 11px;background:var(--bg);color:var(--ink);
+  border:1px solid var(--line);cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.search{margin-left:auto;display:flex;align-items:center;gap:8px}
+.search input{font:inherit;font-size:14px;padding:6px 10px;border:1px solid var(--line);background:var(--bg);
+  color:var(--ink);width:240px}
+.count{font-size:13px;color:var(--ink-2);margin:0 0 8px}
+.table-wrap{overflow-x:auto;border-top:2px solid var(--ink)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:10px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-weight:600;font-size:13px;color:var(--ink-2);white-space:nowrap}
+th button{all:unset;cursor:pointer;display:inline-flex;gap:4px;align-items:center}
+th button:focus-visible{outline:3px solid var(--focus)}
+th[aria-sort] button::after{content:"↕";opacity:.45;font-size:11px}
+th[aria-sort="ascending"] button::after{content:"↑";opacity:1}
+th[aria-sort="descending"] button::after{content:"↓";opacity:1}
+td.num,th.num{text-align:right}
+tr.row:hover td{background:var(--surface)}
+.sev{display:inline-flex;align-items:center;gap:7px;font-weight:600}
+.sev::before{content:"";width:9px;height:9px;background:currentColor}
+.sev.critical{color:var(--crit)}.sev.high{color:var(--high)}.sev.medium{color:var(--med)}
+.sev.low{color:var(--low)}.sev.other{color:var(--other)}
+.epss{display:inline-grid;grid-template-columns:44px 52px;gap:8px;align-items:center;justify-content:end}
+.epss i{display:block;height:6px;background:var(--surface-2);position:relative}
+.epss i b{position:absolute;inset:0 auto 0 0;background:var(--ink-2)}
+.more{font:inherit;font-size:13px;background:none;border:1px solid var(--line);color:var(--ink);
+  padding:3px 9px;cursor:pointer;white-space:nowrap}
+tr.detail td{background:var(--surface);padding:18px 18px 20px}
+.detail-grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:28px}
+.detail-grid p{margin:0 0 10px;max-width:80ch}
+.detail-grid dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:13.5px}
+.detail-grid dt{color:var(--ink-2)}.detail-grid dd{margin:0}
+.empty{padding:24px 0;color:var(--ink-2)}
+.muted{color:var(--ink-2)}
+
+/* lower panels */
+.cols{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:40px}
+.cols section{border-bottom:0;padding-top:0}
+.list{list-style:none;margin:0;padding:0;border-top:2px solid var(--ink)}
+.list li{display:grid;grid-template-columns:1fr auto;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);
+  font-size:14px}
+.list li small{display:block;color:var(--ink-2);font-size:12.5px}
+.pill{font-size:12.5px;padding:2px 8px;border:1px solid var(--line);white-space:nowrap;align-self:center}
+.pill.ok{color:var(--ok);border-color:currentColor}.pill.warn{color:var(--med);border-color:currentColor}
+.secret{border-left:4px solid var(--red);background:var(--surface);padding:14px 16px;margin-bottom:10px}
+.secret b{display:block}
+.secret p{margin:6px 0 0;color:var(--ink-2);font-size:14px}
+.integrity{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border:1px solid var(--line);
+  margin-bottom:22px}
+.integrity div{padding:14px 16px;border-right:1px solid var(--line)}
+.integrity div:last-child{border-right:0}
+.integrity b{display:block;font-size:24px}
+.integrity span{color:var(--ink-2);font-size:13px}
+footer.method{padding:32px 24px 56px;color:var(--ink-2);font-size:13.5px}
+footer.method h3{color:var(--ink);font-size:15px;margin:0 0 8px}
+footer.method ul{margin:0;padding-left:18px;max-width:90ch}
+footer.method li{margin-bottom:6px}
+
+@media (max-width:980px){
+  .verdict{grid-template-columns:1fr}.verdict-main{padding-right:0}
+  .verdict-side{border-left:0;border-top:1px solid var(--line);padding-left:0}
+  .figures{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .fig:nth-child(3){border-right:0}.fig:nth-child(-n+3){border-bottom:1px solid var(--line)}
+  .step{grid-template-columns:32px 1fr;row-gap:8px}.step>*:nth-child(n+3){grid-column:2}
+  .step .gain{text-align:left}
+  .cols,.detail-grid{grid-template-columns:1fr}
+  .search{margin-left:0}.search input{width:100%}
+}
+@media (max-width:560px){
+  .wrap{padding:0 16px}.figures{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .fig{border-right:0;border-bottom:1px solid var(--line)}.bar{grid-template-columns:100px 1fr 48px}
+  .verdict-side{flex-direction:column;align-items:flex-start}
+}
+@media (prefers-reduced-motion:no-preference){.donut circle.seg{transition:stroke-width .15s}}
+@media print{
+  .theme,.toolbar,.more{display:none}.mast{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  tr.detail{display:table-row!important}section{break-inside:avoid-page}
+}
+"""
+
+JS = """
+(function(){
+  var root=document.documentElement, btn=document.getElementById('theme');
+  function current(){return root.getAttribute('data-theme')||
+    (window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');}
+  function label(){var d=current()==='dark';btn.textContent=d?'Light theme':'Dark theme';
+    btn.setAttribute('aria-pressed',String(d));}
+  try{var saved=localStorage.getItem('qsp-theme');if(saved)root.setAttribute('data-theme',saved);}catch(e){}
+  label();
+  btn.addEventListener('click',function(){var next=current()==='dark'?'light':'dark';
+    root.setAttribute('data-theme',next);try{localStorage.setItem('qsp-theme',next);}catch(e){}label();});
+
+  var tbody=document.getElementById('rows'); if(!tbody) return;
+  var rows=[].slice.call(tbody.querySelectorAll('tr.row'));
+  var chips=[].slice.call(document.querySelectorAll('.chip'));
+  var q=document.getElementById('q'), shown=document.getElementById('shown');
+  var filter='all';
+  function apply(){
+    var term=(q.value||'').trim().toLowerCase(), n=0;
+    rows.forEach(function(r){
+      var ok=filter==='all'||(filter==='kev'&&r.dataset.kev==='1')||(filter==='fix'&&r.dataset.fix==='1')||
+        r.dataset.sev===filter;
+      if(ok&&term) ok=r.dataset.text.indexOf(term)>=0;
+      r.hidden=!ok; var d=document.getElementById(r.dataset.detail);
+      if(!ok){d.hidden=true;r.querySelector('.more').setAttribute('aria-expanded','false');}
+      if(ok) n++;
+    });
+    shown.textContent=n;
+  }
+  chips.forEach(function(c){c.addEventListener('click',function(){
+    filter=c.dataset.filter; chips.forEach(function(o){o.setAttribute('aria-pressed',String(o===c));});apply();});});
+  q.addEventListener('input',apply);
+  tbody.addEventListener('click',function(e){
+    var b=e.target.closest('.more'); if(!b) return;
+    var d=document.getElementById(b.getAttribute('aria-controls')), open=b.getAttribute('aria-expanded')==='true';
+    b.setAttribute('aria-expanded',String(!open)); b.textContent=open?'Details':'Hide'; d.hidden=open;
+  });
+  [].slice.call(document.querySelectorAll('th[data-key] button')).forEach(function(b){
+    b.addEventListener('click',function(){
+      var th=b.parentNode, key=th.dataset.key, dir=th.getAttribute('aria-sort')==='descending'?'ascending':'descending';
+      [].slice.call(document.querySelectorAll('th[data-key]')).forEach(function(o){
+        if(o!==th) o.setAttribute('aria-sort','none');});
+      th.setAttribute('aria-sort',dir);
+      var num=th.dataset.type==='num';
+      rows.sort(function(a,b){var x=a.dataset[key],y=b.dataset[key];
+        var c=num?(parseFloat(x)-parseFloat(y)):x.localeCompare(y,undefined,{numeric:true});
+        return dir==='ascending'?c:-c;});
+      rows.forEach(function(r){tbody.appendChild(r);tbody.appendChild(document.getElementById(r.dataset.detail));});
+    });
+  });
+})();
+"""
+
+
+def _e(v: Any) -> str:
+    return html.escape(str(v), quote=True)
+
+
+def _sev(f: Finding) -> str:
+    s = f.severity.lower()
+    return s if s in SEV_LABEL else "other"
+
+
+def _donut(counts: dict[str, int]) -> str:
+    total = sum(counts[s] for s in SEVERITIES)
+    r, w, c = 58, 18, 2 * math.pi * 58
+    segs, offset = [], 0.0
+    for s in SEVERITIES:
+        n = counts[s]
+        if not n:
+            continue
+        length = c * n / total
+        segs.append(
+            f'<circle class="seg" cx="80" cy="80" r="{r}" fill="none" stroke="var({_var(s)})" '
+            f'stroke-width="{w}" stroke-dasharray="{length - 1.5:.2f} {c:.2f}" '
+            f'stroke-dashoffset="{-offset:.2f}"/>'
+        )
+        offset += length
+    if not segs:
+        segs.append(f'<circle cx="80" cy="80" r="{r}" fill="none" stroke="var(--surface-2)" stroke-width="{w}"/>')
+    summary = ", ".join(f"{counts[s]} {SEV_LABEL[s].lower()}" for s in SEVERITIES if counts[s])
+    return (
+        f'<svg class="donut" viewBox="0 0 160 160" width="168" height="168" role="img" '
+        f'aria-label="{_e(total)} findings: {_e(summary or "none")}">'
+        f'<g transform="rotate(-90 80 80)">{"".join(segs)}</g>'
+        f'<text x="80" y="78" text-anchor="middle" font-size="34" font-weight="700">{total}</text>'
+        f'<text x="80" y="100" text-anchor="middle" font-size="12" style="fill:var(--ink-2)">findings</text></svg>'
+    )
+
+
+def _var(sev: str) -> str:
+    return {"critical": "--crit", "high": "--high", "medium": "--med", "low": "--low"}.get(sev, "--other")
+
+
+def _stack(findings: list[Finding], scale: int) -> str:
+    counts = {s: 0 for s in SEVERITIES}
+    for f in findings:
+        counts[_sev(f)] += 1
+    parts = "".join(
+        f'<span style="width:{100 * counts[s] / scale:.2f}%;background:var({_var(s)})"></span>'
+        for s in SEVERITIES if counts[s]
+    )
+    label = ", ".join(f"{counts[s]} {SEV_LABEL[s].lower()}" for s in SEVERITIES if counts[s])
+    return f'<div class="stack" role="img" aria-label="{_e(label)}">{parts}</div><small>{_e(label)}</small>'
+
+
+def _verdict(r: Report) -> str:
+    if r.gate is None:
+        cls, badge, head = "none", "Gate not configured", "Review the findings below before release"
+        reasons = ""
+    elif r.gate:
+        cls, badge, head = "blocked", "Release blocked", "This image does not meet the release policy"
+        reasons = "<ul class=reasons>" + "".join(f"<li>{_e(x)}</li>" for x in r.gate) + "</ul>"
+    else:
+        cls, badge, head = "passed", "Release gate passed", "This image meets the release policy"
+        reasons = ""
+    policy = f'<p class="lede">Policy: {_e(r.policy)}</p>' if r.policy else ""
+    counts = r.counts()
+    legend = "".join(
+        f'<li><span class="sw" style="background:var({_var(s)})"></span>{SEV_LABEL[s]}<b>{counts[s]}</b></li>'
+        for s in SEVERITIES if s != "other" or counts[s]
+    )
+    return f"""<div class="verdict wrap">
+  <div class="verdict-main"><span class="status {cls}">{badge}</span><h2>{head}</h2>{reasons}{policy}</div>
+  <div class="verdict-side">{_donut(counts)}<ul class="legend">{legend}</ul></div>
+</div>"""
+
+
+def _plan(upgrades: list[Upgrade], total: int) -> str:
+    fixable = [u for u in upgrades if u.target]
+    resolved = sum(len(u.resolves) for u in fixable)
+    if not fixable:
+        return ('<section class="wrap"><header><h3>Fix first</h3></header>'
+                '<p class="empty">No listed fix versions for the matched findings.</p></section>')
+    scale = max(len(u.resolves) for u in fixable)
+    steps = []
+    for i, u in enumerate(fixable, 1):
+        kev = f'<span class="kevtag">KEV {u.kev}</span>' if u.kev else ""
+        steps.append(
+            f'<div class="step"><span class="n">{i}</span>'
+            f'<div class="comp">{_e(u.component)}{kev}</div>'
+            f'<div class="ver">{_e(u.installed)}<span class="arrow" aria-label="upgrade to">to</span>'
+            f'<b>{_e(u.target)}</b></div>'
+            f'<div>{_stack(u.resolves, scale)}</div>'
+            f'<div class="gain"><b>{len(u.resolves)}</b>resolved</div></div>'
+        )
+    nofix = sum(len(u.unresolved) for u in upgrades)
+    noun_nofix = "finding has" if nofix == 1 else "findings have"
+    nofix_html = (f'<p class="nofix">{nofix} {noun_nofix} no fix version listed: track '
+                  "with QNX and the upstream project.</p>" if nofix else "")
+    noun = "upgrade" if len(fixable) == 1 else "upgrades"
+    return f"""<section class="wrap" aria-labelledby="fix-h"><header><div>
+  <h3 id="fix-h">Fix first: {len(fixable)} {noun} resolve {resolved} of {total} findings</h3>
+  <p>The smallest version that fixes each finding, preferring the release branch already in the image.
+  Rebuild the image with these versions, then rerun the audit.</p></div></header>
+  <div class="plan">{"".join(steps)}</div>{nofix_html}</section>"""
+
+
+def _figures(r: Report) -> str:
+    c = r.counts()
+    total = len(r.findings)
+    fix = sum(1 for f in r.findings if f.fixed_in)
+    scanned = sum(1 for x in r.coverage if x.scanned)
+    integ = r.integrity
+    pkg = integ.get("verified", 0) + integ.get("mismatch", 0)
+
+    def fig(label: str, value: str, sub: str, pct: float, tone: str = "") -> str:
+        return (f'<div class="fig {tone}"><dt>{_e(label)}</dt><dd>{value}{sub}</dd>'
+                f'<div class="meter" aria-hidden="true"><i style="width:{max(0.0, min(pct, 1.0)) * 100:.1f}%"></i></div></div>')
+
+    def ratio(a: int, b: int) -> float:
+        return a / b if b else 0.0
+
+    return '<dl class="figures">' + "".join([
+        fig("Known exploited", str(c["kev"]), "", ratio(c["kev"], total), "alert" if c["kev"] else "good"),
+        fig("Critical or high", str(c["critical"] + c["high"]), f" <small>of {total}</small>",
+            ratio(c["critical"] + c["high"], total), "alert" if c["critical"] + c["high"] else "good"),
+        fig("Fix available", str(fix), f" <small>of {total}</small>", ratio(fix, total)),
+        fig("Open source scanned", str(scanned), f" <small>of {len(r.coverage)}</small>",
+            ratio(scanned, len(r.coverage)), "" if scanned == len(r.coverage) else ""),
+        fig("Package files verified", str(integ.get("verified", 0)), f" <small>of {pkg}</small>",
+            ratio(integ.get("verified", 0), pkg), "alert" if integ.get("mismatch", 0) else "good"),
+        fig("Private keys in image", str(len(r.secrets)), "", 1.0 if r.secrets else 0.0,
+            "alert" if r.secrets else "good"),
+    ]) + "</dl>"
+
+
+def _components(r: Report) -> str:
+    groups: dict[tuple[str, str], list[Finding]] = {}
+    for f in r.findings:
+        groups.setdefault((f.component, f.installed), []).append(f)
+    if not groups:
+        return ""
+    ordered = sorted(groups.items(), key=lambda kv: (-sum(x.kev for x in kv[1]), -len(kv[1])))
+    scale = max(len(v) for v in groups.values())
+    bars = []
+    for (comp, ver), items in ordered:
+        counts = {s: 0 for s in SEVERITIES}
+        for f in items:
+            counts[_sev(f)] += 1
+        parts = "".join(
+            f'<span style="width:{100 * counts[s] / scale:.2f}%;background:var({_var(s)})"></span>'
+            for s in SEVERITIES if counts[s])
+        label = ", ".join(f"{counts[s]} {SEV_LABEL[s].lower()}" for s in SEVERITIES if counts[s])
+        bars.append(f'<div class="bar"><div class="label">{_e(comp)}<small>{_e(ver)}</small></div>'
+                    f'<div class="stack" role="img" aria-label="{_e(label)}">{parts}</div>'
+                    f'<div class="total">{len(items)}</div></div>')
+    return f"""<section class="wrap" aria-labelledby="comp-h"><header><div><h3 id="comp-h">Risk by component</h3>
+  <p>Findings per open-source component, coloured by severity.</p></div></header>
+  <div class="bars">{"".join(bars)}</div></section>"""
+
+
+def _findings(r: Report, upgrades: list[Upgrade]) -> str:
+    if not r.findings:
+        return ('<section class="wrap"><header><h3>Findings</h3></header>'
+                '<p class="empty">No vulnerabilities matched the scanned components.</p></section>')
+    rank = {"critical": 4, "high": 3, "medium": 2, "low": 1, "other": 0}
+    rows = []
+    for i, f in enumerate(r.findings):
+        sev = _sev(f)
+        did = f"d{i}"
+        kev = '<span class="kevtag">KEV</span>' if f.kev else ""
+        epss = f.epss or 0.0
+        pctl = f.epss_percentile or 0.0
+        epss_txt = f"{epss * 100:.1f}%" if f.epss is not None else "n/a"
+        pick = pick_fix(f.installed, f.fixed_in)
+        risk_txt = f"{f.risk:.1f}" if f.risk is not None else "n/a"
+        idlink = f'<a class="id" href="{_e(f.url)}">{_e(f.id)}</a>' if f.url else f'<span class="id">{_e(f.id)}</span>'
+        fixes = ", ".join(x.lstrip("*") for x in f.fixed_in) or "none listed"
+        text = " ".join([f.id, f.component, f.installed, f.description]).lower()
+        rows.append(
+            f'<tr class="row" data-detail="{did}" data-sev="{sev}" data-kev="{int(f.kev)}" '
+            f'data-fix="{int(bool(f.fixed_in))}" data-text="{_e(text)}" data-id="{_e(f.id)}" '
+            f'data-comp="{_e(f.component)}" data-sevrank="{rank[sev]}" data-epss="{epss:.6f}" '
+            f'data-risk="{f.risk or 0.0:.6f}">'
+            f"<td>{idlink}{kev}</td><td>{_e(f.component)}</td><td><code>{_e(f.installed)}</code></td>"
+            f'<td><span class="sev {sev}">{SEV_LABEL[sev]}</span></td>'
+            f'<td>{"<code>" + _e(pick) + "</code>" if pick else "<span class=muted>none listed</span>"}</td>'
+            f'<td class="num"><span class="epss" title="Percentile {pctl * 100:.0f}"><i><b style="width:{min(pctl, 1.0) * 100:.1f}%"></b></i>{epss_txt}</span></td>'
+            f'<td class="num">{risk_txt}</td>'
+            f'<td class="num"><button class="more" aria-expanded="false" aria-controls="{did}">Details</button></td></tr>'
+        )
+        kev_dd = f"<dt>Known exploited</dt><dd>On CISA KEV since {_e(f.kev_date)}</dd>" if f.kev else ""
+        cvss_dd = f"<dt>CVSS base</dt><dd>{f.cvss:.1f}</dd>" if f.cvss is not None else ""
+        pct = f" (percentile {f.epss_percentile * 100:.0f})" if f.epss_percentile is not None else ""
+        source = f'<p><a href="{_e(f.url)}">Read the advisory</a></p>' if f.url else ""
+        desc = _e(f.description) if f.description else "No description in the scanner data."
+        rows.append(
+            f'<tr class="detail" id="{did}" hidden><td colspan="8"><div class="detail-grid">'
+            f"<div><p>{desc}</p>{source}</div>"
+            f"<dl><dt>Fixed in</dt><dd><code>{_e(fixes)}</code></dd>{cvss_dd}"
+            f"<dt>EPSS</dt><dd>{epss_txt}{pct}</dd>{kev_dd}"
+            f"<dt>Applicability</dt><dd>Version match. Confirm the affected code and configuration are "
+            f"present in this image.</dd></dl></div></td></tr>"
+        )
+    c = r.counts()
+    fix_n = sum(1 for f in r.findings if f.fixed_in)
+    chips = [("all", f"All {len(r.findings)}"), ("kev", f"Known exploited {c['kev']}")]
+    chips += [(s, f"{SEV_LABEL[s]} {c[s]}") for s in ("critical", "high", "medium", "low") if c[s]]
+    chips.append(("fix", f"Fix available {fix_n}"))
+    chip_html = "".join(
+        f'<button class="chip" data-filter="{k}" aria-pressed="{str(k == "all").lower()}">{_e(v)}</button>'
+        for k, v in chips)
+
+    def th(label: str, key: str, num: bool = False) -> str:
+        cls = ' class="num"' if num else ""
+        typ = ' data-type="num"' if num else ""
+        return f'<th scope="col"{cls} data-key="{key}"{typ} aria-sort="none"><button type="button">{label}</button></th>'
+
+    return f"""<section class="wrap" aria-labelledby="find-h"><header><div><h3 id="find-h">Findings</h3>
+  <p>Ranked with known-exploited first, then risk score, severity and exploit probability (EPSS).</p></div></header>
+  <div class="toolbar"><div class="chips" role="group" aria-label="Filter findings">{chip_html}</div>
+  <label class="search"><span class="sr">Search findings</span>
+  <input id="q" type="search" placeholder="Search ID, component or text" autocomplete="off"></label></div>
+  <p class="count" aria-live="polite">Showing <span id="shown">{len(r.findings)}</span> of {len(r.findings)}</p>
+  <div class="table-wrap"><table><thead><tr>
+  {th("Vulnerability", "id")}{th("Component", "comp")}<th scope="col">Installed</th>
+  {th("Severity", "sevrank", True)}<th scope="col">Fix</th>{th("EPSS", "epss", True)}{th("Risk", "risk", True)}
+  <th scope="col"><span class="sr">Details</span></th></tr></thead>
+  <tbody id="rows">{"".join(rows)}</tbody></table></div></section>"""
+
+
+def _lower(r: Report) -> str:
+    cov = "".join(
+        f'<li><div><b>{_e(x.component)}</b> <code>{_e(x.version or "version unknown")}</code>'
+        f'<small>{"version from " + _e(x.source.replace("-", " ")) if x.version else _e(x.reason)}</small></div>'
+        f'<span class="pill {"ok" if x.scanned else "warn"}">{"Scanned" if x.scanned else "Not scanned"}</span></li>'
+        for x in r.coverage
+    )
+    integ = r.integrity
+    secrets = "".join(
+        f'<div class="secret"><b><code>/{_e(s.image_path.lstrip("/"))}</code></b>'
+        f"<p>{_e(s.kind)} shipped in the image. Every device built from it shares this key. "
+        "Generate keys on first boot instead.</p></div>"
+        for s in r.secrets
+    ) or '<p class="empty">No private keys in generated or first-party files.</p>'
+    return f"""<div class="wrap cols" style="padding-top:36px">
+<section aria-labelledby="cov-h"><header><div><h3 id="cov-h">Scan coverage</h3>
+  <p>Open-source components only. QNX's own components are not tracked in public vulnerability
+  databases, so they are listed in the SBOM but not scanned.</p></div></header><ul class="list">{cov}</ul></section>
+<div>
+<section aria-labelledby="int-h"><header><div><h3 id="int-h">File integrity</h3>
+  <p>Each file from a QNX package compared with the SHA-512 in QNX's package record.</p></div></header>
+  <div class="integrity"><div><b>{integ.get("verified", 0)}</b><span>verified</span></div>
+  <div><b>{integ.get("mismatch", 0)}</b><span>mismatched</span></div>
+  <div><b>{integ.get("generated", 0) + integ.get("first-party", 0)}</b><span>built for this image</span></div></div>
+</section>
+<section aria-labelledby="sec-h"><header><div><h3 id="sec-h">Private keys in the image</h3></div></header>
+  {secrets}</section>
+</div></div>"""
+
+
+def render(r: Report, generated_at: str) -> str:
+    upgrades = plan(r.findings)
+    scanner = f"<div><dt>Scanner</dt><dd>{_e(r.scanner)}</dd></div>" if r.scanner else ""
+    return f"""<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Security report: {_e(r.image)}</title><style>{CSS}</style></head>
+<body>
+<header class="mast"><div class="wrap">
+  <div class="brand"><div class="mark" aria-hidden="true"></div>
+    <div><h1>Image security report</h1><p>{_e(r.image)}</p></div></div>
+  <dl><div><dt>SDP</dt><dd>{_e(r.sdp)}</dd></div><div><dt>Audited</dt><dd>{_e(generated_at)}</dd></div>{scanner}
+  <div><dt>Components</dt><dd>{r.components}</dd></div></dl>
+  <button class="theme" id="theme" type="button" aria-pressed="false">Dark theme</button>
+</div></header>
+<main>
+{_verdict(r)}
+{_plan(upgrades, len(r.findings))}
+<section class="wrap figs" aria-label="Key figures">{_figures(r)}</section>
+{_components(r)}
+{_findings(r, upgrades)}
+{_lower(r)}
+</main>
+<footer class="method wrap"><h3>How to read this report</h3><ul>
+<li>Findings match component versions against public advisories. QNX may backport fixes without changing
+version numbers, and some advisories depend on configuration, so confirm each finding against the image
+and QNX security advisories before acting.</li>
+<li>Known exploited means the vulnerability is on the CISA Known Exploited Vulnerabilities catalog.
+EPSS is the estimated probability of exploitation in the next 30 days.</li>
+<li>Versions come from the package description, a version string in the binary, or QNX package numbering
+where it is known to follow the upstream project. Components with no reliable version are not scanned.</li>
+<li>Generated by qnx-security-pipeline {_e(r.tool_version)}.</li></ul></footer>
+<script>{JS}</script>
+</body></html>
+"""
