@@ -4,6 +4,7 @@
 # Usage: scripts/audit-image.sh <mkqnximage-project-dir> [output-dir]
 # Needs: QNX_SDP (or qnxsdp-env.sh sourced), grype on PATH.
 # Extra report options (e.g. --fail-on kev --fail-on-secrets) go in QSP_REPORT_ARGS.
+# Trusted QNX package-signing key fingerprints (SHA-256, space-separated) go in QSP_TRUSTED_KEYS.
 set -euo pipefail
 
 project=${1:?usage: $0 <mkqnximage-project-dir> [output-dir]}
@@ -20,8 +21,11 @@ command -v grype >/dev/null || { echo "error: grype not found on PATH" >&2; exit
 mkdir -p "$out"
 name=$(basename "$(cd "$project" && pwd)")
 
+trusted_args=()
+for key in ${QSP_TRUSTED_KEYS:-}; do trusted_args+=(--trusted-key "$key"); done
+
 PYTHONPATH="$repo" python3 -m qsp sbom --sdp "$sdp" --build-dir "$project/output/build" \
-  --name "$name" -o "$out/sbom.cdx.json" --report "$out/files.json" --strict
+  --name "$name" -o "$out/sbom.cdx.json" --report "$out/files.json" --strict "${trusted_args[@]}"
 
 grype --version >&2
 grype "sbom:$out/sbom.cdx.json" -o json > "$out/grype.json"

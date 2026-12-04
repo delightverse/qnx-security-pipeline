@@ -7,11 +7,13 @@ import json
 import os
 import sys
 from pathlib import Path
+from typing import Any
 
 from .buildfile import parse_build_dir
 from .packages import PackageIndex
 from .report import FAIL_LEVELS
 from .sbom import analyse, to_cyclonedx
+from .signatures import SigResult
 
 EXIT_OK, EXIT_ERROR, EXIT_INTEGRITY, EXIT_POLICY = 0, 1, 2, 3
 
@@ -38,7 +40,10 @@ def _cmd_sbom(args: argparse.Namespace) -> int:
         return EXIT_ERROR
 
     project = Path(args.project_dir).expanduser() if args.project_dir else None
-    a = analyse(entries, index, build_dir, args.arch, project)
+    trusted = frozenset(k.lower() for k in args.trusted_key)
+    a = analyse(entries, index, build_dir, args.arch, project,
+                verify_signatures=not args.no_signatures, trusted_keys=trusted)
+    sig_summary = summarise_signatures(a.signatures)
     bom = to_cyclonedx(a, args.name, sdp.name)
 
     out = Path(args.output)
@@ -53,6 +58,7 @@ def _cmd_sbom(args: argparse.Namespace) -> int:
                 f"{e.buildfile}:{e.line}: {e.raw}  (type={e.attrs.get('type', 'file')})" for e in a.unparsed
             ],
             "warnings": a.warnings,
+            "signatures": sig_summary,
         }
         Path(args.report).write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
 
@@ -82,10 +88,36 @@ def _cmd_sbom(args: argparse.Namespace) -> int:
     for w in a.warnings:
         print(f"  warning: {w}", file=sys.stderr)
 
-    if args.strict and c.get("mismatch", 0):
-        print("FAIL: files differ from the signed QNX package records", file=sys.stderr)
+    if sig_summary["checked"]:
+        signers = ", ".join(f"{k[:16]}... ({n})" for k, n in sig_summary["signers"].items()) or "none"
+        print(f"  package signatures: {sig_summary['counts']}; signer keys: {signers}", file=sys.stderr)
+        for p in sig_summary["problems"]:
+            print(f"  signature {p['status']}: {p['package']} {p['detail']}", file=sys.stderr)
+
+    failed = []
+    if c.get("mismatch", 0):
+        failed.append("files differ from the QNX package records")
+    if sig_summary["problems"]:
+        failed.append("package records without a valid trusted signature")
+    if len(sig_summary["signers"]) > 1:
+        failed.append("package records signed by more than one key")
+    if args.strict and failed:
+        print("FAIL: " + "; ".join(failed), file=sys.stderr)
         return EXIT_INTEGRITY
     return EXIT_OK
+
+
+def summarise_signatures(sigs: dict[str, SigResult]) -> dict[str, Any]:
+    counts: dict[str, int] = {}
+    signers: dict[str, int] = {}
+    problems = []
+    for pid, r in sorted(sigs.items()):
+        counts[r.status] = counts.get(r.status, 0) + 1
+        if r.key_fingerprint and r.status in ("valid", "untrusted"):
+            signers[r.key_fingerprint] = signers.get(r.key_fingerprint, 0) + 1
+        if r.status != "valid":
+            problems.append({"package": pid, "status": r.status, "detail": r.detail})
+    return {"checked": bool(sigs), "counts": counts, "signers": signers, "problems": problems}
 
 
 def _cmd_report(args: argparse.Namespace) -> int:
@@ -152,7 +184,11 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--name", default="qnx-image", help="name of the image in the SBOM")
     s.add_argument("-o", "--output", default="sbom.cdx.json", help="SBOM output path")
     s.add_argument("--report", help="also write a per-file integrity report (JSON)")
-    s.add_argument("--strict", action="store_true", help="exit 2 if any file fails integrity")
+    s.add_argument("--strict", action="store_true",
+                   help="exit 2 if any file or package signature fails verification")
+    s.add_argument("--trusted-key", action="append", default=[], metavar="SHA256",
+                   help="SHA-256 fingerprint of a trusted package-signing key (repeatable)")
+    s.add_argument("--no-signatures", action="store_true", help="skip package signature verification")
     s.set_defaults(func=_cmd_sbom)
 
     r = sub.add_parser("report", help="build the security report from SBOM, file report and Grype JSON")

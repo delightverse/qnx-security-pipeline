@@ -516,6 +516,26 @@ def _findings(r: Report, upgrades: list[Upgrade]) -> str:
   <tbody id="rows">{"".join(rows)}</tbody></table></div></section>"""
 
 
+def _signatures(r: Report) -> str:
+    sig = r.signatures
+    if not sig.get("checked"):
+        return '<p class="muted">Package signatures were not checked.</p>'
+    counts = sig.get("counts", {})
+    total = sum(int(v) for v in counts.values())
+    valid = int(counts.get("valid", 0)) + int(counts.get("untrusted", 0))
+    signers = sig.get("signers", {})
+    keys = "".join(f"<code>{_e(k[:16])}…{_e(k[-8:])}</code>" for k in signers)
+    if not sig.get("problems") and len(signers) == 1:
+        line = f"All {total} package records carry a valid QNX signature, all from one key {keys}."
+    else:
+        line = (f"{valid} of {total} package records have a valid signature; "
+                f"{len(sig.get('problems', []))} need attention. Signing keys: {keys or 'none'}.")
+    problems = "".join(
+        f"<li><code>{_e(p.get('package', ''))}</code>: {_e(p.get('status', ''))} {_e(p.get('detail', ''))}</li>"
+        for p in sig.get("problems", [])[:20])
+    return f'<p>{line}</p>' + (f'<ul class="problems">{problems}</ul>' if problems else "")
+
+
 def _lower(r: Report) -> str:
     with_findings = {f.component for f in r.findings}
     cov = "".join(
@@ -537,10 +557,12 @@ def _lower(r: Report) -> str:
   databases, so they are listed in the SBOM but not scanned.</p></div></header><ul class="list">{cov}</ul></section>
 <div>
 <section aria-labelledby="int-h"><header><div><h3 id="int-h">File integrity</h3>
-  <p>Each file from a QNX package compared with the SHA-512 in QNX's package record.</p></div></header>
+  <p>Each file from a QNX package is compared with the SHA-512 in QNX's package record, and each
+  record's ECDSA P-521 signature is verified.</p></div></header>
   <div class="integrity"><div><b>{integ.get("verified", 0)}</b><span>verified</span></div>
   <div><b>{integ.get("mismatch", 0)}</b><span>mismatched</span></div>
   <div><b>{integ.get("generated", 0) + integ.get("first-party", 0)}</b><span>added by the image build</span></div></div>
+  {_signatures(r)}
 </section>
 <section aria-labelledby="sec-h"><header><div><h3 id="sec-h">Private keys in the image</h3></div></header>
   {secrets}</section>
