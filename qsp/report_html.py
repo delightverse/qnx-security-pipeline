@@ -86,8 +86,10 @@ code,.id{font-family:var(--mono);font-size:.9em}
 .legend-total{border-top:1px solid var(--line);padding-top:10px;color:var(--ink-2)}.legend small{color:var(--ink-2);text-align:right}
 .legend b{font-weight:650}
 .sw{width:10px;height:10px;border-radius:50%}
-.rings circle{fill:none;transition:stroke-width .12s}
-.ring-seg{cursor:pointer}.ring-seg:hover circle,.ring-seg:focus-visible circle{stroke-width:16}
+.rings circle{fill:none;stroke-linecap:butt;transition:opacity .12s}
+.rings .pass1{opacity:.88}.rings .pass2{opacity:.45}
+.ring-seg{cursor:pointer}.ring-seg:hover .pass1,.ring-seg:focus-visible .pass1{opacity:1}
+.ring-seg:hover .pass2,.ring-seg:focus-visible .pass2{opacity:.8}
 .ring-seg:focus-visible{outline:none}
 
 /* fix first */
@@ -303,32 +305,39 @@ def _sev(f: Finding) -> str:
 
 
 def _donut(counts: dict[str, int]) -> str:
-    """Concentric arcs, one ring per severity (critical outermost). Each arc is the
-    severity's share of all findings and starts where the previous ring's arc ended,
-    so together the arcs make exactly one turn. Each arc filters the findings."""
+    """Nested arcs, one ring per severity (critical outermost). Every arc starts at
+    twelve o'clock and sweeps anticlockwise; its length is the severity's share of
+    all findings. A displacement filter and a second faint pass give a pencil line."""
     total = sum(counts[s] for s in SEVERITIES)
     levels = [s for s in SEVERITIES if counts[s]]
     cx = cy = 90
-    width, gap = 12, 4
-    parts, start = [], 0.0
+    width, gap = 12, 5
+    parts = []
     for i, s in enumerate(levels):
         r = 80 - i * (width + gap)
         circ = 2 * math.pi * r
         share = counts[s] / total
         length = circ * share
-        rot = -90 + 360 * start
+        # Drawn clockwise from (top - sweep) so it ends at the top: reads as anticlockwise.
+        rot = -90 - 360 * share
         label = f"{counts[s]} {SEV_LABEL[s].lower()} ({share * 100:.0f}%)"
+        arc = (f'cx="{cx}" cy="{cy}" stroke="var({_var(s)})" stroke-dasharray="{length:.2f} {circ:.2f}" '
+               f'transform="rotate({rot:.2f} {cx} {cy})"')
         parts.append(
             f'<a class="flink ring-seg" href="#find-h" data-filter="{s}" aria-label="Show {_e(label)}">'
             f"<title>{_e(label)}</title>"
-            f'<circle cx="{cx}" cy="{cy}" r="{r}" stroke="var({_var(s)})" stroke-width="{width}" '
-            f'stroke-dasharray="{length:.2f} {circ:.2f}" transform="rotate({rot:.2f} {cx} {cy})"/></a>'
+            f'<circle class="pass1" r="{r}" stroke-width="{width}" {arc}/>'
+            f'<circle class="pass2" r="{r + 1.2:.1f}" stroke-width="{width - 4}" {arc}/></a>'
         )
-        start += share
     summary = ", ".join(f"{counts[s]} {SEV_LABEL[s].lower()}" for s in levels)
     return (
         f'<svg class="rings" viewBox="0 0 180 180" width="184" height="184" role="group" '
-        f'aria-label="{_e(total)} findings: {_e(summary or "none")}">{"".join(parts)}'
+        f'aria-label="{_e(total)} findings: {_e(summary or "none")}">'
+        '<defs><filter id="pencil" x="-10%" y="-10%" width="120%" height="120%">'
+        '<feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="4" result="grain"/>'
+        '<feDisplacementMap in="SourceGraphic" in2="grain" scale="2.2" xChannelSelector="R" yChannelSelector="G"/>'
+        "</filter></defs>"
+        f'<g filter="url(#pencil)">{"".join(parts)}</g>'
         f'<text x="90" y="98" text-anchor="middle" font-size="28" font-weight="700" '
         f'style="fill:var(--ink);pointer-events:none">{total}</text></svg>'
     )
