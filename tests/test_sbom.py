@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import contextlib
+import io
 import json
 import os
 import tempfile
@@ -39,6 +41,11 @@ bin/e
             ("file", "bin/e", "bin/e"),
         ])
 
+    def test_sticky_defaults(self) -> None:
+        text = "[type=link]\nbin/cp=toybox\n[perms=755] bin/mv=toybox\n[type=file]\nbin/x=y\n"
+        kinds = [(e.kind, e.target) for e in parse_text(text, "t.build")]
+        self.assertEqual(kinds, [("link", "bin/cp"), ("link", "bin/mv"), ("file", "bin/x")])
+
 
 class SbomTests(unittest.TestCase):
     def setUp(self) -> None:
@@ -63,8 +70,11 @@ class SbomTests(unittest.TestCase):
         self.assertEqual(status["bin/qnxci-hello"], "first-party")
         self.assertEqual(status["etc/passwd"], "generated")
         self.assertEqual(status["bin/notthere"], "missing")
+        self.assertEqual(status["var/ssh/ssh_host_ed25519_key"], "generated")  # project dir
+        self.assertEqual(status["lib/libxml2.so.16"], "verified")  # link -> real file's record
+        self.assertTrue({f.image_path: f for f in a.files}["lib/libxml2.so.16"].via_link)
         self.assertEqual(a.counts["inline"], 1)
-        self.assertEqual(a.counts["link"], 1)
+        self.assertEqual(a.counts["link"], 2)  # one explicit, one from sticky default
         self.assertEqual(a.counts["dir"], 1)
 
     def test_versions(self) -> None:
@@ -89,9 +99,10 @@ class SbomTests(unittest.TestCase):
     def test_cli_strict_fails_on_mismatch(self) -> None:
         out = self.root / "sbom.json"
         args = ["sbom", "--sdp", str(self.sdp), "--build-dir", str(self.build), "-o", str(out)]
-        self.assertEqual(main(args), EXIT_OK)
+        with contextlib.redirect_stderr(io.StringIO()):
+            self.assertEqual(main(args), EXIT_OK)
+            self.assertEqual(main(args + ["--strict"]), EXIT_INTEGRITY)
         self.assertEqual(json.loads(out.read_text())["bomFormat"], "CycloneDX")
-        self.assertEqual(main(args + ["--strict"]), EXIT_INTEGRITY)
 
 
 class CpeTests(unittest.TestCase):

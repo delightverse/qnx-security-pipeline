@@ -24,6 +24,7 @@ class FileRecord:
     host_path: str
     status: str  # verified | mismatch | first-party | generated | missing
     package_id: str = ""
+    via_link: bool = False  # host path was a symlink; verified the file it points to
 
 
 @dataclass
@@ -43,7 +44,7 @@ class Analysis:
     warnings: list[str]
 
 
-def _find_host(entry: Entry, build_dir: Path, target: Path, arch: str) -> Path | None:
+def _find_host(entry: Entry, bases: tuple[Path, ...], target: Path, arch: str) -> Path | None:
     src = entry.source
     if not src:
         return None
@@ -51,16 +52,23 @@ def _find_host(entry: Entry, build_dir: Path, target: Path, arch: str) -> Path |
     if p.is_absolute():
         return p if p.is_file() else None
     rel = src.lstrip("/")
-    for base in (build_dir, target / arch, target):
+    for base in (*bases, target / arch, target):
         cand = base / rel
         if cand.is_file():
             return cand
     return None
 
 
-def analyse(entries: list[Entry], index: PackageIndex, build_dir: Path, arch: str) -> Analysis:
+def analyse(
+    entries: list[Entry], index: PackageIndex, build_dir: Path, arch: str, project_dir: Path | None = None
+) -> Analysis:
+    """project_dir is the mkqnximage project (default: two levels above output/build)."""
     target = index.sdp_root / "target" / "qnx"
     build_dir = build_dir.resolve()
+    project_dir = (project_dir or build_dir.parent.parent).resolve()
+    bases = (build_dir, project_dir)
+    # mkqnximage's own inputs and outputs; anything else on the host is first-party code.
+    generated_roots = (build_dir, project_dir / "output", project_dir / "local")
     files: list[FileRecord] = []
     packages: dict[str, PackageUse] = {}
     first_party: list[FileRecord] = []
@@ -73,7 +81,7 @@ def analyse(entries: list[Entry], index: PackageIndex, build_dir: Path, arch: st
             if e.kind == "unparsed":
                 unparsed.append(e)
             continue
-        host = _find_host(e, build_dir, target, arch)
+        host = _find_host(e, bases, target, arch)
         if host is None:
             files.append(FileRecord(e.target, e.source, "missing"))
             continue
@@ -81,9 +89,9 @@ def analyse(entries: list[Entry], index: PackageIndex, build_dir: Path, arch: st
         if hit is not None:
             pkg, asset = hit
             status = "verified" if sha512_b64(host) == asset.sha512_b64 else "mismatch"
-            rec = FileRecord(e.target, str(host), status, pkg.id)
+            rec = FileRecord(e.target, str(host), status, pkg.id, host.is_symlink())
             packages.setdefault(pkg.id, PackageUse(pkg)).files.append(rec)
-        elif host.resolve().is_relative_to(build_dir):
+        elif any(host.resolve().is_relative_to(g) for g in generated_roots):
             rec = FileRecord(e.target, str(host), "generated")
         else:
             rec = FileRecord(e.target, str(host), "first-party")

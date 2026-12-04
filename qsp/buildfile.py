@@ -29,6 +29,7 @@ class Entry:
     target: str  # path inside the image
     source: str = ""  # host path as written (file) or link target (link)
     attrs: dict[str, str] = field(default_factory=dict)
+    raw: str = ""  # the line as written, for reporting
 
 
 def _parse_attrs(text: str) -> dict[str, str]:
@@ -53,6 +54,7 @@ def _strip_comment(line: str) -> str:
 
 def parse_text(text: str, name: str) -> list[Entry]:
     entries: list[Entry] = []
+    defaults: dict[str, str] = {}  # attributes alone on a line apply to all later lines
     lines = text.splitlines()
     i = 0
     while i < len(lines):
@@ -63,12 +65,15 @@ def parse_text(text: str, name: str) -> list[Entry]:
         if not line:
             continue
 
-        attrs: dict[str, str] = {}
+        stripped = line
+        own: dict[str, str] = {}
         while (m := _ATTR_RE.match(line)) is not None:
-            attrs.update(_parse_attrs(m.group(1)))
+            own.update(_parse_attrs(m.group(1)))
             line = line[m.end():]
         if not line:
-            continue  # attribute-only line
+            defaults.update(own)  # attribute-only line sets new defaults
+            continue
+        attrs = {**defaults, **own}
 
         target, sep, value = line.partition("=")
         target = target.strip().strip('"')
@@ -91,11 +96,11 @@ def parse_text(text: str, name: str) -> list[Entry]:
         elif ftype == "file":
             source = value.strip('"') if sep else target
             if not target or " " in target:
-                entries.append(Entry(name, lineno, "unparsed", line, "", attrs))
+                entries.append(Entry(name, lineno, "unparsed", line, "", attrs, stripped))
             else:
                 entries.append(Entry(name, lineno, "file", target, source, attrs))
         else:
-            entries.append(Entry(name, lineno, "unparsed", line, "", attrs))
+            entries.append(Entry(name, lineno, "unparsed", line, "", attrs, stripped))
     return entries
 
 

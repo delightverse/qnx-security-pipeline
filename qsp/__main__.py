@@ -36,7 +36,8 @@ def _cmd_sbom(args: argparse.Namespace) -> int:
         print(f"error: no *.build files with entries in {build_dir}", file=sys.stderr)
         return EXIT_ERROR
 
-    a = analyse(entries, index, build_dir, args.arch)
+    project = Path(args.project_dir).expanduser() if args.project_dir else None
+    a = analyse(entries, index, build_dir, args.arch, project)
     bom = to_cyclonedx(a, args.name, sdp.name)
 
     out = Path(args.output)
@@ -47,7 +48,9 @@ def _cmd_sbom(args: argparse.Namespace) -> int:
         report = {
             "counts": a.counts,
             "files": [vars(f) for f in sorted(a.files, key=lambda f: f.image_path)],
-            "unparsed": [f"{e.buildfile}:{e.line}: {e.target}" for e in a.unparsed],
+            "unparsed": [
+                f"{e.buildfile}:{e.line}: {e.raw}  (type={e.attrs.get('type', 'file')})" for e in a.unparsed
+            ],
             "warnings": a.warnings,
         }
         Path(args.report).write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
@@ -89,6 +92,7 @@ def main(argv: list[str] | None = None) -> int:
     sub = p.add_subparsers(dest="cmd", required=True)
     s = sub.add_parser("sbom", help="generate a CycloneDX SBOM for a QNX image")
     s.add_argument("--build-dir", required=True, help="mkqnximage output/build directory")
+    s.add_argument("--project-dir", help="mkqnximage project folder (default: build dir's grandparent)")
     s.add_argument("--sdp", help="SDP root, e.g. ~/qnx/qnx805 (default: $QNX_SDP)")
     s.add_argument("--arch", default="x86_64", help="target architecture (default: x86_64)")
     s.add_argument("--name", default="qnx-image", help="name of the image in the SBOM")

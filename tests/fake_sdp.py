@@ -59,8 +59,17 @@ def make(root: Path) -> tuple[Path, Path, Path]:
                 name="Tampered", description="x", job="QNX-tampered",
                 files={f"{t}/bin/tampered": b"original"})
     (sdp / t / "bin" / "tampered").write_bytes(b"modified after install")
-    # A symlink like libcrypto.so -> libcrypto.so.3
+    # A symlink like libcrypto.so -> libcrypto.so.3 (link not in the package record)
     (sdp / t / "usr/lib/libcrypto.so").symlink_to("libcrypto.so.3")
+    # A versioned-library symlink that IS in the package record, with a digest that
+    # does not describe the target's bytes (as QNX records links).
+    real = b"\x7fELF libxml2 real bytes"
+    add_package(sdp, "com.qnx.qnx800.target.base.libxml2", "1.0.0",
+                name="libxml2", description="XML library", job="OSR-libxml2-git_br-x",
+                files={f"{t}/usr/lib/libxml2.so.16.1.0": real,
+                       f"{t}/usr/lib/libxml2.so.16": b"libxml2.so.16.1.0"})
+    (sdp / t / "usr/lib/libxml2.so.16").unlink()
+    (sdp / t / "usr/lib/libxml2.so.16").symlink_to("libxml2.so.16.1.0")
 
     fp = root / "proj" / "hello"
     fp.parent.mkdir(parents=True)
@@ -68,6 +77,8 @@ def make(root: Path) -> tuple[Path, Path, Path]:
 
     build = root / "output" / "build"
     build.mkdir(parents=True)
+    (root / "local" / "misc_files").mkdir(parents=True)
+    (root / "local" / "misc_files" / "ssh_host_ed25519_key").write_text("PRIVATE\n")
     (build / "passwd").write_text("root:x:0:0::/:/bin/sh\n")
     (build / "system.build").write_text(f"""\
 # generated
@@ -85,6 +96,11 @@ SshdSessionPath /system/bin/sshd-session
 [type=link] bin/sh=/proc/boot/ksh
 [gid=0 uid=0 dperms=755 type=dir] var/chroot/sshd
 etc/passwd=passwd
+var/ssh/ssh_host_ed25519_key=local/misc_files/ssh_host_ed25519_key
+lib/libxml2.so.16=usr/lib/libxml2.so.16
+[type=link]
+bin/cp=toybox
+[type=file]
 bin/notthere=usr/bin/notthere
 """)
     return sdp, build, fp

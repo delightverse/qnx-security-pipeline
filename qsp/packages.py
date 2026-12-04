@@ -118,8 +118,13 @@ class PackageIndex:
                 self._by_path[name] = (pkg, Asset(name, digest, size))
 
     def lookup(self, host_path: Path) -> tuple[Package, Asset] | None:
-        """Find the package for a host file inside the SDP, following symlinks."""
-        for candidate in (host_path.absolute(), host_path.resolve()):
+        """Find the package record for a host file inside the SDP.
+
+        Symlinks are resolved first: the real file's record is the one whose digest
+        describes the bytes that end up in the image. The link's own record is only
+        a fallback.
+        """
+        for candidate in (host_path.resolve(), host_path.absolute()):
             try:
                 rel = candidate.relative_to(self.sdp_root).as_posix()
             except ValueError:
