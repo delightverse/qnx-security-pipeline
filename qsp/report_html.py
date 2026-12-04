@@ -18,40 +18,43 @@ SEV_LABEL = {"critical": "Critical", "high": "High", "medium": "Medium", "low": 
 
 CSS = """
 :root{
-  --black:#000;--white:#fff;--red:#d7182a;--red-strong:#a50f1f;
-  --bg:#fff;--surface:#f4f4f4;--surface-2:#e9e9e9;--ink:#0d0d0d;--ink-2:#4a4a4a;--line:#d6d6d6;
-  --crit:#8a0012;--high:#d7182a;--med:#9a5b00;--low:#4a5a6a;--other:#767676;--ok:#1f6f43;
-  --focus:#d7182a;
+  --black:#000;--white:#fff;
+  --accent:#e0452b;--accent-text:#b3321c;--accent-tint:#fcebe7;
+  --bg:#fff;--surface:#f6f6f5;--surface-2:#e8e8e6;--ink:#111;--ink-2:#55555a;--line:#dcdcd8;
+  --crit:#9e2a2b;--high:#e0612b;--med:#b4881a;--low:#7d8ca3;--other:#9a9a9a;--ok:#2f7d55;
+  --focus:#e0452b;
   --sans:"Segoe UI Variable Text","Segoe UI","SF Pro Text",-apple-system,Ubuntu,Cantarell,"Noto Sans",sans-serif;
   --mono:"Cascadia Mono","SF Mono","JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
   color-scheme:light;
 }
 :root[data-theme="dark"]{
-  --bg:#000;--surface:#121212;--surface-2:#1d1d1d;--ink:#f5f5f5;--ink-2:#b3b3b3;--line:#2e2e2e;
-  --crit:#ff8fc8;--high:#ff4d5e;--med:#f2b04a;--low:#a9b8c7;--other:#9a9a9a;--ok:#5fd39a;
-  --focus:#ff4d5e;color-scheme:dark;
+  --accent:#ff6a4d;--accent-text:#ff8a72;--accent-tint:#2a1510;
+  --bg:#000;--surface:#111;--surface-2:#222;--ink:#f2f2f0;--ink-2:#a8a8ad;--line:#2c2c2c;
+  --crit:#f06a6a;--high:#ff9147;--med:#e8c25a;--low:#9fb0c6;--other:#8a8a8a;--ok:#6cc999;
+  --focus:#ff6a4d;color-scheme:dark;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  --bg:#000;--surface:#121212;--surface-2:#1d1d1d;--ink:#f5f5f5;--ink-2:#b3b3b3;--line:#2e2e2e;
-  --crit:#ff8fc8;--high:#ff4d5e;--med:#f2b04a;--low:#a9b8c7;--other:#9a9a9a;--ok:#5fd39a;
-  --focus:#ff4d5e;color-scheme:dark;}}
+  --accent:#ff6a4d;--accent-text:#ff8a72;--accent-tint:#2a1510;
+  --bg:#000;--surface:#111;--surface-2:#222;--ink:#f2f2f0;--ink-2:#a8a8ad;--line:#2c2c2c;
+  --crit:#f06a6a;--high:#ff9147;--med:#e8c25a;--low:#9fb0c6;--other:#8a8a8a;--ok:#6cc999;
+  --focus:#ff6a4d;color-scheme:dark;}}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--sans);
   font-variant-numeric:tabular-nums}
-a{color:inherit;text-decoration-color:var(--red);text-underline-offset:3px}
-a:hover{color:var(--high)}
+a{color:inherit;text-decoration-color:var(--line);text-underline-offset:3px}
+a:hover{color:var(--accent-text);text-decoration-color:currentColor}
 :focus-visible{outline:3px solid var(--focus);outline-offset:2px}
 code,.id{font-family:var(--mono);font-size:.9em}
 .wrap{max-width:1240px;margin:0 auto;padding:0 24px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
 /* masthead */
-.mast{background:var(--black);color:var(--white);border-bottom:4px solid var(--red)}
+.mast{background:var(--black);color:var(--white);border-bottom:3px solid var(--accent)}
 .mast .wrap{display:flex;gap:24px;align-items:center;justify-content:space-between;padding-top:18px;
   padding-bottom:18px;flex-wrap:wrap}
 .brand{display:flex;gap:14px;align-items:center}
-.mark{width:14px;height:34px;background:var(--red)}
+.mark{width:6px;height:34px;background:var(--accent)}
 .brand h1{margin:0;font-size:17px;font-weight:600}
 .brand p{margin:0;color:#bdbdbd;font-size:13px}
 .mast dl{display:flex;gap:28px;margin:0;font-size:13px;flex-wrap:wrap}
@@ -63,20 +66,25 @@ code,.id{font-family:var(--mono);font-size:.9em}
 /* verdict */
 .verdict{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:0;border-bottom:1px solid var(--line)}
 .verdict-main{padding:36px 32px 32px 0}
-.status{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:13px;padding:4px 10px;
-  border:2px solid currentColor}
-.status.blocked{color:var(--high)}.status.passed{color:var(--ok)}.status.none{color:var(--ink-2)}
+.status{display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:13px;padding:4px 10px;
+  border-radius:2px}
+.status::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+.status.blocked{color:var(--accent-text);background:var(--accent-tint)}
+.status.passed{color:var(--ok);background:var(--surface)}.status.none{color:var(--ink-2);background:var(--surface)}
 .verdict h2{font-size:clamp(28px,4vw,44px);line-height:1.08;margin:14px 0 10px;font-weight:700;
   letter-spacing:-.015em;max-width:18ch}
 .reasons{list-style:none;padding:0;margin:16px 0 0;display:grid;gap:8px}
 .reasons li{display:flex;gap:10px;align-items:baseline}
-.reasons li::before{content:"";flex:none;width:10px;height:10px;background:var(--red);transform:translateY(1px)}
+.reasons li::before{content:"";flex:none;width:6px;height:6px;border-radius:50%;background:var(--accent);transform:translateY(-2px)}
 .verdict p.lede{color:var(--ink-2);max-width:60ch;margin:16px 0 0}
 .verdict-side{border-left:1px solid var(--line);padding:32px 0 32px 32px;display:flex;gap:24px;align-items:center}
 .donut text{fill:var(--ink)}
-.legend{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:14px;min-width:150px}
-.legend li{display:grid;grid-template-columns:12px 1fr auto;gap:10px;align-items:center}
-.sw{width:12px;height:12px}
+.legend{list-style:none;margin:0;padding:0;display:grid;gap:10px;font-size:14px;min-width:190px}
+.legend li{display:grid;grid-template-columns:10px 1fr auto 44px;gap:10px;align-items:center}
+.legend b{font-weight:650}
+.legend-total{border-top:1px solid var(--line);padding-top:10px;color:var(--ink-2)}.legend small{color:var(--ink-2);text-align:right}
+.sw{width:10px;height:10px;border-radius:50%}
+.rings circle{fill:none}.rings .track{stroke:var(--surface-2)}
 
 /* fix first */
 section{border-bottom:1px solid var(--line)}
@@ -92,15 +100,15 @@ section header p{margin:4px 0 0;color:var(--ink-2);max-width:70ch}
 .step .n{font-size:22px;font-weight:700;color:var(--ink-2)}
 .step .comp{font-weight:650;font-size:16px}
 .step .ver{font-family:var(--mono);font-size:14px}
-.step .ver b{color:var(--high)}
+.step .ver b{color:var(--ink)}
 .step .ver .arrow{color:var(--ink-2);padding:0 6px}
 .step .gain{text-align:right;font-size:14px;color:var(--ink-2)}
 .step .gain b{display:block;font-size:22px;color:var(--ink)}
-.stack{display:flex;height:10px;background:var(--surface-2);width:100%}
+.stack{display:flex;gap:2px;height:8px;background:var(--surface-2);width:100%;border-radius:4px;overflow:hidden}
 .stack span{display:block;height:100%}
 .stack+small{display:block;margin-top:6px;color:var(--ink-2);font-size:12.5px}
-.kevtag{display:inline-block;background:var(--red);color:#fff;font-weight:700;font-size:11.5px;
-  padding:1px 6px;margin-left:8px;vertical-align:2px}
+.kevtag{display:inline-block;color:var(--accent-text);background:var(--accent-tint);font-weight:600;font-size:11.5px;
+  padding:1px 6px;margin-left:8px;vertical-align:2px;border-radius:2px}
 .nofix{padding:14px 0 0;color:var(--ink-2);font-size:14px}
 
 /* figures */
@@ -112,8 +120,10 @@ section header p{margin:4px 0 0;color:var(--ink-2);max-width:70ch}
 .fig dd small{font-size:15px;color:var(--ink-2);font-weight:500}
 .fig .meter{height:4px;background:var(--surface-2);margin-top:12px}
 .fig .meter i{display:block;height:100%;background:var(--ink)}
-.fig.alert dd{color:var(--high)}.fig.alert .meter i{background:var(--high)}
-.fig.good dd{color:var(--ok)}.fig.good .meter i{background:var(--ok)}
+.fig.alert .meter i{background:var(--accent)}
+.fig.good .meter i{background:var(--ok)}
+.fig.alert dt::after{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;
+  background:var(--accent);margin-left:8px;vertical-align:2px}
 
 /* component risk */
 .bars{display:grid;gap:10px}
@@ -143,10 +153,10 @@ th[aria-sort="ascending"] button::after{content:"↑";opacity:1}
 th[aria-sort="descending"] button::after{content:"↓";opacity:1}
 td.num,th.num{text-align:right}
 tr.row:hover td{background:var(--surface)}
-.sev{display:inline-flex;align-items:center;gap:7px;font-weight:600}
-.sev::before{content:"";width:9px;height:9px;background:currentColor}
-.sev.critical{color:var(--crit)}.sev.high{color:var(--high)}.sev.medium{color:var(--med)}
-.sev.low{color:var(--low)}.sev.other{color:var(--other)}
+.sev{display:inline-flex;align-items:center;gap:8px;font-weight:500}
+.sev::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--other)}
+.sev.critical::before{background:var(--crit)}.sev.high::before{background:var(--high)}
+.sev.medium::before{background:var(--med)}.sev.low::before{background:var(--low)}
 .epss{display:inline-grid;grid-template-columns:44px 52px;gap:8px;align-items:center;justify-content:end}
 .epss i{display:block;height:6px;background:var(--surface-2);position:relative}
 .epss i b{position:absolute;inset:0 auto 0 0;background:var(--ink-2)}
@@ -168,8 +178,8 @@ tr.detail td{background:var(--surface);padding:18px 18px 20px}
   font-size:14px}
 .list li small{display:block;color:var(--ink-2);font-size:12.5px}
 .pill{font-size:12.5px;padding:2px 8px;border:1px solid var(--line);white-space:nowrap;align-self:center}
-.pill.ok{color:var(--ok);border-color:currentColor}.pill.warn{color:var(--med);border-color:currentColor}
-.secret{border-left:4px solid var(--red);background:var(--surface);padding:14px 16px;margin-bottom:10px}
+.pill.ok{color:var(--ok);border-color:currentColor}.pill.warn{color:var(--accent-text);border-color:currentColor}
+.secret{border-left:3px solid var(--accent);background:var(--surface);padding:14px 16px;margin-bottom:10px}
 .secret b{display:block}
 .secret p{margin:6px 0 0;color:var(--ink-2);font-size:14px}
 .integrity{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border:1px solid var(--line);
@@ -198,7 +208,8 @@ footer.method li{margin-bottom:6px}
   .fig{border-right:0;border-bottom:1px solid var(--line)}.bar{grid-template-columns:100px 1fr 48px}
   .verdict-side{flex-direction:column;align-items:flex-start}
 }
-@media (prefers-reduced-motion:no-preference){.donut circle.seg{transition:stroke-width .15s}}
+@media (prefers-reduced-motion:no-preference){.rings .arc{animation:sweep .9s cubic-bezier(.2,.7,.2,1) both}
+  @keyframes sweep{from{stroke-dasharray:0 999}}}
 @media print{
   .theme,.toolbar,.more{display:none}.mast{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   tr.detail{display:table-row!important}section{break-inside:avoid-page}
@@ -269,29 +280,31 @@ def _sev(f: Finding) -> str:
 
 
 def _donut(counts: dict[str, int]) -> str:
+    """Concentric rings, one per severity (critical outermost). Each arc is that
+    severity's share of all findings, starting at twelve o'clock."""
     total = sum(counts[s] for s in SEVERITIES)
-    r, w, c = 58, 18, 2 * math.pi * 58
-    segs, offset = [], 0.0
-    for s in SEVERITIES:
+    levels = [s for s in SEVERITIES if s != "other" or counts[s]]
+    cx = cy = 90
+    width, gap = 11, 5
+    parts = []
+    for i, s in enumerate(levels):
+        r = 80 - i * (width + gap)
+        circ = 2 * math.pi * r
+        parts.append(f'<circle class="track" cx="{cx}" cy="{cy}" r="{r}" stroke-width="{width}"/>')
         n = counts[s]
-        if not n:
-            continue
-        length = c * n / total
-        segs.append(
-            f'<circle class="seg" cx="80" cy="80" r="{r}" fill="none" stroke="var({_var(s)})" '
-            f'stroke-width="{w}" stroke-dasharray="{length - 1.5:.2f} {c:.2f}" '
-            f'stroke-dashoffset="{-offset:.2f}"/>'
-        )
-        offset += length
-    if not segs:
-        segs.append(f'<circle cx="80" cy="80" r="{r}" fill="none" stroke="var(--surface-2)" stroke-width="{w}"/>')
-    summary = ", ".join(f"{counts[s]} {SEV_LABEL[s].lower()}" for s in SEVERITIES if counts[s])
+        if n and total:
+            length = max(circ * n / total, 0.5)
+            parts.append(
+                f'<circle class="arc" cx="{cx}" cy="{cy}" r="{r}" stroke="var({_var(s)})" '
+                f'stroke-width="{width}" stroke-linecap="round" '
+                f'stroke-dasharray="{length:.2f} {circ:.2f}" transform="rotate(-90 {cx} {cy})"/>'
+            )
+    summary = ", ".join(f"{counts[s]} {SEV_LABEL[s].lower()}" for s in levels)
     return (
-        f'<svg class="donut" viewBox="0 0 160 160" width="168" height="168" role="img" '
-        f'aria-label="{_e(total)} findings: {_e(summary or "none")}">'
-        f'<g transform="rotate(-90 80 80)">{"".join(segs)}</g>'
-        f'<text x="80" y="78" text-anchor="middle" font-size="34" font-weight="700">{total}</text>'
-        f'<text x="80" y="100" text-anchor="middle" font-size="12" style="fill:var(--ink-2)">findings</text></svg>'
+        f'<svg class="rings" viewBox="0 0 180 180" width="184" height="184" role="img" '
+        f'aria-label="{_e(total)} findings: {_e(summary or "none")}">{"".join(parts)}'
+        f'<text x="90" y="96" text-anchor="middle" font-size="26" font-weight="700" '
+        f'style="fill:var(--ink)">{total}</text></svg>'
     )
 
 
@@ -323,10 +336,13 @@ def _verdict(r: Report) -> str:
         reasons = ""
     policy = f'<p class="lede">Policy: {_e(r.policy)}</p>' if r.policy else ""
     counts = r.counts()
+    total = len(r.findings)
     legend = "".join(
-        f'<li><span class="sw" style="background:var({_var(s)})"></span>{SEV_LABEL[s]}<b>{counts[s]}</b></li>'
+        f'<li><span class="sw" style="background:var({_var(s)})"></span>{SEV_LABEL[s]}<b>{counts[s]}</b>'
+        f'<small>{(100 * counts[s] / total if total else 0):.0f}%</small></li>'
         for s in SEVERITIES if s != "other" or counts[s]
     )
+    legend += f'<li class="legend-total"><span></span>Total findings<b>{total}</b><small></small></li>'
     return f"""<div class="verdict wrap">
   <div class="verdict-main"><span class="status {cls}">{badge}</span><h2>{head}</h2>{reasons}{policy}</div>
   <div class="verdict-side">{_donut(counts)}<ul class="legend">{legend}</ul></div>
@@ -469,8 +485,8 @@ def _findings(r: Report, upgrades: list[Upgrade]) -> str:
         f'<button class="chip" data-filter="{k}" aria-pressed="{str(k == "all").lower()}">{_e(v)}</button>'
         for k, v in chips)
 
-    def th(label: str, key: str, num: bool = False) -> str:
-        cls = ' class="num"' if num else ""
+    def th(label: str, key: str, num: bool = False, right: bool | None = None) -> str:
+        cls = ' class="num"' if (num if right is None else right) else ""
         typ = ' data-type="num"' if num else ""
         return f'<th scope="col"{cls} data-key="{key}"{typ} aria-sort="none"><button type="button">{label}</button></th>'
 
@@ -482,7 +498,7 @@ def _findings(r: Report, upgrades: list[Upgrade]) -> str:
   <p class="count" aria-live="polite">Showing <span id="shown">{len(r.findings)}</span> of {len(r.findings)}</p>
   <div class="table-wrap"><table><thead><tr>
   {th("Vulnerability", "id")}{th("Component", "comp")}<th scope="col">Installed</th>
-  {th("Severity", "sevrank", True)}<th scope="col">Fix</th>{th("EPSS", "epss", True)}{th("Risk", "risk", True)}
+  {th("Severity", "sevrank", True, right=False)}<th scope="col">Fix</th>{th("EPSS", "epss", True)}{th("Risk", "risk", True)}
   <th scope="col"><span class="sr">Details</span></th></tr></thead>
   <tbody id="rows">{"".join(rows)}</tbody></table></div></section>"""
 
