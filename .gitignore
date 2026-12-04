@@ -53,3 +53,8 @@ dkms.conf
 
 # debug information files
 *.dwo
+
+# Python and pipeline output
+__pycache__/
+*.cdx.json
+out/
