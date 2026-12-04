@@ -76,15 +76,19 @@ code,.id{font-family:var(--mono);font-size:.9em}
 .reasons{list-style:none;padding:0;margin:16px 0 0;display:grid;gap:8px}
 .reasons li{display:flex;gap:10px;align-items:baseline}
 .reasons li::before{content:"";flex:none;width:6px;height:6px;border-radius:50%;background:var(--accent);transform:translateY(-2px)}
-.verdict p.lede{color:var(--ink-2);max-width:60ch;margin:16px 0 0}
 .verdict-side{border-left:1px solid var(--line);padding:32px 0 32px 32px;display:flex;gap:24px;align-items:center}
 .donut text{fill:var(--ink)}
 .legend{list-style:none;margin:0;padding:0;display:grid;gap:10px;font-size:14px;min-width:190px}
-.legend li{display:grid;grid-template-columns:10px 1fr auto 44px;gap:10px;align-items:center}
+.legend .flink{display:grid;grid-template-columns:10px 1fr auto;gap:10px;align-items:center;
+  text-decoration:none;padding:3px 6px;margin:-3px -6px}
+.legend .flink:hover{background:var(--surface)}
 .legend b{font-weight:650}
 .legend-total{border-top:1px solid var(--line);padding-top:10px;color:var(--ink-2)}.legend small{color:var(--ink-2);text-align:right}
+.legend b{font-weight:650}
 .sw{width:10px;height:10px;border-radius:50%}
-.rings circle{fill:none}.rings .track{stroke:var(--surface-2)}
+.rings circle{fill:none;transition:stroke-width .12s}
+.ring-seg{cursor:pointer}.ring-seg:hover circle,.ring-seg:focus-visible circle{stroke-width:16}
+.ring-seg:focus-visible{outline:none}
 
 /* fix first */
 section{border-bottom:1px solid var(--line)}
@@ -106,29 +110,31 @@ section header p{margin:4px 0 0;color:var(--ink-2);max-width:70ch}
 .step .gain b{display:block;font-size:22px;color:var(--ink)}
 .stack{display:flex;gap:2px;height:8px;background:var(--surface-2);width:100%;border-radius:4px;overflow:hidden}
 .stack span{display:block;height:100%}
-.stack+small{display:block;margin-top:6px;color:var(--ink-2);font-size:12.5px}
 .kevtag{display:inline-block;color:var(--accent-text);background:var(--accent-tint);font-weight:600;font-size:11.5px;
   padding:1px 6px;margin-left:8px;vertical-align:2px;border-radius:2px}
 .nofix{padding:14px 0 0;color:var(--ink-2);font-size:14px}
 
 /* figures */
-.figures{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));border:1px solid var(--line)}
-.fig{padding:18px 18px 16px;border-right:1px solid var(--line)}
+.figures{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--line)}
+.fig{display:block;padding:18px 18px 16px;border-right:1px solid var(--line);text-decoration:none;color:inherit}
+.fig:hover{background:var(--surface)}
 .fig:last-child{border-right:0}
-.fig dt{font-size:13px;color:var(--ink-2)}
-.fig dd{margin:6px 0 0;font-size:30px;font-weight:700;line-height:1}
-.fig dd small{font-size:15px;color:var(--ink-2);font-weight:500}
-.fig .meter{height:4px;background:var(--surface-2);margin-top:12px}
+.fig .k{display:block;font-size:13px;color:var(--ink-2)}
+.fig .v{display:block;margin:6px 0 0;font-size:30px;font-weight:700;line-height:1}
+.fig .v small{font-size:15px;color:var(--ink-2);font-weight:500}
+.fig .meter{display:block;height:4px;background:var(--surface-2);margin-top:12px}
 .fig .meter i{display:block;height:100%;background:var(--ink)}
 .fig.alert .meter i{background:var(--accent)}
 .fig.good .meter i{background:var(--ok)}
-.fig.alert dt::after{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;
+.fig.alert .k::after{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;
   background:var(--accent);margin-left:8px;vertical-align:2px}
 
 /* component risk */
 .bars{display:grid;gap:10px}
 .bar{display:grid;grid-template-columns:150px 1fr 70px;gap:14px;align-items:center;font-size:14px}
-.bar .label{font-weight:600}.bar .label small{display:block;font-weight:400;color:var(--ink-2);
+.bar .label{font-weight:600}
+.flink{color:inherit;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+.flink:hover{text-decoration-color:var(--accent)}.bar .label small{display:block;font-weight:400;color:var(--ink-2);
   font-family:var(--mono);font-size:12px}
 .bar .total{text-align:right;color:var(--ink-2)}
 
@@ -142,6 +148,9 @@ section header p{margin:4px 0 0;color:var(--ink-2);max-width:70ch}
 .search input{font:inherit;font-size:14px;padding:6px 10px;border:1px solid var(--line);background:var(--bg);
   color:var(--ink);width:240px}
 .count{font-size:13px;color:var(--ink-2);margin:0 0 8px}
+.active{display:flex;gap:12px;align-items:center;font-size:14px;margin:0 0 10px;padding:8px 12px;
+  background:var(--accent-tint);border-left:3px solid var(--accent)}
+.active[hidden]{display:none}
 .table-wrap{overflow-x:auto;border-top:2px solid var(--ink)}
 table{border-collapse:collapse;width:100%;font-size:14px}
 th,td{text-align:left;padding:10px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
@@ -157,9 +166,6 @@ tr.row:hover td{background:var(--surface)}
 .sev::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--other)}
 .sev.critical::before{background:var(--crit)}.sev.high::before{background:var(--high)}
 .sev.medium::before{background:var(--med)}.sev.low::before{background:var(--low)}
-.epss{display:inline-grid;grid-template-columns:44px 52px;gap:8px;align-items:center;justify-content:end}
-.epss i{display:block;height:6px;background:var(--surface-2);position:relative}
-.epss i b{position:absolute;inset:0 auto 0 0;background:var(--ink-2)}
 .more{font:inherit;font-size:13px;background:none;border:1px solid var(--line);color:var(--ink);
   padding:3px 9px;cursor:pointer;white-space:nowrap}
 tr.detail td{background:var(--surface);padding:18px 18px 20px}
@@ -196,8 +202,7 @@ footer.method li{margin-bottom:6px}
 @media (max-width:980px){
   .verdict{grid-template-columns:1fr}.verdict-main{padding-right:0}
   .verdict-side{border-left:0;border-top:1px solid var(--line);padding-left:0}
-  .figures{grid-template-columns:repeat(3,minmax(0,1fr))}
-  .fig:nth-child(3){border-right:0}.fig:nth-child(-n+3){border-bottom:1px solid var(--line)}
+  .figures{grid-template-columns:1fr}.fig{border-right:0;border-bottom:1px solid var(--line)}
   .step{grid-template-columns:32px 1fr;row-gap:8px}.step>*:nth-child(n+3){grid-column:2}
   .step .gain{text-align:left}
   .cols,.detail-grid{grid-template-columns:1fr}
@@ -208,8 +213,7 @@ footer.method li{margin-bottom:6px}
   .fig{border-right:0;border-bottom:1px solid var(--line)}.bar{grid-template-columns:100px 1fr 48px}
   .verdict-side{flex-direction:column;align-items:flex-start}
 }
-@media (prefers-reduced-motion:no-preference){.rings .arc{animation:sweep .9s cubic-bezier(.2,.7,.2,1) both}
-  @keyframes sweep{from{stroke-dasharray:0 999}}}
+@media (prefers-reduced-motion:reduce){.rings circle{transition:none}}
 @media print{
   .theme,.toolbar,.more{display:none}.mast{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   tr.detail{display:table-row!important}section{break-inside:avoid-page}
@@ -230,14 +234,29 @@ JS = """
 
   var tbody=document.getElementById('rows'); if(!tbody) return;
   var rows=[].slice.call(tbody.querySelectorAll('tr.row'));
-  var chips=[].slice.call(document.querySelectorAll('.chip'));
+  var chips=[].slice.call(document.querySelectorAll('.chips .chip'));
   var q=document.getElementById('q'), shown=document.getElementById('shown');
-  var filter='all';
+  var filter='all', active=document.getElementById('active'), activeLabel=document.getElementById('active-label');
+  var names={all:'All findings',kev:'Known exploited',fix:'Fix available',crithigh:'Critical or high',
+    critical:'Critical',high:'High',medium:'Medium',low:'Low'};
+  function match(r){
+    if(filter==='all') return true;
+    if(filter==='kev') return r.dataset.kev==='1';
+    if(filter==='fix') return r.dataset.fix==='1';
+    if(filter==='crithigh') return r.dataset.sev==='critical'||r.dataset.sev==='high';
+    if(filter.indexOf('comp:')===0) return r.dataset.comp===filter.slice(5);
+    return r.dataset.sev===filter;
+  }
+  function setFilter(f){
+    filter=f;
+    chips.forEach(function(o){o.setAttribute('aria-pressed',String(o.dataset.filter===f));});
+    var label=f.indexOf('comp:')===0?'component '+f.slice(5):names[f];
+    active.hidden=f==='all'; activeLabel.textContent=label||f; apply();
+  }
   function apply(){
     var term=(q.value||'').trim().toLowerCase(), n=0;
     rows.forEach(function(r){
-      var ok=filter==='all'||(filter==='kev'&&r.dataset.kev==='1')||(filter==='fix'&&r.dataset.fix==='1')||
-        r.dataset.sev===filter;
+      var ok=match(r);
       if(ok&&term) ok=r.dataset.text.indexOf(term)>=0;
       r.hidden=!ok; var d=document.getElementById(r.dataset.detail);
       if(!ok){d.hidden=true;r.querySelector('.more').setAttribute('aria-expanded','false');}
@@ -245,8 +264,12 @@ JS = """
     });
     shown.textContent=n;
   }
-  chips.forEach(function(c){c.addEventListener('click',function(){
-    filter=c.dataset.filter; chips.forEach(function(o){o.setAttribute('aria-pressed',String(o===c));});apply();});});
+  chips.forEach(function(c){c.addEventListener('click',function(){setFilter(c.dataset.filter);});});
+  document.getElementById('clear').addEventListener('click',function(){q.value='';setFilter('all');});
+  document.addEventListener('click',function(e){
+    var a=e.target.closest('.flink'); if(!a||!a.dataset.filter) return;
+    q.value=''; setFilter(a.dataset.filter);
+  });
   q.addEventListener('input',apply);
   tbody.addEventListener('click',function(e){
     var b=e.target.closest('.more'); if(!b) return;
@@ -280,32 +303,47 @@ def _sev(f: Finding) -> str:
 
 
 def _donut(counts: dict[str, int]) -> str:
-    """Concentric rings, one per severity (critical outermost). Each arc is that
-    severity's share of all findings, starting at twelve o'clock."""
+    """Concentric arcs, one ring per severity (critical outermost). Each arc is the
+    severity's share of all findings and starts where the previous ring's arc ended,
+    so together the arcs make exactly one turn. Each arc filters the findings."""
     total = sum(counts[s] for s in SEVERITIES)
-    levels = [s for s in SEVERITIES if s != "other" or counts[s]]
+    levels = [s for s in SEVERITIES if counts[s]]
     cx = cy = 90
-    width, gap = 11, 5
-    parts = []
+    width, gap = 12, 4
+    parts, start = [], 0.0
     for i, s in enumerate(levels):
         r = 80 - i * (width + gap)
         circ = 2 * math.pi * r
-        parts.append(f'<circle class="track" cx="{cx}" cy="{cy}" r="{r}" stroke-width="{width}"/>')
-        n = counts[s]
-        if n and total:
-            length = max(circ * n / total, 0.5)
-            parts.append(
-                f'<circle class="arc" cx="{cx}" cy="{cy}" r="{r}" stroke="var({_var(s)})" '
-                f'stroke-width="{width}" stroke-linecap="round" '
-                f'stroke-dasharray="{length:.2f} {circ:.2f}" transform="rotate(-90 {cx} {cy})"/>'
-            )
+        share = counts[s] / total
+        length = circ * share
+        rot = -90 + 360 * start
+        label = f"{counts[s]} {SEV_LABEL[s].lower()} ({share * 100:.0f}%)"
+        parts.append(
+            f'<a class="flink ring-seg" href="#find-h" data-filter="{s}" aria-label="Show {_e(label)}">'
+            f"<title>{_e(label)}</title>"
+            f'<circle cx="{cx}" cy="{cy}" r="{r}" stroke="var({_var(s)})" stroke-width="{width}" '
+            f'stroke-dasharray="{length:.2f} {circ:.2f}" transform="rotate({rot:.2f} {cx} {cy})"/></a>'
+        )
+        start += share
     summary = ", ".join(f"{counts[s]} {SEV_LABEL[s].lower()}" for s in levels)
     return (
-        f'<svg class="rings" viewBox="0 0 180 180" width="184" height="184" role="img" '
+        f'<svg class="rings" viewBox="0 0 180 180" width="184" height="184" role="group" '
         f'aria-label="{_e(total)} findings: {_e(summary or "none")}">{"".join(parts)}'
-        f'<text x="90" y="96" text-anchor="middle" font-size="26" font-weight="700" '
-        f'style="fill:var(--ink)">{total}</text></svg>'
+        f'<text x="90" y="98" text-anchor="middle" font-size="28" font-weight="700" '
+        f'style="fill:var(--ink);pointer-events:none">{total}</text></svg>'
     )
+
+
+_SOURCE = {
+    "package-description": "version from QNX package description",
+    "binary-string": "version read from the binary",
+    "package-version": "version from QNX package number",
+}
+
+
+def _flink(text: str, filt: str, cls: str = "") -> str:
+    """A link that jumps to the findings table and applies a filter."""
+    return f'<a class="flink {cls}" href="#find-h" data-filter="{_e(filt)}">{text}</a>'
 
 
 def _var(sev: str) -> str:
@@ -321,7 +359,7 @@ def _stack(findings: list[Finding], scale: int) -> str:
         for s in SEVERITIES if counts[s]
     )
     label = ", ".join(f"{counts[s]} {SEV_LABEL[s].lower()}" for s in SEVERITIES if counts[s])
-    return f'<div class="stack" role="img" aria-label="{_e(label)}">{parts}</div><small>{_e(label)}</small>'
+    return f'<div class="stack" role="img" aria-label="{_e(label)}" title="{_e(label)}">{parts}</div>'
 
 
 def _verdict(r: Report) -> str:
@@ -334,17 +372,15 @@ def _verdict(r: Report) -> str:
     else:
         cls, badge, head = "passed", "Release gate passed", "This image meets the release policy"
         reasons = ""
-    policy = f'<p class="lede">Policy: {_e(r.policy)}</p>' if r.policy else ""
     counts = r.counts()
-    total = len(r.findings)
     legend = "".join(
-        f'<li><span class="sw" style="background:var({_var(s)})"></span>{SEV_LABEL[s]}<b>{counts[s]}</b>'
-        f'<small>{(100 * counts[s] / total if total else 0):.0f}%</small></li>'
+        "<li>" + _flink(
+            f'<span class="sw" style="background:var({_var(s)})"></span>{SEV_LABEL[s]}<b>{counts[s]}</b>', s)
+        + "</li>"
         for s in SEVERITIES if s != "other" or counts[s]
     )
-    legend += f'<li class="legend-total"><span></span>Total findings<b>{total}</b><small></small></li>'
     return f"""<div class="verdict wrap">
-  <div class="verdict-main"><span class="status {cls}">{badge}</span><h2>{head}</h2>{reasons}{policy}</div>
+  <div class="verdict-main"><span class="status {cls}">{badge}</span><h2>{head}</h2>{reasons}</div>
   <div class="verdict-side">{_donut(counts)}<ul class="legend">{legend}</ul></div>
 </div>"""
 
@@ -361,7 +397,7 @@ def _plan(upgrades: list[Upgrade], total: int) -> str:
         kev = f'<span class="kevtag">KEV {u.kev}</span>' if u.kev else ""
         steps.append(
             f'<div class="step"><span class="n">{i}</span>'
-            f'<div class="comp">{_e(u.component)}{kev}</div>'
+            f'<div class="comp">{_flink(_e(u.component), "comp:" + u.component)}{kev}</div>'
             f'<div class="ver">{_e(u.installed)}<span class="arrow" aria-label="upgrade to">to</span>'
             f'<b>{_e(u.target)}</b></div>'
             f'<div>{_stack(u.resolves, scale)}</div>'
@@ -380,57 +416,29 @@ def _plan(upgrades: list[Upgrade], total: int) -> str:
 
 
 def _figures(r: Report) -> str:
-    c = r.counts()
-    total = len(r.findings)
-    fix = sum(1 for f in r.findings if f.fixed_in)
     scanned = sum(1 for x in r.coverage if x.scanned)
     integ = r.integrity
     pkg = integ.get("verified", 0) + integ.get("mismatch", 0)
 
-    def fig(label: str, value: str, sub: str, pct: float, tone: str = "") -> str:
-        return (f'<div class="fig {tone}"><dt>{_e(label)}</dt><dd>{value}{sub}</dd>'
-                f'<div class="meter" aria-hidden="true"><i style="width:{max(0.0, min(pct, 1.0)) * 100:.1f}%"></i></div></div>')
+    def fig(label: str, value: str, sub: str, pct: float, tone: str = "", filt: str = "",
+            href: str = "#find-h") -> str:
+        data = f' data-filter="{filt}"' if filt else ""
+        cls = " flink" if filt else ""
+        return (f'<a class="fig{cls} {tone}" href="{href}"{data}><span class="k">{_e(label)}</span>'
+                f'<span class="v">{value}{sub}</span>'
+                f'<span class="meter" aria-hidden="true"><i style="width:{max(0.0, min(pct, 1.0)) * 100:.1f}%"></i></span></a>')
 
     def ratio(a: int, b: int) -> float:
         return a / b if b else 0.0
 
-    return '<dl class="figures">' + "".join([
-        fig("Known exploited", str(c["kev"]), "", ratio(c["kev"], total), "alert" if c["kev"] else "good"),
-        fig("Critical or high", str(c["critical"] + c["high"]), f" <small>of {total}</small>",
-            ratio(c["critical"] + c["high"], total), "alert" if c["critical"] + c["high"] else "good"),
-        fig("Fix available", str(fix), f" <small>of {total}</small>", ratio(fix, total)),
-        fig("Open source scanned", str(scanned), f" <small>of {len(r.coverage)}</small>",
-            ratio(scanned, len(r.coverage)), "" if scanned == len(r.coverage) else ""),
+    return '<div class="figures">' + "".join([
         fig("Package files verified", str(integ.get("verified", 0)), f" <small>of {pkg}</small>",
-            ratio(integ.get("verified", 0), pkg), "alert" if integ.get("mismatch", 0) else "good"),
-        fig("Private keys in image", str(len(r.secrets)), "", 1.0 if r.secrets else 0.0,
-            "alert" if r.secrets else "good"),
-    ]) + "</dl>"
-
-
-def _components(r: Report) -> str:
-    groups: dict[tuple[str, str], list[Finding]] = {}
-    for f in r.findings:
-        groups.setdefault((f.component, f.installed), []).append(f)
-    if not groups:
-        return ""
-    ordered = sorted(groups.items(), key=lambda kv: (-sum(x.kev for x in kv[1]), -len(kv[1])))
-    scale = max(len(v) for v in groups.values())
-    bars = []
-    for (comp, ver), items in ordered:
-        counts = {s: 0 for s in SEVERITIES}
-        for f in items:
-            counts[_sev(f)] += 1
-        parts = "".join(
-            f'<span style="width:{100 * counts[s] / scale:.2f}%;background:var({_var(s)})"></span>'
-            for s in SEVERITIES if counts[s])
-        label = ", ".join(f"{counts[s]} {SEV_LABEL[s].lower()}" for s in SEVERITIES if counts[s])
-        bars.append(f'<div class="bar"><div class="label">{_e(comp)}<small>{_e(ver)}</small></div>'
-                    f'<div class="stack" role="img" aria-label="{_e(label)}">{parts}</div>'
-                    f'<div class="total">{len(items)}</div></div>')
-    return f"""<section class="wrap" aria-labelledby="comp-h"><header><div><h3 id="comp-h">Risk by component</h3>
-  <p>Findings per open-source component, coloured by severity.</p></div></header>
-  <div class="bars">{"".join(bars)}</div></section>"""
+            ratio(integ.get("verified", 0), pkg), "alert" if integ.get("mismatch", 0) else "good", href="#int-h"),
+        fig("Open-source components scanned", str(scanned), f" <small>of {len(r.coverage)}</small>",
+            ratio(scanned, len(r.coverage)), "" if scanned == len(r.coverage) else "alert", href="#cov-h"),
+        fig("Private keys in the image", str(len(r.secrets)), "", 1.0 if r.secrets else 0.0,
+            "alert" if r.secrets else "good", href="#sec-h"),
+    ]) + "</div>"
 
 
 def _findings(r: Report, upgrades: list[Upgrade]) -> str:
@@ -447,7 +455,6 @@ def _findings(r: Report, upgrades: list[Upgrade]) -> str:
         pctl = f.epss_percentile or 0.0
         epss_txt = f"{epss * 100:.1f}%" if f.epss is not None else "n/a"
         pick = pick_fix(f.installed, f.fixed_in)
-        risk_txt = f"{f.risk:.1f}" if f.risk is not None else "n/a"
         idlink = f'<a class="id" href="{_e(f.url)}">{_e(f.id)}</a>' if f.url else f'<span class="id">{_e(f.id)}</span>'
         fixes = ", ".join(x.lstrip("*") for x in f.fixed_in) or "none listed"
         text = " ".join([f.id, f.component, f.installed, f.description]).lower()
@@ -459,8 +466,7 @@ def _findings(r: Report, upgrades: list[Upgrade]) -> str:
             f"<td>{idlink}{kev}</td><td>{_e(f.component)}</td><td><code>{_e(f.installed)}</code></td>"
             f'<td><span class="sev {sev}">{SEV_LABEL[sev]}</span></td>'
             f'<td>{"<code>" + _e(pick) + "</code>" if pick else "<span class=muted>none listed</span>"}</td>'
-            f'<td class="num"><span class="epss" title="Percentile {pctl * 100:.0f}"><i><b style="width:{min(pctl, 1.0) * 100:.1f}%"></b></i>{epss_txt}</span></td>'
-            f'<td class="num">{risk_txt}</td>'
+            f'<td class="num" title="Percentile {pctl * 100:.0f}">{epss_txt}</td>'
             f'<td class="num"><button class="more" aria-expanded="false" aria-controls="{did}">Details</button></td></tr>'
         )
         kev_dd = f"<dt>Known exploited</dt><dd>On CISA KEV since {_e(f.kev_date)}</dd>" if f.kev else ""
@@ -469,18 +475,15 @@ def _findings(r: Report, upgrades: list[Upgrade]) -> str:
         source = f'<p><a href="{_e(f.url)}">Read the advisory</a></p>' if f.url else ""
         desc = _e(f.description) if f.description else "No description in the scanner data."
         rows.append(
-            f'<tr class="detail" id="{did}" hidden><td colspan="8"><div class="detail-grid">'
+            f'<tr class="detail" id="{did}" hidden><td colspan="7"><div class="detail-grid">'
             f"<div><p>{desc}</p>{source}</div>"
             f"<dl><dt>Fixed in</dt><dd><code>{_e(fixes)}</code></dd>{cvss_dd}"
-            f"<dt>EPSS</dt><dd>{epss_txt}{pct}</dd>{kev_dd}"
-            f"<dt>Applicability</dt><dd>Version match. Confirm the affected code and configuration are "
-            f"present in this image.</dd></dl></div></td></tr>"
+            f"<dt>Exploit chance</dt><dd>{epss_txt}{pct}</dd>{kev_dd}</dl></div></td></tr>"
         )
     c = r.counts()
     fix_n = sum(1 for f in r.findings if f.fixed_in)
-    chips = [("all", f"All {len(r.findings)}"), ("kev", f"Known exploited {c['kev']}")]
-    chips += [(s, f"{SEV_LABEL[s]} {c[s]}") for s in ("critical", "high", "medium", "low") if c[s]]
-    chips.append(("fix", f"Fix available {fix_n}"))
+    chips = [("all", f"All {len(r.findings)}"), ("kev", f"Known exploited {c['kev']}"),
+             ("crithigh", f"Critical or high {c['critical'] + c['high']}"), ("fix", f"Fix available {fix_n}")]
     chip_html = "".join(
         f'<button class="chip" data-filter="{k}" aria-pressed="{str(k == "all").lower()}">{_e(v)}</button>'
         for k, v in chips)
@@ -491,22 +494,25 @@ def _findings(r: Report, upgrades: list[Upgrade]) -> str:
         return f'<th scope="col"{cls} data-key="{key}"{typ} aria-sort="none"><button type="button">{label}</button></th>'
 
     return f"""<section class="wrap" aria-labelledby="find-h"><header><div><h3 id="find-h">Findings</h3>
-  <p>Ranked with known-exploited first, then risk score, severity and exploit probability (EPSS).</p></div></header>
+  <p>Known-exploited first, then by risk. Select a severity in the chart or a component above to filter.</p></div></header>
   <div class="toolbar"><div class="chips" role="group" aria-label="Filter findings">{chip_html}</div>
   <label class="search"><span class="sr">Search findings</span>
   <input id="q" type="search" placeholder="Search ID, component or text" autocomplete="off"></label></div>
+  <div class="active" id="active" hidden>Filtered by <b id="active-label"></b>
+  <button type="button" class="chip" id="clear">Clear filter</button></div>
   <p class="count" aria-live="polite">Showing <span id="shown">{len(r.findings)}</span> of {len(r.findings)}</p>
   <div class="table-wrap"><table><thead><tr>
   {th("Vulnerability", "id")}{th("Component", "comp")}<th scope="col">Installed</th>
-  {th("Severity", "sevrank", True, right=False)}<th scope="col">Fix</th>{th("EPSS", "epss", True)}{th("Risk", "risk", True)}
+  {th("Severity", "sevrank", True, right=False)}<th scope="col">Fix</th>{th("Exploit chance", "epss", True)}
   <th scope="col"><span class="sr">Details</span></th></tr></thead>
   <tbody id="rows">{"".join(rows)}</tbody></table></div></section>"""
 
 
 def _lower(r: Report) -> str:
+    with_findings = {f.component for f in r.findings}
     cov = "".join(
-        f'<li><div><b>{_e(x.component)}</b> <code>{_e(x.version or "version unknown")}</code>'
-        f'<small>{"version from " + _e(x.source.replace("-", " ")) if x.version else _e(x.reason)}</small></div>'
+        f'<li><div><b>{_flink(_e(x.component), "comp:" + x.component) if x.component in with_findings else _e(x.component)}</b> <code>{_e(x.version or "version unknown")}</code>'
+        f'<small>{_SOURCE.get(x.source, "") if x.version else _e(x.reason)}</small></div>'
         f'<span class="pill {"ok" if x.scanned else "warn"}">{"Scanned" if x.scanned else "Not scanned"}</span></li>'
         for x in r.coverage
     )
@@ -526,7 +532,7 @@ def _lower(r: Report) -> str:
   <p>Each file from a QNX package compared with the SHA-512 in QNX's package record.</p></div></header>
   <div class="integrity"><div><b>{integ.get("verified", 0)}</b><span>verified</span></div>
   <div><b>{integ.get("mismatch", 0)}</b><span>mismatched</span></div>
-  <div><b>{integ.get("generated", 0) + integ.get("first-party", 0)}</b><span>built for this image</span></div></div>
+  <div><b>{integ.get("generated", 0) + integ.get("first-party", 0)}</b><span>added by the image build</span></div></div>
 </section>
 <section aria-labelledby="sec-h"><header><div><h3 id="sec-h">Private keys in the image</h3></div></header>
   {secrets}</section>
@@ -535,7 +541,8 @@ def _lower(r: Report) -> str:
 
 def render(r: Report, generated_at: str) -> str:
     upgrades = plan(r.findings)
-    scanner = f"<div><dt>Scanner</dt><dd>{_e(r.scanner)}</dd></div>" if r.scanner else ""
+    scanner = f", scanned with {_e(r.scanner)}" if r.scanner else ""
+    policy = f"<li>Release policy: {_e(r.policy)}</li>" if r.policy else ""
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light dark">
@@ -544,27 +551,23 @@ def render(r: Report, generated_at: str) -> str:
 <header class="mast"><div class="wrap">
   <div class="brand"><div class="mark" aria-hidden="true"></div>
     <div><h1>Image security report</h1><p>{_e(r.image)}</p></div></div>
-  <dl><div><dt>SDP</dt><dd>{_e(r.sdp)}</dd></div><div><dt>Audited</dt><dd>{_e(generated_at)}</dd></div>{scanner}
-  <div><dt>Components</dt><dd>{r.components}</dd></div></dl>
+  <dl><div><dt>SDP</dt><dd>{_e(r.sdp)}</dd></div><div><dt>Audited</dt><dd>{_e(generated_at)}</dd></div></dl>
   <button class="theme" id="theme" type="button" aria-pressed="false">Dark theme</button>
 </div></header>
 <main>
 {_verdict(r)}
 {_plan(upgrades, len(r.findings))}
-<section class="wrap figs" aria-label="Key figures">{_figures(r)}</section>
-{_components(r)}
+<section class="wrap figs" aria-label="What was checked">{_figures(r)}</section>
 {_findings(r, upgrades)}
 {_lower(r)}
 </main>
-<footer class="method wrap"><h3>How to read this report</h3><ul>
+<footer class="method wrap"><h3>About this report</h3><ul>
 <li>Findings match component versions against public advisories. QNX may backport fixes without changing
-version numbers, and some advisories depend on configuration, so confirm each finding against the image
-and QNX security advisories before acting.</li>
-<li>Known exploited means the vulnerability is on the CISA Known Exploited Vulnerabilities catalog.
-EPSS is the estimated probability of exploitation in the next 30 days.</li>
-<li>Versions come from the package description, a version string in the binary, or QNX package numbering
-where it is known to follow the upstream project. Components with no reliable version are not scanned.</li>
-<li>Generated by qnx-security-pipeline {_e(r.tool_version)}.</li></ul></footer>
+version numbers, so confirm a finding applies to this image before acting on it.</li>
+<li>Known exploited: listed in CISA's Known Exploited Vulnerabilities catalog. Exploit chance: the EPSS
+probability of exploitation in the next 30 days.</li>
+{policy}
+<li>Generated by qnx-security-pipeline {_e(r.tool_version)}{scanner}.</li></ul></footer>
 <script>{JS}</script>
 </body></html>
 """
