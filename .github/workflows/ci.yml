@@ -106,4 +106,4 @@ jobs:
             out/boot-console.log
             out/boot-test.json
           if-no-files-found: warn
-          retention-days: 30
+          retention-days: 90 # covers the hackathon judging period

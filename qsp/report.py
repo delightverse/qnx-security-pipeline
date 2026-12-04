@@ -62,6 +62,7 @@ class Report:
     scanner: str = ""
     gate: list[str] | None = None  # None: no policy configured; []: passed
     signatures: dict[str, Any] = field(default_factory=dict)
+    hardening: list[dict[str, str]] = field(default_factory=list)
     policy: str = ""
 
     def counts(self) -> dict[str, int]:
@@ -158,6 +159,7 @@ def build(sbom: dict[str, Any], file_report: dict[str, Any], grype: dict[str, An
         warnings=[str(w) for w in file_report.get("warnings", [])],
         scanner=_scanner(grype),
         signatures=dict(file_report.get("signatures") or {}),
+        hardening=[dict(h) for h in file_report.get("hardening") or []],
     )
 
 
@@ -171,13 +173,23 @@ def _n(n: int, one: str, many: str) -> str:
     return f"{n} {one if n == 1 else many}"
 
 
-def policy_violations(r: Report, fail_on: str, fail_on_secrets: bool) -> list[str]:
+HARDENING_RANK = {"high": 3, "medium": 2, "low": 1}
+
+
+def policy_violations(r: Report, fail_on: str, fail_on_secrets: bool,
+                      fail_on_hardening: str = "none") -> list[str]:
     reasons = []
     if fail_on_secrets and r.secrets:
         reasons.append(_n(len(r.secrets), "private key", "private keys") + " in the image")
     if r.integrity.get("mismatch", 0):
         changed = _n(r.integrity["mismatch"], "file differs", "files differ")
         reasons.append(f"{changed} from QNX package records")
+    if fail_on_hardening != "none":
+        floor = HARDENING_RANK[fail_on_hardening]
+        n = sum(1 for h in r.hardening if HARDENING_RANK.get(h.get("severity", ""), 0) >= floor)
+        if n:
+            found = _n(n, "hardening finding", "hardening findings")
+            reasons.append(f"{found} at {fail_on_hardening} or above")
     sig_problems = len(r.signatures.get("problems", []))
     if sig_problems:
         reasons.append(_n(sig_problems, "package record lacks", "package records lack")

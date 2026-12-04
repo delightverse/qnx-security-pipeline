@@ -6,10 +6,12 @@ import argparse
 import json
 import os
 import sys
+from dataclasses import asdict
 from pathlib import Path
 from typing import Any
 
 from .buildfile import parse_build_dir
+from .hardening import run_checks
 from .packages import PackageIndex
 from .report import FAIL_LEVELS
 from .sbom import analyse, to_cyclonedx
@@ -45,6 +47,7 @@ def _cmd_sbom(args: argparse.Namespace) -> int:
     a = analyse(entries, index, build_dir, args.arch, project,
                 verify_signatures=not args.no_signatures, trusted_keys=trusted)
     sig_summary = summarise_signatures(a.signatures)
+    hardening = run_checks(entries, [vars(f) for f in a.files])
     bom = to_cyclonedx(a, args.name, sdp.name)
 
     out = Path(args.output)
@@ -60,6 +63,7 @@ def _cmd_sbom(args: argparse.Namespace) -> int:
             ],
             "warnings": a.warnings,
             "signatures": sig_summary,
+            "hardening": [asdict(h) for h in hardening],
         }
         Path(args.report).write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
 
@@ -89,6 +93,10 @@ def _cmd_sbom(args: argparse.Namespace) -> int:
     for w in a.warnings:
         print(f"  warning: {w}", file=sys.stderr)
 
+    if hardening:
+        print(f"  hardening findings: {len(hardening)} ("
+              + ", ".join(f"{h.id} {h.severity}" for h in hardening[:6])
+              + (" ..." if len(hardening) > 6 else "") + ")", file=sys.stderr)
     if sig_summary["checked"]:
         signers = ", ".join(f"{k[:16]}... ({n})" for k, n in sig_summary["signers"].items()) or "none"
         print(f"  package signatures: {sig_summary['counts']}; signer keys: {signers}", file=sys.stderr)
@@ -141,14 +149,16 @@ def _cmd_report(args: argparse.Namespace) -> int:
     when = datetime.fromtimestamp(int(epoch), timezone.utc) if epoch else datetime.now(timezone.utc)
     stamp = when.strftime("%Y-%m-%d %H:%M UTC")
 
-    reasons = policy_violations(r, args.fail_on, args.fail_on_secrets)
-    configured = args.fail_on != "none" or args.fail_on_secrets
+    reasons = policy_violations(r, args.fail_on, args.fail_on_secrets, args.fail_on_hardening)
+    configured = args.fail_on != "none" or args.fail_on_secrets or args.fail_on_hardening != "none"
     r.gate = reasons if configured else None
     rules = [] if args.fail_on == "none" else [
         "block on known-exploited vulnerabilities" if args.fail_on == "kev"
         else f"block on {args.fail_on} or higher, or known-exploited"]
     if args.fail_on_secrets:
         rules.append("block on private keys in the image")
+    if args.fail_on_hardening != "none":
+        rules.append(f"block on {args.fail_on_hardening}-severity hardening findings or worse")
     rules.append("block on files that differ from QNX package records")
     r.policy = "; ".join(rules) + "." if configured else ""
 
@@ -204,6 +214,8 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("--fail-on", choices=FAIL_LEVELS, default="none",
                    help="exit 3 if findings reach this level (kev = known-exploited only)")
     r.add_argument("--fail-on-secrets", action="store_true", help="exit 3 if private keys are in the image")
+    r.add_argument("--fail-on-hardening", choices=("none", "medium", "high"), default="none",
+                   help="exit 3 on hardening findings at this severity or worse")
     r.set_defaults(func=_cmd_report)
     args = p.parse_args(argv)
     return int(args.func(args))

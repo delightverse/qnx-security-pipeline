@@ -116,7 +116,7 @@ section header p{margin:4px 0 0;color:var(--ink-2);max-width:70ch}
 .nofix{padding:14px 0 0;color:var(--ink-2);font-size:14px}
 
 /* figures */
-.figures{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--line)}
+.figures{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--line)}
 .fig{display:block;padding:18px 18px 16px;border-right:1px solid var(--line);text-decoration:none;color:inherit}
 .fig:hover{background:var(--surface)}
 .fig:last-child{border-right:0}
@@ -186,6 +186,12 @@ tr.detail td{background:var(--surface);padding:18px 18px 20px}
 .list li small{display:block;color:var(--ink-2);font-size:12.5px}
 .pill{font-size:12.5px;padding:2px 8px;border:1px solid var(--line);white-space:nowrap;align-self:center}
 .pill.ok{color:var(--ok);border-color:currentColor}.pill.warn{color:var(--accent-text);border-color:currentColor}
+.hardening{list-style:none;margin:0;padding:0;border-top:2px solid var(--ink)}
+.hardening li{padding:14px 0;border-bottom:1px solid var(--line)}
+.h-head{display:flex;gap:14px;align-items:baseline;flex-wrap:wrap}
+.h-head b{font-weight:600}.h-id{margin-left:auto;color:var(--ink-2);font-size:12px}
+.hardening p{margin:6px 0 0;max-width:90ch;font-size:14px}
+.h-loc{color:var(--ink-2)}.h-fix{color:var(--ink-2)}
 .secret{border-left:3px solid var(--accent);background:var(--surface);padding:14px 16px;margin-bottom:10px}
 .secret b{display:block}
 .secret p{margin:6px 0 0;color:var(--ink-2);font-size:14px}
@@ -203,7 +209,7 @@ footer.method li{margin-bottom:6px}
 @media (max-width:980px){
   .verdict{grid-template-columns:1fr}.verdict-main{padding-right:0}
   .verdict-side{border-left:0;border-top:1px solid var(--line);padding-left:0}
-  .figures{grid-template-columns:1fr}.fig{border-right:0;border-bottom:1px solid var(--line)}
+  .figures{grid-template-columns:repeat(2,minmax(0,1fr))}.fig{border-bottom:1px solid var(--line)}
   .step{grid-template-columns:32px 1fr;row-gap:8px}.step>*:nth-child(n+3){grid-column:2}
   .step .gain{text-align:left}
   .cols,.detail-grid{grid-template-columns:1fr}
@@ -446,6 +452,8 @@ def _figures(r: Report) -> str:
             ratio(scanned, len(r.coverage)), "" if scanned == len(r.coverage) else "alert", href="#cov-h"),
         fig("Private keys in the image", str(len(r.secrets)), "", 1.0 if r.secrets else 0.0,
             "alert" if r.secrets else "good", href="#sec-h"),
+        fig("Hardening findings", str(len(r.hardening)), "", 1.0 if r.hardening else 0.0,
+            "alert" if r.hardening else "good", href="#hard-h"),
     ]) + "</div>"
 
 
@@ -536,6 +544,26 @@ def _signatures(r: Report) -> str:
     return f'<p>{line}</p>' + (f'<ul class="problems">{problems}</ul>' if problems else "")
 
 
+def _hardening(r: Report) -> str:
+    if not r.hardening:
+        body = '<p class="empty">No hardening findings in the startup scripts, SSH configuration, accounts or file permissions.</p>'
+    else:
+        items = []
+        for h in r.hardening:
+            sev = h.get("severity", "low")
+            sev_cls = {"high": "high", "medium": "medium"}.get(sev, "low")
+            items.append(
+                f'<li><div class="h-head"><span class="sev {sev_cls}">{_e(sev.capitalize())}</span>'
+                f'<b>{_e(h.get("title", ""))}</b><code class="h-id">{_e(h.get("id", ""))}</code></div>'
+                f'<p class="h-loc"><code>{_e(h.get("location", ""))}</code></p>'
+                f'<p>{_e(h.get("evidence", ""))}</p>'
+                f'<p class="h-fix">Fix: {_e(h.get("fix", ""))}</p></li>')
+        body = f'<ul class="hardening">{"".join(items)}</ul>'
+    return f"""<section class="wrap" aria-labelledby="hard-h"><header><div><h3 id="hard-h">Image hardening</h3>
+  <p>Configuration that is common in development images and risky in a shipped device, read from the
+  build output.</p></div></header>{body}</section>"""
+
+
 def _lower(r: Report) -> str:
     with_findings = {f.component for f in r.findings}
     cov = "".join(
@@ -589,6 +617,7 @@ def render(r: Report, generated_at: str) -> str:
 {_plan(upgrades, len(r.findings))}
 <section class="wrap figs" aria-label="What was checked">{_figures(r)}</section>
 {_findings(r, upgrades)}
+{_hardening(r)}
 {_lower(r)}
 </main>
 <footer class="method wrap"><h3>About this report</h3><ul>

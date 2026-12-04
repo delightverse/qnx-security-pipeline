@@ -102,7 +102,10 @@ class ReportTests(unittest.TestCase):
             key.write_text("-----BEGIN OPENSSH PRIVATE KEY-----\nabc\n")
             pub = root / "p"
             pub.write_text("ssh-ed25519 AAAA\n")
-            files = {"counts": {"verified": 1}, "files": [
+            files = {"counts": {"verified": 1},
+                     "hardening": [{"id": "QSP-H001", "severity": "high", "title": "<b>qconn</b>",
+                                    "location": "startup.sh", "evidence": "qconn", "fix": "remove"}],
+                     "files": [
                 {"image_path": "var/ssh/key", "host_path": str(key), "status": "generated"},
                 {"image_path": "var/ssh/key.pub", "host_path": str(pub), "status": "generated"},
                 {"image_path": "lib/x", "host_path": str(key), "status": "verified"},  # package file
@@ -119,7 +122,10 @@ class ReportTests(unittest.TestCase):
             with contextlib.redirect_stderr(io.StringIO()):
                 self.assertEqual(main(args), EXIT_OK)
                 self.assertEqual(main(args + ["--fail-on-secrets"]), EXIT_POLICY)
+                self.assertEqual(main(args + ["--fail-on-hardening", "high"]), EXIT_POLICY)
             self.assertEqual(json.loads((root / "r.json").read_text())["counts"]["kev"], 1)
+            page = (root / "r.html").read_text()
+            self.assertIn("&lt;b&gt;qconn&lt;/b&gt;", page)  # hardening text is escaped
 
 
 if __name__ == "__main__":

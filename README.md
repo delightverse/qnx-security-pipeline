@@ -24,7 +24,8 @@ signature.
 |---|---|---|
 | Inventory and integrity | `qsp sbom` | CycloneDX 1.6 SBOM; every package file's SHA-512 checked against its QNX package record; every record's ECDSA P-521 signature verified against QNX's pinned key |
 | Vulnerabilities | `grype` on the SBOM | Matches for open-source components (OpenSSL, OpenSSH, libxml2, …) |
-| Report and gate | `qsp report` | HTML dashboard and JSON; fails the build on known-exploited vulnerabilities, chosen severities, private keys in the image, or integrity problems |
+| Hardening | `qsp sbom` | Debug agents started at boot (`qconn`, `pdebug`, `telnetd`), SSH root login and password paths (including PAM keyboard-interactive), accounts without passwords, setuid and world-writable files |
+| Report and gate | `qsp report` | HTML dashboard and JSON; fails the build on known-exploited vulnerabilities, chosen severities, private keys, hardening findings, or integrity problems |
 | On-target tests | `scripts/boot-test.sh` | Builds the image with your tests baked in, boots it headless in QEMU, reads pass/fail from the console |
 
 `scripts/audit-image.sh` runs the first three stages in one command.
@@ -39,6 +40,8 @@ Audit of the default `mkqnximage` x86_64 QEMU image from QNX SDP 8.0.5:
   matches, 1 of them on CISA's Known Exploited Vulnerabilities list
 - 2 SSH host **private keys** baked into the image (every device built from it
   would share them)
+- the QNX IDE agent `qconn` started at boot, SSH root login allowed, and SSH still
+  accepting passwords through PAM although `PasswordAuthentication no` is set
 - `tests/qnx/msgpass_test`, a QNX message-passing self-test (ChannelCreate,
   MsgSend/MsgReceive/MsgReply), passing on QNX 8.0 in QEMU
 
@@ -71,7 +74,8 @@ make -C tests/qnx
 scripts/boot-test.sh ~/qnx/vms/qemu-x86 out/qnx-tests/x86_64/msgpass_test
 
 # 3. Audit the image and apply a release policy
-QSP_REPORT_ARGS="--fail-on kev --fail-on-secrets" scripts/audit-image.sh ~/qnx/vms/qemu-x86 out
+QSP_REPORT_ARGS="--fail-on kev --fail-on-secrets --fail-on-hardening high" \
+  scripts/audit-image.sh ~/qnx/vms/qemu-x86 out
 xdg-open out/report.html
 ```
 
