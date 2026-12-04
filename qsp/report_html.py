@@ -63,6 +63,41 @@ code,.id{font-family:var(--mono);font-size:.9em}
   font-size:13px;cursor:pointer}
 .theme:hover{border-color:#fff}
 
+/* section bar */
+.sections{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.sections .wrap{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+.sections a{flex:none;padding:12px 12px 10px;font-size:13.5px;color:var(--ink-2);text-decoration:none;
+  border-bottom:2px solid transparent}
+.sections a:hover{color:var(--ink)}
+.sections a[aria-current="true"]{color:var(--ink);border-bottom-color:var(--accent)}
+[id]{scroll-margin-top:64px}
+
+/* trust chain */
+.chain{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;border:1px solid var(--line);margin-top:32px}
+.chain .link{position:relative;display:grid;grid-template-columns:auto 1fr;column-gap:12px;row-gap:2px;
+  padding:18px 26px 18px 18px;color:inherit;text-decoration:none;border-right:1px solid var(--line)}
+.chain .link:last-child{border-right:0}
+.chain .link:not(:last-child)::after{content:"";position:absolute;right:-7px;top:50%;width:12px;height:12px;
+  background:var(--bg);border-top:1px solid var(--line);border-right:1px solid var(--line);
+  transform:translateY(-50%) rotate(45deg);z-index:1}
+.chain .link:hover{background:var(--surface)}
+.chain .no{grid-row:span 3;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;
+  font-size:12px;font-weight:700;border:1.5px solid var(--ok);color:var(--ok)}
+.chain .warn .no{border-color:var(--accent);color:var(--accent-text)}
+.chain .val{font-size:26px;font-weight:700;line-height:1.1}
+.chain .val small{font-size:14px;color:var(--ink-2);font-weight:500}
+.chain .lab{font-size:13.5px;font-weight:600}
+.chain .det{font-size:12.5px;color:var(--ink-2)}
+.chain code{font-size:11.5px}
+
+/* inventory */
+.inv-wrap{max-height:520px;overflow:auto}
+.inv-wrap thead th{position:sticky;top:0;background:var(--bg);z-index:1}
+.inv-name{font-weight:600;font-family:var(--mono);font-size:13px}
+td small{display:block;color:var(--ink-2);font-size:12.5px}
+.checks span{display:inline-block;font-size:12px;padding:1px 7px;margin:2px 4px 2px 0;border:1px solid var(--line)}
+.checks .ok{color:var(--ok)}.checks .bad{color:var(--accent-text);border-color:currentColor}
+
 /* verdict */
 .verdict{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:0;border-bottom:1px solid var(--line)}
 .verdict-main{padding:36px 32px 32px 0}
@@ -87,6 +122,7 @@ code,.id{font-family:var(--mono);font-size:.9em}
 .legend b{font-weight:650}
 .sw{width:10px;height:10px;border-radius:50%}
 .rings circle{fill:none;stroke-linecap:butt;transition:opacity .12s}
+.ring-n{font-size:11px;font-weight:650;fill:var(--ink-2);pointer-events:none;font-variant-numeric:tabular-nums}
 .ring-seg{cursor:pointer}.rings:hover .ring-seg circle{opacity:.55}
 .rings .ring-seg:hover circle,.rings .ring-seg:focus-visible circle{opacity:1}
 .ring-seg:focus-visible{outline:none}
@@ -213,6 +249,8 @@ footer.method li{margin-bottom:6px}
   .step{grid-template-columns:32px 1fr;row-gap:8px}.step>*:nth-child(n+3){grid-column:2}
   .step .gain{text-align:left}
   .cols,.detail-grid{grid-template-columns:1fr}
+  .chain{grid-template-columns:1fr 1fr}.chain .link:nth-child(2){border-right:0}
+  .chain .link:nth-child(-n+2){border-bottom:1px solid var(--line)}.chain .link::after{display:none}
   .search{margin-left:0}.search input{width:100%}
 }
 @media (max-width:560px){
@@ -222,12 +260,39 @@ footer.method li{margin-bottom:6px}
 }
 @media (prefers-reduced-motion:reduce){.rings circle{transition:none}}
 @media print{
-  .theme,.toolbar,.more{display:none}.mast{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .theme,.toolbar,.more,.sections{display:none}.inv-wrap{max-height:none}.mast{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   tr.detail{display:table-row!important}section{break-inside:avoid-page}
 }
 """
 
 JS = """
+(function(){
+  /* section bar: mark the section in view */
+  var links=[].slice.call(document.querySelectorAll('.sections a'));
+  var targets=links.map(function(l){return document.getElementById(l.getAttribute('href').slice(1));});
+  function mark(){
+    var y=window.scrollY+90, cur=0;
+    targets.forEach(function(t,i){ if(t && t.getBoundingClientRect().top+window.scrollY<=y) cur=i; });
+    links.forEach(function(l,i){ l.setAttribute('aria-current', String(i===cur)); });
+  }
+  window.addEventListener('scroll',mark,{passive:true}); mark();
+
+  /* inventory filters */
+  var ib=document.getElementById('inv-rows'); if(!ib) return;
+  var irows=[].slice.call(ib.querySelectorAll('tr')), ichips=[].slice.call(document.querySelectorAll('.inv-chips .chip'));
+  var iq=document.getElementById('inv-q'), ishown=document.getElementById('inv-shown'), origin='all';
+  function iapply(){
+    var term=(iq.value||'').trim().toLowerCase(), n=0;
+    irows.forEach(function(r){
+      var ok=(origin==='all'||r.dataset.origin===origin)&&(!term||r.dataset.text.indexOf(term)>=0);
+      r.hidden=!ok; if(ok) n++;
+    });
+    ishown.textContent=n;
+  }
+  ichips.forEach(function(c){c.addEventListener('click',function(){
+    origin=c.dataset.origin; ichips.forEach(function(o){o.setAttribute('aria-pressed',String(o===c));}); iapply();});});
+  iq.addEventListener('input',iapply);
+})();
 (function(){
   var root=document.documentElement, btn=document.getElementById('theme');
   function current(){return root.getAttribute('data-theme')||
@@ -241,7 +306,7 @@ JS = """
 
   var tbody=document.getElementById('rows'); if(!tbody) return;
   var rows=[].slice.call(tbody.querySelectorAll('tr.row'));
-  var chips=[].slice.call(document.querySelectorAll('.chips .chip'));
+  var chips=[].slice.call(document.querySelectorAll('.find-chips .chip'));
   var q=document.getElementById('q'), shown=document.getElementById('shown');
   var filter='all', active=document.getElementById('active'), activeLabel=document.getElementById('active-label');
   var names={all:'All findings',kev:'Known exploited',fix:'Fix available',crithigh:'Critical or high',
@@ -310,41 +375,47 @@ def _sev(f: Finding) -> str:
 
 
 def _donut(counts: dict[str, int]) -> str:
-    """Nested arcs, one ring per severity (critical outermost). Every arc starts at
-    twelve o'clock and sweeps anticlockwise; its length is the severity's share of
-    all findings. The body is solid; a displacement filter roughens only its edges,
-    like a brush stroke (displacing a uniform fill changes nothing but the boundary)."""
+    """Radial bar chart: one ring per severity (critical outermost), each arc starting
+    at twelve o'clock and running anticlockwise. The largest count spans three quarters
+    of a turn and the others are scaled to it; each count is labelled at its arc's start,
+    in the open top-right quadrant. Arcs have solid bodies with brush-roughened edges."""
     total = sum(counts[s] for s in SEVERITIES)
-    levels = [s for s in SEVERITIES if counts[s]]
-    cx = cy = 90
-    width, gap = 12, 5
-    parts = []
+    levels = [s for s in SEVERITIES if s != "other" or counts[s]]
+    biggest = max((counts[s] for s in levels), default=0)
+    cx = cy = 110
+    width, gap, outer = 13, 6, 100
+    arcs, labels = [], []
     for i, s in enumerate(levels):
-        r = 80 - i * (width + gap)
+        r = outer - i * (width + gap)
         circ = 2 * math.pi * r
-        share = counts[s] / total
-        length = circ * share
+        n = counts[s]
+        label = f"{n} {SEV_LABEL[s].lower()}"
+        labels.append(
+            f'<text class="ring-n" x="{cx + 7}" y="{cy - r + 4:.1f}">{n}</text>')
+        if not n:
+            continue
+        sweep = 270 * n / biggest
+        length = circ * sweep / 360
         # Drawn clockwise from (top - sweep) so it ends at the top: reads as anticlockwise.
-        rot = -90 - 360 * share
-        label = f"{counts[s]} {SEV_LABEL[s].lower()} ({share * 100:.0f}%)"
-        arc = (f'cx="{cx}" cy="{cy}" stroke="var({_var(s)})" stroke-dasharray="{length:.2f} {circ:.2f}" '
-               f'transform="rotate({rot:.2f} {cx} {cy})"')
-        parts.append(
+        arcs.append(
             f'<a class="flink ring-seg" href="#find-h" data-filter="{s}" aria-label="Show {_e(label)}">'
             f"<title>{_e(label)}</title>"
-            f'<circle r="{r}" stroke-width="{width}" {arc}/></a>'
+            f'<circle cx="{cx}" cy="{cy}" r="{r}" stroke="var({_var(s)})" stroke-width="{width}" '
+            f'stroke-dasharray="{length:.2f} {circ:.2f}" transform="rotate({-90 - sweep:.2f} {cx} {cy})"/></a>'
         )
     summary = ", ".join(f"{counts[s]} {SEV_LABEL[s].lower()}" for s in levels)
     return (
-        f'<svg class="rings" viewBox="0 0 180 180" width="184" height="184" role="group" '
+        f'<svg class="rings" viewBox="0 0 220 220" width="232" height="232" role="group" '
         f'aria-label="{_e(total)} findings: {_e(summary or "none")}">'
         '<defs><filter id="pencil" x="-10%" y="-10%" width="120%" height="120%">'
         '<feTurbulence type="fractalNoise" baseFrequency="0.55" numOctaves="3" seed="4" result="grain"/>'
         '<feDisplacementMap in="SourceGraphic" in2="grain" scale="3.2" xChannelSelector="R" yChannelSelector="G"/>'
         "</filter></defs>"
-        f'<g filter="url(#pencil)">{"".join(parts)}</g>'
-        f'<text x="90" y="98" text-anchor="middle" font-size="28" font-weight="700" '
-        f'style="fill:var(--ink);pointer-events:none">{total}</text></svg>'
+        f'<g filter="url(#pencil)">{"".join(arcs)}</g>{"".join(labels)}'
+        f'<text x="{cx}" y="{cy + 6}" text-anchor="middle" font-size="26" font-weight="700" '
+        f'style="fill:var(--ink);pointer-events:none">{total}</text>'
+        f'<text x="{cx}" y="{cy + 20}" text-anchor="middle" font-size="9.5" '
+        f'style="fill:var(--ink-2);pointer-events:none">findings</text></svg>'
     )
 
 
@@ -393,7 +464,7 @@ def _verdict(r: Report) -> str:
         + "</li>"
         for s in SEVERITIES if s != "other" or counts[s]
     )
-    return f"""<div class="verdict wrap">
+    return f"""<div class="verdict wrap" id="overview">
   <div class="verdict-main"><span class="status {cls}">{badge}</span><h2>{head}</h2>{reasons}</div>
   <div class="verdict-side">{_donut(counts)}<ul class="legend">{legend}</ul></div>
 </div>"""
@@ -427,34 +498,6 @@ def _plan(upgrades: list[Upgrade], total: int) -> str:
   <p>The smallest version that fixes each finding, preferring the release branch already in the image.
   Rebuild the image with these versions, then rerun the audit.</p></div></header>
   <div class="plan">{"".join(steps)}</div>{nofix_html}</section>"""
-
-
-def _figures(r: Report) -> str:
-    scanned = sum(1 for x in r.coverage if x.scanned)
-    integ = r.integrity
-    pkg = integ.get("verified", 0) + integ.get("mismatch", 0)
-
-    def fig(label: str, value: str, sub: str, pct: float, tone: str = "", filt: str = "",
-            href: str = "#find-h") -> str:
-        data = f' data-filter="{filt}"' if filt else ""
-        cls = " flink" if filt else ""
-        return (f'<a class="fig{cls} {tone}" href="{href}"{data}><span class="k">{_e(label)}</span>'
-                f'<span class="v">{value}{sub}</span>'
-                f'<span class="meter" aria-hidden="true"><i style="width:{max(0.0, min(pct, 1.0)) * 100:.1f}%"></i></span></a>')
-
-    def ratio(a: int, b: int) -> float:
-        return a / b if b else 0.0
-
-    return '<div class="figures">' + "".join([
-        fig("Package files verified", str(integ.get("verified", 0)), f" <small>of {pkg}</small>",
-            ratio(integ.get("verified", 0), pkg), "alert" if integ.get("mismatch", 0) else "good", href="#int-h"),
-        fig("Open-source components scanned", str(scanned), f" <small>of {len(r.coverage)}</small>",
-            ratio(scanned, len(r.coverage)), "" if scanned == len(r.coverage) else "alert", href="#cov-h"),
-        fig("Private keys in the image", str(len(r.secrets)), "", 1.0 if r.secrets else 0.0,
-            "alert" if r.secrets else "good", href="#sec-h"),
-        fig("Hardening findings", str(len(r.hardening)), "", 1.0 if r.hardening else 0.0,
-            "alert" if r.hardening else "good", href="#hard-h"),
-    ]) + "</div>"
 
 
 def _findings(r: Report, upgrades: list[Upgrade]) -> str:
@@ -511,7 +554,7 @@ def _findings(r: Report, upgrades: list[Upgrade]) -> str:
 
     return f"""<section class="wrap" aria-labelledby="find-h"><header><div><h3 id="find-h">Findings</h3>
   <p>Known-exploited first, then by risk. Select a severity in the chart or a component above to filter.</p></div></header>
-  <div class="toolbar"><div class="chips" role="group" aria-label="Filter findings">{chip_html}</div>
+  <div class="toolbar"><div class="chips find-chips" role="group" aria-label="Filter findings">{chip_html}</div>
   <label class="search"><span class="sr">Search findings</span>
   <input id="q" type="search" placeholder="Search ID, component or text" autocomplete="off"></label></div>
   <div class="active" id="active" hidden>Filtered by <b id="active-label"></b>
@@ -597,10 +640,96 @@ def _lower(r: Report) -> str:
 </div></div>"""
 
 
+def _trust(r: Report) -> str:
+    """The chain the audit relies on, with this image's numbers on each link."""
+    sig = r.signatures
+    counts = sig.get("counts", {}) if sig.get("checked") else {}
+    total_sig = sum(int(v) for v in counts.values())
+    valid_sig = int(counts.get("valid", 0))
+    keys = list(sig.get("signers", {}))
+    integ = r.integrity
+    pkg_files = integ.get("verified", 0) + integ.get("mismatch", 0)
+    inv = r.inventory
+    n_qnx = sum(1 for x in inv if x["origin"] == "QNX")
+    n_oss = sum(1 for x in inv if x["origin"] == "Open source")
+    n_own = sum(1 for x in inv if x["origin"] == "Your code")
+    scanned = sum(1 for x in r.coverage if x.scanned)
+    kev = r.counts()["kev"]
+
+    def step(n: int, href: str, value: str, of: str, label: str, detail: str, ok: bool) -> str:
+        tone = "ok" if ok else "warn"
+        return (f'<a class="link {tone}" href="{href}"><span class="no">{n}</span>'
+                f'<span class="val">{value}<small>{of}</small></span><span class="lab">{_e(label)}</span>'
+                f'<span class="det">{detail}</span></a>')
+
+    key_txt = (f"one QNX key <code>{_e(keys[0][:8])}…{_e(keys[0][-4:])}</code>" if len(keys) == 1
+               else f"{len(keys)} keys" if keys else "not checked")
+    return '<div class="chain" role="list">' + "".join([
+        step(1, "#int-h", str(valid_sig) if counts else "–", f" / {total_sig}" if counts else "",
+             "Package records signed", f"ECDSA P-521, {key_txt}",
+             bool(counts) and valid_sig == total_sig and len(keys) == 1),
+        step(2, "#int-h", str(integ.get("verified", 0)), f" / {pkg_files}", "Files match their records",
+             "SHA-512 of every file the image takes from QNX", integ.get("mismatch", 0) == 0),
+        step(3, "#inv-h", str(len(inv)), "", "Components identified",
+             f"{n_qnx} QNX · {n_oss} open source · {n_own} your code", True),
+        step(4, "#find-h", str(len(r.findings)), "", "Vulnerabilities matched",
+             f"in {scanned} of {len(r.coverage)} open-source components · {kev} known exploited", kev == 0),
+    ]) + "</div>"
+
+
+def _inventory(r: Report) -> str:
+    inv = r.inventory
+    if not inv:
+        return ""
+    by = {o: sum(1 for x in inv if x["origin"] == o) for o in ("Open source", "Your code", "QNX")}
+    chips = [("all", f"All {len(inv)}")] + [(o, f"{o} {n}") for o, n in by.items() if n]
+    chip_html = "".join(
+        f'<button class="chip" data-origin="{_e(k)}" aria-pressed="{str(k == "all").lower()}">{_e(v)}</button>'
+        for k, v in chips)
+    rows = []
+    for x in inv:
+        name = x["name"]
+        short = name.removeprefix("com.qnx.qnx800.")
+        desc = x["description"] if x["description"] and x["description"] != name else ""
+        checks = []
+        if x["integrity"] == "verified":
+            checks.append('<span class="ok">Files verified</span>')
+        elif x["integrity"] == "mismatch":
+            checks.append('<span class="bad">Files changed</span>')
+        if x["signature"] == "valid":
+            checks.append('<span class="ok">Signed</span>')
+        elif x["signature"]:
+            checks.append(f'<span class="bad">Signature {_e(x["signature"])}</span>')
+        if x["origin"] == "Open source":
+            checks.append('<span class="ok">Scanned</span>' if x["cpe"] else '<span class="muted">Not scanned</span>')
+        text = " ".join([name, desc, x["version"], x["origin"]]).lower()
+        rows.append(
+            f'<tr data-origin="{_e(x["origin"])}" data-text="{_e(text)}">'
+            f'<td><b class="inv-name" title="{_e(name)}">{_e(short)}</b>'
+            + (f'<small>{_e(desc)}</small>' if desc else "") + "</td>"
+            f'<td><code>{_e(x["version"] or "unknown")}</code></td><td>{_e(x["origin"])}</td>'
+            f'<td class="num">{x["files"]}</td><td class="checks">{" ".join(checks) or "–"}</td></tr>')
+    return f"""<section class="wrap" aria-labelledby="inv-h"><header><div><h3 id="inv-h">Inventory</h3>
+  <p>Everything in the image, from the SBOM: each QNX package, open-source component and file of your own,
+  and how it was checked.</p></div></header>
+  <div class="toolbar"><div class="chips inv-chips" role="group" aria-label="Filter inventory">{chip_html}</div>
+  <label class="search"><span class="sr">Search inventory</span>
+  <input id="inv-q" type="search" placeholder="Search component or version" autocomplete="off"></label></div>
+  <p class="count" aria-live="polite">Showing <span id="inv-shown">{len(inv)}</span> of {len(inv)}</p>
+  <div class="table-wrap inv-wrap"><table><thead><tr><th scope="col">Component</th><th scope="col">Version</th>
+  <th scope="col">Origin</th><th scope="col" class="num">Files</th><th scope="col">Checks</th></tr></thead>
+  <tbody id="inv-rows">{"".join(rows)}</tbody></table></div></section>"""
+
+
+NAV = [("overview", "Overview"), ("fix-h", "Fix first"), ("find-h", "Findings"),
+       ("hard-h", "Hardening"), ("inv-h", "Inventory"), ("int-h", "Integrity")]
+
+
 def render(r: Report, generated_at: str) -> str:
     upgrades = plan(r.findings)
     scanner = f", scanned with {_e(r.scanner)}" if r.scanner else ""
     policy = f"<li>Release policy: {_e(r.policy)}</li>" if r.policy else ""
+    nav = "".join(f'<a href="#{a}">{_e(t)}</a>' for a, t in NAV)
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light dark">
@@ -612,12 +741,14 @@ def render(r: Report, generated_at: str) -> str:
   <dl><div><dt>SDP</dt><dd>{_e(r.sdp)}</dd></div><div><dt>Audited</dt><dd>{_e(generated_at)}</dd></div></dl>
   <button class="theme" id="theme" type="button" aria-pressed="false">Dark theme</button>
 </div></header>
+<nav class="sections" aria-label="Report sections"><div class="wrap">{nav}</div></nav>
 <main>
 {_verdict(r)}
+<section class="wrap figs" aria-label="How the audit establishes trust">{_trust(r)}</section>
 {_plan(upgrades, len(r.findings))}
-<section class="wrap figs" aria-label="What was checked">{_figures(r)}</section>
 {_findings(r, upgrades)}
 {_hardening(r)}
+{_inventory(r)}
 {_lower(r)}
 </main>
 <footer class="method wrap"><h3>About this report</h3><ul>
