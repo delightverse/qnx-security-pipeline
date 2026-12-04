@@ -33,6 +33,9 @@ class Finding:
     cvss: float | None
     url: str
     description: str
+    vex_state: str = ""
+    vex_justification: str = ""
+    vex_detail: str = ""
 
     @property
     def sev_rank(self) -> int:
@@ -64,6 +67,8 @@ class Report:
     signatures: dict[str, Any] = field(default_factory=dict)
     hardening: list[dict[str, str]] = field(default_factory=list)
     inventory: list[dict[str, Any]] = field(default_factory=list)
+    triaged: list[Finding] = field(default_factory=list)  # suppressed by VEX, kept for the record
+    binaries: dict[str, Any] = field(default_factory=dict)
     policy: str = ""
 
     def counts(self) -> dict[str, int]:
@@ -189,6 +194,7 @@ def build(sbom: dict[str, Any], file_report: dict[str, Any], grype: dict[str, An
         signatures=dict(file_report.get("signatures") or {}),
         hardening=[dict(h) for h in file_report.get("hardening") or []],
         inventory=inventory_from_sbom(sbom),
+        binaries=dict(file_report.get("binaries") or {}),
     )
 
 

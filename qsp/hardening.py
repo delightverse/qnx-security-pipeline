@@ -10,9 +10,10 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Iterable
+from typing import Any, Iterable
 
 from .buildfile import Entry
+from .elfcheck import ElfInfo, inspect, is_elf
 
 SEVERITY_RANK = {"high": 3, "medium": 2, "low": 1}
 _MAX_TEXT = 1024 * 1024
@@ -235,6 +236,63 @@ def check_permissions(entries: Iterable[Entry]) -> list[HardeningFinding]:
             "Confirm each is needed on the device; remove those it does not use (ping, traceroute "
             "are often unnecessary in production)."))
     return found
+
+
+_MITIGATIONS = ("pie", "nx", "relro", "canary", "fortify")
+
+
+def _gaps(info: ElfInfo) -> list[str]:
+    gaps = []
+    if info.kind == "executable" and info.pie is False:
+        gaps.append("not position independent (no PIE): defeats ASLR")
+    if info.nx is not True:
+        gaps.append("executable stack" if info.nx is False else "no PT_GNU_STACK (stack may be executable)")
+    if info.relro != "full":
+        gaps.append(f"RELRO {info.relro} (want full: -Wl,-z,relro,-z,now)")
+    if not info.canary:
+        gaps.append("no stack protector (-fstack-protector-strong)")
+    return gaps
+
+
+def check_binaries(files: list[dict[str, str]]) -> tuple[dict[str, Any], list[HardeningFinding]]:
+    """Mitigations for every ELF in the image. Only the team's own binaries produce
+    findings (they can rebuild them); QNX's are summarised."""
+    summary: dict[str, dict[str, int]] = {}
+    rows: list[dict[str, Any]] = []
+    found: list[HardeningFinding] = []
+    seen: set[str] = set()
+    for f in files:
+        status = f.get("status")
+        if status not in ("verified", "mismatch", "first-party"):
+            continue
+        host = Path(f["host_path"])
+        key = str(host.resolve())
+        if key in seen or not is_elf(host):
+            continue
+        seen.add(key)
+        info = inspect(host)
+        if info is None or info.kind == "other":
+            continue
+        origin = "Your code" if status == "first-party" else "QNX"
+        s = summary.setdefault(origin, {"binaries": 0, **{m: 0 for m in _MITIGATIONS}})
+        s["binaries"] += 1
+        s["pie"] += int(info.pie is not False)  # libraries count as position independent
+        s["nx"] += int(info.nx is True)
+        s["relro"] += int(info.relro == "full")
+        s["canary"] += int(info.canary)
+        s["fortify"] += int(info.fortify)
+        rows.append({"image_path": f["image_path"], "origin": origin, "kind": info.kind,
+                     "pie": info.pie, "nx": info.nx, "relro": info.relro,
+                     "canary": info.canary, "fortify": info.fortify})
+        gaps = _gaps(info)
+        if origin == "Your code" and gaps:
+            found.append(HardeningFinding(
+                "QSP-H008", "medium", f"Missing exploit mitigations: {f['image_path'].rsplit('/', 1)[-1]}",
+                f"/{f['image_path'].lstrip('/')}", "; ".join(gaps),
+                "Build with -fstack-protector-strong -D_FORTIFY_SOURCE=2 -fPIE -pie "
+                "-Wl,-z,relro,-z,now (and keep the stack non-executable)."))
+    rows.sort(key=lambda r: (r["origin"] != "Your code", r["image_path"]))
+    return {"summary": summary, "files": rows}, found
 
 
 def run_checks(entries: list[Entry], files: list[dict[str, str]]) -> list[HardeningFinding]:

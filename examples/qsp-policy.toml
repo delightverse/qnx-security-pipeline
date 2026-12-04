@@ -10,3 +10,6 @@ fail_on_hardening = "high"  # none | medium | high
 
 [trust]
 keys = []                   # extra package-signing keys (SHA-256); QNX's SDP 8.0 key is built in
+
+[vex]
+files = ["qsp-vex.json"]    # triage decisions, relative to this file

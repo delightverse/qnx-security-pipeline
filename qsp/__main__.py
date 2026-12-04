@@ -11,7 +11,7 @@ from pathlib import Path
 from typing import Any
 
 from .buildfile import parse_build_dir
-from .hardening import run_checks
+from .hardening import SEVERITY_RANK, check_binaries, run_checks
 from .packages import PackageIndex
 from .policy import Policy, PolicyError
 from .policy import load as load_policy
@@ -54,7 +54,11 @@ def _cmd_sbom(args: argparse.Namespace) -> int:
     a = analyse(entries, index, build_dir, args.arch, project,
                 verify_signatures=not args.no_signatures, trusted_keys=trusted)
     sig_summary = summarise_signatures(a.signatures)
-    hardening = run_checks(entries, [vars(f) for f in a.files])
+    file_dicts = [vars(f) for f in a.files]
+    hardening = run_checks(entries, file_dicts)
+    binaries, binary_findings = check_binaries(file_dicts)
+    hardening = sorted(hardening + binary_findings,
+                       key=lambda h: (-SEVERITY_RANK[h.severity], h.id, h.location))
     bom = to_cyclonedx(a, args.name, sdp.name)
 
     out = Path(args.output)
@@ -71,6 +75,7 @@ def _cmd_sbom(args: argparse.Namespace) -> int:
             "warnings": a.warnings,
             "signatures": sig_summary,
             "hardening": [asdict(h) for h in hardening],
+            "binaries": binaries,
         }
         Path(args.report).write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
 
@@ -163,6 +168,17 @@ def _cmd_report(args: argparse.Namespace) -> int:
                          else pol.fail_on_hardening)
 
     r = build(sbom, files, grype, scan_files(files.get("files", [])))
+    vex_paths = [*pol.vex_files, *(Path(v) for v in args.vex)]
+    if vex_paths:
+        from .vex import VexError
+        from .vex import apply as apply_vex
+        from .vex import load as load_vex
+        try:
+            statements = [s for p in vex_paths for s in load_vex(p)]
+        except VexError as exc:
+            print(f"error: {exc}", file=sys.stderr)
+            return EXIT_ERROR
+        r.findings, r.triaged = apply_vex(r.findings, statements, sbom)
     epoch = os.environ.get("SOURCE_DATE_EPOCH")
     when = datetime.fromtimestamp(int(epoch), timezone.utc) if epoch else datetime.now(timezone.utc)
     stamp = when.strftime("%Y-%m-%d %H:%M UTC")
@@ -235,6 +251,8 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("--json", help="also write the report as JSON")
     r.add_argument("--sarif", help="also write findings as SARIF 2.1.0 (GitHub code scanning, SARIF viewers)")
     r.add_argument("--policy", help="release policy file (qsp-policy.toml); options below override it")
+    r.add_argument("--vex", action="append", default=[], metavar="FILE",
+                   help="CycloneDX VEX file with triage decisions (repeatable; adds to the policy's)")
     r.add_argument("--fail-on", choices=FAIL_LEVELS, default=None,
                    help="exit 3 if findings reach this level (kev = known-exploited only)")
     r.add_argument("--fail-on-secrets", action="store_true", help="exit 3 if private keys are in the image")

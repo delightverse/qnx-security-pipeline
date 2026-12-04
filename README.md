@@ -24,6 +24,7 @@ signature.
 |---|---|---|
 | Inventory and integrity | `qsp sbom` | CycloneDX 1.6 SBOM; every package file's SHA-512 checked against its QNX package record; every record's ECDSA P-521 signature verified against QNX's pinned key |
 | Vulnerabilities | `grype` on the SBOM | Matches for open-source components (OpenSSL, OpenSSH, libxml2, …) |
+| Binary hardening | `qsp sbom` | PIE, non-executable stack, full RELRO, stack protector and fortify for every ELF; your own binaries' gaps become findings, QNX's are summarised |
 | Hardening | `qsp sbom` | Debug agents started at boot (`qconn`, `pdebug`, `telnetd`), SSH root login and password paths (including PAM keyboard-interactive), accounts without passwords, setuid and world-writable files |
 | Report and gate | `qsp report` | HTML dashboard and JSON; fails the build on known-exploited vulnerabilities, chosen severities, private keys, hardening findings, or integrity problems |
 | On-target tests | `scripts/boot-test.sh` | Builds the image with your tests baked in, boots it headless in QEMU, reads pass/fail from the console |
@@ -126,6 +127,16 @@ tool runs entirely on your build machine.
 
 To show findings in GitHub code scanning, upload the SARIF file with GitHub's
 `upload-sarif` action in a job with `security-events: write` permission.
+
+## Triage with VEX
+
+A finding that does not apply to your product (wrong configuration, code not
+reachable) is recorded in a [CycloneDX VEX](https://cyclonedx.org/capabilities/vex/)
+file in your repository, with the reason. `not_affected`, `false_positive` and
+`resolved` findings leave the counts and the release gate but stay listed in the
+report as triaged; a suppression without a justification or detail is rejected.
+See [`examples/qsp-vex.json`](examples/qsp-vex.json). Pass it with `--vex` or list it
+under `[vex] files` in the policy file.
 
 ## How it decides
 

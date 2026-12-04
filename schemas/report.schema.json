@@ -4,31 +4,88 @@
   "title": "qnx-security-pipeline report",
   "description": "report.json written by `qsp report --json`. Fields may be added in a schema_version; none are removed or change meaning without a new schema_version.",
   "type": "object",
-  "required": ["schema_version", "image", "sdp", "tool_version", "integrity", "findings",
-               "coverage", "secrets", "hardening", "signatures", "gate", "counts"],
+  "required": [
+    "schema_version",
+    "image",
+    "sdp",
+    "tool_version",
+    "integrity",
+    "findings",
+    "coverage",
+    "secrets",
+    "hardening",
+    "signatures",
+    "gate",
+    "counts"
+  ],
   "properties": {
-    "schema": {"type": "string"},
-    "schema_version": {"const": 1},
-    "image": {"type": "string", "description": "Image name given to qsp sbom --name"},
-    "sdp": {"type": "string"},
-    "tool_version": {"type": "string"},
-    "scanner": {"type": "string", "description": "Vulnerability scanner and version, e.g. grype 0.122.1"},
-    "components": {"type": "integer", "description": "Number of SBOM components"},
+    "schema": {
+      "type": "string"
+    },
+    "schema_version": {
+      "const": 1
+    },
+    "image": {
+      "type": "string",
+      "description": "Image name given to qsp sbom --name"
+    },
+    "sdp": {
+      "type": "string"
+    },
+    "tool_version": {
+      "type": "string"
+    },
+    "scanner": {
+      "type": "string",
+      "description": "Vulnerability scanner and version, e.g. grype 0.122.1"
+    },
+    "components": {
+      "type": "integer",
+      "description": "Number of SBOM components"
+    },
     "integrity": {
       "type": "object",
       "description": "File counts by status: verified, mismatch, generated, first-party, missing, and buildfile entry kinds",
-      "additionalProperties": {"type": "integer"}
+      "additionalProperties": {
+        "type": "integer"
+      }
     },
     "signatures": {
       "type": "object",
       "properties": {
-        "checked": {"type": "boolean"},
-        "counts": {"type": "object", "additionalProperties": {"type": "integer"}},
-        "signers": {"type": "object", "additionalProperties": {"type": "integer"},
-                    "description": "Signing key SHA-256 fingerprint to number of records"},
-        "problems": {"type": "array", "items": {"type": "object",
-          "properties": {"package": {"type": "string"}, "status": {"type": "string"},
-                         "detail": {"type": "string"}}}}
+        "checked": {
+          "type": "boolean"
+        },
+        "counts": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer"
+          }
+        },
+        "signers": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "description": "Signing key SHA-256 fingerprint to number of records"
+        },
+        "problems": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "package": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string"
+              },
+              "detail": {
+                "type": "string"
+              }
+            }
+          }
+        }
       }
     },
     "findings": {
@@ -36,47 +93,255 @@
       "description": "Vulnerability matches, ranked: known-exploited first, then risk, severity, EPSS",
       "items": {
         "type": "object",
-        "required": ["id", "component", "installed", "severity", "kev"],
+        "required": [
+          "id",
+          "component",
+          "installed",
+          "severity",
+          "kev"
+        ],
         "properties": {
-          "id": {"type": "string"},
-          "component": {"type": "string"},
-          "installed": {"type": "string"},
-          "fixed_in": {"type": "array", "items": {"type": "string"}},
-          "severity": {"type": "string"},
-          "kev": {"type": "boolean"},
-          "kev_date": {"type": "string"},
-          "epss": {"type": ["number", "null"]},
-          "epss_percentile": {"type": ["number", "null"]},
-          "risk": {"type": ["number", "null"]},
-          "cvss": {"type": ["number", "null"]},
-          "url": {"type": "string"},
-          "description": {"type": "string"}
+          "id": {
+            "type": "string"
+          },
+          "component": {
+            "type": "string"
+          },
+          "installed": {
+            "type": "string"
+          },
+          "fixed_in": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "severity": {
+            "type": "string"
+          },
+          "kev": {
+            "type": "boolean"
+          },
+          "kev_date": {
+            "type": "string"
+          },
+          "epss": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "epss_percentile": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "risk": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "cvss": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "url": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "vex_state": {
+            "type": "string",
+            "description": "CycloneDX VEX analysis state, if a VEX statement matched"
+          },
+          "vex_justification": {
+            "type": "string"
+          },
+          "vex_detail": {
+            "type": "string"
+          }
         }
       }
     },
     "coverage": {
       "type": "array",
-      "items": {"type": "object", "properties": {
-        "component": {"type": "string"}, "version": {"type": ["string", "null"]},
-        "scanned": {"type": "boolean"}, "reason": {"type": "string"}, "source": {"type": "string"}}}
+      "items": {
+        "type": "object",
+        "properties": {
+          "component": {
+            "type": "string"
+          },
+          "version": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "scanned": {
+            "type": "boolean"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          }
+        }
+      }
     },
     "secrets": {
       "type": "array",
-      "items": {"type": "object", "properties": {"image_path": {"type": "string"}, "kind": {"type": "string"}}}
+      "items": {
+        "type": "object",
+        "properties": {
+          "image_path": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          }
+        }
+      }
     },
     "hardening": {
       "type": "array",
-      "items": {"type": "object", "required": ["id", "severity", "title"], "properties": {
-        "id": {"type": "string"}, "severity": {"enum": ["high", "medium", "low"]},
-        "title": {"type": "string"}, "location": {"type": "string"},
-        "evidence": {"type": "string"}, "fix": {"type": "string"}}}
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "severity",
+          "title"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "severity": {
+            "enum": [
+              "high",
+              "medium",
+              "low"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "location": {
+            "type": "string"
+          },
+          "evidence": {
+            "type": "string"
+          },
+          "fix": {
+            "type": "string"
+          }
+        }
+      }
     },
-    "inventory": {"type": "array", "items": {"type": "object"}},
-    "warnings": {"type": "array", "items": {"type": "string"}},
-    "gate": {"type": ["array", "null"], "items": {"type": "string"},
-             "description": "null: no policy configured; empty: passed; otherwise the reasons it failed"},
-    "policy": {"type": "string"},
-    "counts": {"type": "object", "additionalProperties": {"type": "integer"}}
+    "inventory": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "gate": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "string"
+      },
+      "description": "null: no policy configured; empty: passed; otherwise the reasons it failed"
+    },
+    "policy": {
+      "type": "string"
+    },
+    "counts": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "integer"
+      }
+    },
+    "triaged": {
+      "type": "array",
+      "description": "Findings suppressed by VEX (not_affected, false_positive, resolved): excluded from counts and the gate, kept for the record",
+      "items": {
+        "$ref": "#/properties/findings/items"
+      }
+    },
+    "binaries": {
+      "type": "object",
+      "description": "Exploit mitigations of every ELF in the image",
+      "properties": {
+        "summary": {
+          "type": "object",
+          "description": "Per origin (QNX, Your code): binaries and how many have each mitigation",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer"
+            }
+          }
+        },
+        "files": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "image_path": {
+                "type": "string"
+              },
+              "origin": {
+                "type": "string"
+              },
+              "kind": {
+                "enum": [
+                  "executable",
+                  "shared-library"
+                ]
+              },
+              "pie": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              },
+              "nx": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              },
+              "relro": {
+                "enum": [
+                  "none",
+                  "partial",
+                  "full"
+                ]
+              },
+              "canary": {
+                "type": "boolean"
+              },
+              "fortify": {
+                "type": "boolean"
+              }
+            }
+          }
+        }
+      }
+    }
   },
   "additionalProperties": true
 }

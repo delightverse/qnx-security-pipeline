@@ -66,6 +66,20 @@ def to_sarif(r: Report, sbom: dict[str, Any]) -> dict[str, Any]:
             "partialFingerprints": {"qsp/v1": _fp(f.id, f.component, f.installed)},
         })
 
+    for f in r.triaged:
+        sev = f.severity.lower()
+        score = f"{f.cvss:.1f}" if f.cvss is not None else _SEVERITY_SCORE.get(sev, "5.0")
+        rule(f.id, f"{f.id} in {f.component}", f.description, score, f.url, ("vulnerability",))
+        why = ", ".join(x for x in (f.vex_justification.replace("_", " "), f.vex_detail) if x)
+        results.append({
+            "ruleId": f.id,
+            "level": _LEVEL.get(sev, "warning"),
+            "message": {"text": f"{f.component} {f.installed}: {f.id} triaged as {f.vex_state} ({why})."},
+            "locations": [_loc(first_location.get(f.component, f"sbom/{f.component}"))],
+            "partialFingerprints": {"qsp/v1": _fp(f.id, f.component, f.installed)},
+            "suppressions": [{"kind": "external", "status": "accepted", "justification": why}],
+        })
+
     for h in r.hardening:
         rid, sev = h.get("id", "QSP-H000"), h.get("severity", "medium")
         rule(rid, h.get("title", rid).split(":")[0], h.get("fix", ""), _SEVERITY_SCORE.get(sev, "5.0"),
