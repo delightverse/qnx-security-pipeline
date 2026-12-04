@@ -1,14 +1,27 @@
 name: ci
+
 on:
   push:
   pull_request:
+  workflow_dispatch:
+
 permissions:
   contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  GITLEAKS_VERSION: "8.30.1"
+  SEMGREP_VERSION: "1.188.0"
+
 jobs:
   python:
+    name: Lint, types, unit tests
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4  # TODO: pin to a full commit SHA
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - name: Install dev tools
         run: python3 -m pip install --break-system-packages -r requirements-dev.txt
       - name: Lint
@@ -17,3 +30,80 @@ jobs:
         run: python3 -m mypy qsp
       - name: Unit tests
         run: python3 -m unittest -v
+
+  scripts:
+    name: Shell scripts
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - name: ShellCheck
+        run: shellcheck scripts/*.sh
+
+  security:
+    name: Secret and code scanning
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0 # scan the whole history for secrets
+      - name: Install gitleaks (checksum verified)
+        run: |
+          set -euo pipefail
+          base="https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}"
+          tarball="gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          curl -fsSLO "$base/$tarball"
+          curl -fsSLO "$base/gitleaks_${GITLEAKS_VERSION}_checksums.txt"
+          sha256sum --ignore-missing -c "gitleaks_${GITLEAKS_VERSION}_checksums.txt"
+          tar -xzf "$tarball" gitleaks
+      - name: Scan for secrets
+        run: ./gitleaks git --redact --no-banner --exit-code 1 .
+      - name: Install Semgrep
+        run: python3 -m pip install --break-system-packages "semgrep==${SEMGREP_VERSION}"
+      - name: Scan code
+        run: semgrep scan --config p/python --metrics=off --error qsp
+
+  qnx:
+    name: Build, boot-test and audit on QNX 8.0
+    # Runs on the maintainer's machine, which holds the QNX licence. Never for pull
+    # requests: a fork's pull request must not run code on a self-hosted runner.
+    if: github.event_name != 'pull_request'
+    needs: [python, scripts]
+    runs-on: [self-hosted, linux, qnx]
+    timeout-minutes: 30
+    env:
+      QNX_SDP: ${{ vars.QNX_SDP }}
+      IMAGE_PROJECT: ${{ vars.QNX_IMAGE_PROJECT }}
+      QSP_OUT: ${{ github.workspace }}/out
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - name: Check runner setup
+        run: |
+          test -f "$QNX_SDP/qnxsdp-env.sh" || { echo "Set repository variable QNX_SDP"; exit 1; }
+          test -d "$IMAGE_PROJECT/local" || { echo "Set repository variable QNX_IMAGE_PROJECT"; exit 1; }
+      - name: Compile QNX tests with qcc
+        run: |
+          source "$QNX_SDP/qnxsdp-env.sh"
+          make -C tests/qnx
+      - name: Boot-test on QNX 8.0 in QEMU
+        run: |
+          source "$QNX_SDP/qnxsdp-env.sh"
+          scripts/boot-test.sh "$IMAGE_PROJECT" out/qnx-tests/x86_64/*
+      - name: Audit the reference image (report only)
+        # QNX's stock demo image genuinely fails a release policy (a known-exploited
+        # OpenSSH match, baked-in SSH host keys), so CI reports rather than gates here.
+        run: |
+          source "$QNX_SDP/qnxsdp-env.sh"
+          export PATH="$HOME/.local/bin:$PATH"
+          scripts/audit-image.sh "$IMAGE_PROJECT" out
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: qnx-audit
+          path: |
+            out/report.html
+            out/report.json
+            out/sbom.cdx.json
+            out/boot-console.log
+            out/boot-test.json
+          if-no-files-found: warn
+          retention-days: 30
