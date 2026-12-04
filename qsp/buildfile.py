@@ -31,6 +31,7 @@ class Entry:
     source: str = ""  # host path as written (file) or link target (link)
     attrs: dict[str, str] = field(default_factory=dict)
     raw: str = ""  # the line as written, for reporting
+    content: str = ""  # text of an inline file
 
 
 def _parse_attrs(text: str) -> dict[str, str]:
@@ -81,12 +82,19 @@ def parse_text(text: str, name: str) -> list[Entry]:
         value = value.strip()
 
         if sep and value.startswith("{"):
-            # Inline content: consume until the closing brace.
+            # Inline content: consume until the closing brace, keeping the text.
+            # The opening line is comment-stripped already, so take its raw form.
+            opening = raw[raw.index("{") + 1:] if "{" in raw else ""
+            body = [opening]
             depth = value.count("{") - value.count("}")
             while depth > 0 and i < len(lines):
+                body.append(lines[i])
                 depth += lines[i].count("{") - lines[i].count("}")
                 i += 1
-            entries.append(Entry(name, lineno, "inline", target, "", attrs))
+            text = "\n".join(body)
+            close = text.rfind("}")
+            content = (text[:close] if close >= 0 else text).strip("\n")
+            entries.append(Entry(name, lineno, "inline", target, "", attrs, content=content))
             continue
 
         ftype = attrs.get("type", "file")

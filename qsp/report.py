@@ -62,6 +62,8 @@ class Report:
     scanner: str = ""
     gate: list[str] | None = None  # None: no policy configured; []: passed
     signatures: dict[str, Any] = field(default_factory=dict)
+    hardening: list[dict[str, str]] = field(default_factory=list)
+    inventory: list[dict[str, Any]] = field(default_factory=list)
     policy: str = ""
 
     def counts(self) -> dict[str, int]:
@@ -125,6 +127,33 @@ def _props(comp: dict[str, Any]) -> dict[str, str]:
     return {p.get("name", ""): p.get("value", "") for p in comp.get("properties", [])}
 
 
+def inventory_from_sbom(sbom: dict[str, Any]) -> list[dict[str, Any]]:
+    """One row per SBOM component: what it is, where it came from, how it was checked."""
+    rows = []
+    for comp in sbom.get("components", []):
+        props = _props(comp)
+        if props.get("qsp:origin") == "first-party":
+            origin = "Your code"
+        elif "qsp:version-source" in props:
+            origin = "Open source"
+        else:
+            origin = "QNX"
+        occurrences = (comp.get("evidence") or {}).get("occurrences") or []
+        rows.append({
+            "name": str(comp.get("name", "")),
+            "description": str(comp.get("description", "")),
+            "version": str(comp.get("version") or ""),
+            "origin": origin,
+            "files": int(props.get("qsp:file-count", len(occurrences)) or 0),
+            "integrity": props.get("qsp:integrity", "n/a" if origin == "Your code" else ""),
+            "signature": props.get("qsp:signature", ""),
+            "version_source": props.get("qsp:version-source", ""),
+            "cpe": str(comp.get("cpe", "")),
+        })
+    order = {"Open source": 0, "Your code": 1, "QNX": 2}
+    return sorted(rows, key=lambda x: (order[x["origin"]], x["name"].lower()))
+
+
 def coverage_from_sbom(sbom: dict[str, Any]) -> list[Coverage]:
     cov = []
     for comp in sbom.get("components", []):
@@ -158,6 +187,8 @@ def build(sbom: dict[str, Any], file_report: dict[str, Any], grype: dict[str, An
         warnings=[str(w) for w in file_report.get("warnings", [])],
         scanner=_scanner(grype),
         signatures=dict(file_report.get("signatures") or {}),
+        hardening=[dict(h) for h in file_report.get("hardening") or []],
+        inventory=inventory_from_sbom(sbom),
     )
 
 
@@ -171,13 +202,23 @@ def _n(n: int, one: str, many: str) -> str:
     return f"{n} {one if n == 1 else many}"
 
 
-def policy_violations(r: Report, fail_on: str, fail_on_secrets: bool) -> list[str]:
+HARDENING_RANK = {"high": 3, "medium": 2, "low": 1}
+
+
+def policy_violations(r: Report, fail_on: str, fail_on_secrets: bool,
+                      fail_on_hardening: str = "none") -> list[str]:
     reasons = []
     if fail_on_secrets and r.secrets:
         reasons.append(_n(len(r.secrets), "private key", "private keys") + " in the image")
     if r.integrity.get("mismatch", 0):
         changed = _n(r.integrity["mismatch"], "file differs", "files differ")
         reasons.append(f"{changed} from QNX package records")
+    if fail_on_hardening != "none":
+        floor = HARDENING_RANK[fail_on_hardening]
+        n = sum(1 for h in r.hardening if HARDENING_RANK.get(h.get("severity", ""), 0) >= floor)
+        if n:
+            found = _n(n, "hardening finding", "hardening findings")
+            reasons.append(f"{found} at {fail_on_hardening} or above")
     sig_problems = len(r.signatures.get("problems", []))
     if sig_problems:
         reasons.append(_n(sig_problems, "package record lacks", "package records lack")
