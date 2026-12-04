@@ -5,7 +5,8 @@ are not usable for vulnerability lookups. Resolution order, never guessing:
 
   1. a version in the package description, e.g. "(3.0.22)"
   2. a version string compiled into one of the package's binaries
-  3. otherwise: unknown (reported, never silently filled in)
+  3. the QNX package version, only for projects known to keep upstream numbering
+  4. otherwise: unknown (reported, never silently filled in)
 """
 
 from __future__ import annotations
@@ -29,7 +30,8 @@ UPSTREAM: dict[str, dict[str, str]] = {
     "libtiff": {"cpe": "libtiff:libtiff", "regex": r"LIBTIFF, Version (\d+\.\d+\.\d+)"},
     "zstd": {"cpe": "facebook:zstandard", "regex": r"\bv(1\.\d+\.\d+)\b"},
     "expat": {"cpe": "libexpat_project:libexpat", "regex": r"\bexpat_(\d+\.\d+\.\d+)"},
-    "libxml2": {"cpe": "xmlsoft:libxml2", "regex": r"\blibxml2[ -](\d+\.\d+\.\d+)"},
+    # QNX packages libxml2 under its upstream number (seen: package 2.15.2, so.16).
+    "libxml2": {"cpe": "xmlsoft:libxml2", "regex": r"\blibxml2[ -](\d+\.\d+\.\d+)", "pkg_version": "yes"},
 }
 
 _DESC_VERSION_RE = re.compile(r"\((\d+(?:\.\d+){1,3}[a-z]?\d*)\)")
@@ -72,6 +74,10 @@ def resolve(pkg: Package, binaries: list[Path]) -> Resolved:
         hit = rx.search(_strings(b))
         if hit:
             return Resolved(hit.group(1), "binary-string", f"{b.name}: {hit.group(0)}")
+    if UPSTREAM.get(name, {}).get("pkg_version"):
+        pv = re.match(r"(\d+\.\d+\.\d+)", pkg.version)
+        if pv:
+            return Resolved(pv.group(1), "package-version", f"QNX package version {pkg.version}")
     return Resolved(None, "unknown")
 
 
