@@ -42,9 +42,14 @@ bin/e
         ])
 
     def test_sticky_defaults(self) -> None:
-        text = "[type=link]\nbin/cp=toybox\n[perms=755] bin/mv=toybox\n[type=file]\nbin/x=y\n"
+        text = (
+            "[type=link]\nbin/cp=toybox\n[perms=755] bin/mv=toybox\n[type=file]\nbin/x=y\n"
+            "[type=hlink] bin/ascii=toybox\n"
+        )
         kinds = [(e.kind, e.target) for e in parse_text(text, "t.build")]
-        self.assertEqual(kinds, [("link", "bin/cp"), ("link", "bin/mv"), ("file", "bin/x")])
+        self.assertEqual(
+            kinds, [("link", "bin/cp"), ("link", "bin/mv"), ("file", "bin/x"), ("link", "bin/ascii")]
+        )
 
 
 class SbomTests(unittest.TestCase):

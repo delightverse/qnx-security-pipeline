@@ -9,6 +9,7 @@ kind="unparsed" so it shows up in the report instead of being dropped):
     [attrs] target/path                  host path equals target path
     [attrs] target/path={ ... }          inline file content (may span lines)
     [type=link] target/path=link-target  symbolic link
+    [type=hlink] target/path=other-file  hard link to another image file
     [type=dir] target/path               directory
 """
 
@@ -25,7 +26,7 @@ _ATTR_RE = re.compile(r"^\[([^\]]*)\]\s*")
 class Entry:
     buildfile: str
     line: int
-    kind: str  # "file" | "inline" | "link" | "dir" | "unparsed"
+    kind: str  # "file" | "inline" | "link" | "dir" | "unparsed" (hlink counts as link)
     target: str  # path inside the image
     source: str = ""  # host path as written (file) or link target (link)
     attrs: dict[str, str] = field(default_factory=dict)
@@ -91,7 +92,7 @@ def parse_text(text: str, name: str) -> list[Entry]:
         ftype = attrs.get("type", "file")
         if ftype == "dir":
             entries.append(Entry(name, lineno, "dir", target, "", attrs))
-        elif ftype == "link":
+        elif ftype in ("link", "hlink"):
             entries.append(Entry(name, lineno, "link", target, value.strip('"'), attrs))
         elif ftype == "file":
             source = value.strip('"') if sep else target
