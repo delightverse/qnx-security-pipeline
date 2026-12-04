@@ -117,9 +117,10 @@ class EndToEndSignatureTests(unittest.TestCase):
             base = ["sbom", "--sdp", str(sdp), "--build-dir", str(build), "-o", str(out),
                     "--report", str(rep), "--strict"]
             with contextlib.redirect_stderr(io.StringIO()):
-                self.assertEqual(main(base), EXIT_OK)
+                self.assertEqual(main(base + ["--trust-any-key"]), EXIT_OK)
                 self.assertEqual(main(base + ["--trusted-key", fingerprint(point)]), EXIT_OK)
-                self.assertEqual(main(base + ["--trusted-key", "00" * 32]), EXIT_INTEGRITY)
+                # Default: only QNX's key is trusted, so the test key is rejected.
+                self.assertEqual(main(base), EXIT_INTEGRITY)
             summary = json.loads(rep.read_text())["signatures"]
             self.assertEqual(set(summary["counts"]), {"untrusted"})
             props = {p["name"]: p["value"] for c in json.loads(out.read_text())["components"]
