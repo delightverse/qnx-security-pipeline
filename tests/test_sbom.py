@@ -10,9 +10,9 @@ from pathlib import Path
 
 from qsp.__main__ import EXIT_INTEGRITY, EXIT_OK, main
 from qsp.buildfile import parse_build_dir, parse_text
-from qsp.packages import PackageIndex
+from qsp.packages import Package, PackageIndex
 from qsp.sbom import analyse, to_cyclonedx
-from qsp.versions import cpe_for
+from qsp.versions import cpe_for, resolve
 from tests import fake_sdp
 
 
@@ -110,7 +110,34 @@ class SbomTests(unittest.TestCase):
         self.assertEqual(json.loads(out.read_text())["bomFormat"], "CycloneDX")
 
 
+class VersionTests(unittest.TestCase):
+    def _pkg(self, job: str, version: str, desc: str = "x") -> Package:
+        return Package("id", version, "n", desc, "a", job, "", "", Path("."))
+
+    def test_qnx_stamp_is_not_upstream(self) -> None:
+        with tempfile.TemporaryDirectory() as d:
+            b = Path(d) / "iperf3"
+            b.write_bytes(b"\x00iperf3/0.5.0\x00")
+            r = resolve(self._pkg("OSR-iperf3-git_x", "0.5.0.00005T2026"), [b])
+            self.assertEqual((r.version, r.source), (None, "unknown"))
+            b.write_bytes(b"\x00iperf 3.19.1 (cJSON 1.7.15)\x00")
+            r = resolve(self._pkg("OSR-iperf3-git_x", "0.5.0.00005T2026"), [b])
+            self.assertEqual(r.version, "3.19.1")
+
+    def test_package_version_modes(self) -> None:
+        r = resolve(self._pkg("OSR-less-git_x", "0.0.670.00040T2025"), [])
+        self.assertEqual((r.version, r.source), ("670", "package-version"))
+        r = resolve(self._pkg("OSR-toybox-git_x", "0.8.11.00051T2026"), [])
+        self.assertEqual(r.version, "0.8.11")
+        r = resolve(self._pkg("OSR-somethingelse-git_x", "1.2.3.0001T2026"), [])
+        self.assertIsNone(r.version)  # unchecked projects never use package numbering
+
+
 class CpeTests(unittest.TestCase):
+    def test_ncurses_patch_date_is_update(self) -> None:
+        self.assertEqual(cpe_for("ncurses", "6.4.20230506"),
+                         "cpe:2.3:a:gnu:ncurses:6.4:20230506:*:*:*:*:*:*")
+
     def test_unknown_project_has_no_cpe(self) -> None:
         self.assertIsNone(cpe_for("someproject", "1.0"))
 

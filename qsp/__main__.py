@@ -10,9 +10,10 @@ from pathlib import Path
 
 from .buildfile import parse_build_dir
 from .packages import PackageIndex
+from .report import FAIL_LEVELS
 from .sbom import analyse, to_cyclonedx
 
-EXIT_OK, EXIT_ERROR, EXIT_INTEGRITY = 0, 1, 2
+EXIT_OK, EXIT_ERROR, EXIT_INTEGRITY, EXIT_POLICY = 0, 1, 2, 3
 
 
 def _cmd_sbom(args: argparse.Namespace) -> int:
@@ -87,6 +88,59 @@ def _cmd_sbom(args: argparse.Namespace) -> int:
     return EXIT_OK
 
 
+def _cmd_report(args: argparse.Namespace) -> int:
+    from datetime import datetime, timezone
+
+    from .report import build, policy_violations, to_json
+    from .report_html import render
+    from .secrets import scan_files
+
+    try:
+        sbom = json.loads(Path(args.sbom).read_text(encoding="utf-8"))
+        files = json.loads(Path(args.files).read_text(encoding="utf-8"))
+        grype = json.loads(Path(args.grype).read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        print(f"error: cannot read input: {exc}", file=sys.stderr)
+        return EXIT_ERROR
+
+    r = build(sbom, files, grype, scan_files(files.get("files", [])))
+    epoch = os.environ.get("SOURCE_DATE_EPOCH")
+    when = datetime.fromtimestamp(int(epoch), timezone.utc) if epoch else datetime.now(timezone.utc)
+    stamp = when.strftime("%Y-%m-%d %H:%M UTC")
+
+    reasons = policy_violations(r, args.fail_on, args.fail_on_secrets)
+    configured = args.fail_on != "none" or args.fail_on_secrets
+    r.gate = reasons if configured else None
+    rules = [] if args.fail_on == "none" else [
+        "block on known-exploited vulnerabilities" if args.fail_on == "kev"
+        else f"block on {args.fail_on} or higher, or known-exploited"]
+    if args.fail_on_secrets:
+        rules.append("block on private keys in the image")
+    rules.append("block on files that differ from QNX package records")
+    r.policy = "; ".join(rules) + "." if configured else ""
+
+    out = Path(args.output)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(render(r, stamp), encoding="utf-8")
+    if args.json:
+        Path(args.json).write_text(json.dumps(to_json(r), indent=2) + "\n", encoding="utf-8")
+
+    c = r.counts()
+    not_scanned = [x.component for x in r.coverage if not x.scanned]
+    print(f"Report written: {out}", file=sys.stderr)
+    print(
+        f"  {len(r.findings)} matches ({c['kev']} known-exploited, {c['critical']} critical, "
+        f"{c['high']} high); secrets in image: {len(r.secrets)}",
+        file=sys.stderr,
+    )
+    if not_scanned:
+        print(f"  not scanned: {', '.join(not_scanned)}", file=sys.stderr)
+
+    for reason in reasons:
+        print(f"POLICY FAIL: {reason}", file=sys.stderr)
+    return EXIT_POLICY if reasons else EXIT_OK
+
+
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(prog="qsp", description="QNX security pipeline")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -100,6 +154,17 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--report", help="also write a per-file integrity report (JSON)")
     s.add_argument("--strict", action="store_true", help="exit 2 if any file fails integrity")
     s.set_defaults(func=_cmd_sbom)
+
+    r = sub.add_parser("report", help="build the security report from SBOM, file report and Grype JSON")
+    r.add_argument("--sbom", required=True, help="CycloneDX SBOM from 'qsp sbom'")
+    r.add_argument("--files", required=True, help="per-file report from 'qsp sbom --report'")
+    r.add_argument("--grype", required=True, help="Grype JSON output for the SBOM")
+    r.add_argument("-o", "--output", default="report.html", help="HTML report path")
+    r.add_argument("--json", help="also write the report as JSON")
+    r.add_argument("--fail-on", choices=FAIL_LEVELS, default="none",
+                   help="exit 3 if findings reach this level (kev = known-exploited only)")
+    r.add_argument("--fail-on-secrets", action="store_true", help="exit 3 if private keys are in the image")
+    r.set_defaults(func=_cmd_report)
     args = p.parse_args(argv)
     return int(args.func(args))
 
