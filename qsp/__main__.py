@@ -1,0 +1,108 @@
+"""Command-line entry point: python3 -m qsp sbom ..."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import sys
+from pathlib import Path
+
+from .buildfile import parse_build_dir
+from .packages import PackageIndex
+from .sbom import analyse, to_cyclonedx
+
+EXIT_OK, EXIT_ERROR, EXIT_INTEGRITY = 0, 1, 2
+
+
+def _cmd_sbom(args: argparse.Namespace) -> int:
+    sdp = Path(args.sdp or os.environ.get("QNX_SDP", "")).expanduser()
+    if not str(sdp) or not sdp.is_dir():
+        print("error: --sdp not given and QNX_SDP not set to an SDP directory", file=sys.stderr)
+        return EXIT_ERROR
+    build_dir = Path(args.build_dir).expanduser()
+    if not build_dir.is_dir():
+        print(f"error: build directory not found: {build_dir}", file=sys.stderr)
+        return EXIT_ERROR
+
+    try:
+        index = PackageIndex(sdp)
+    except FileNotFoundError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return EXIT_ERROR
+
+    entries = parse_build_dir(build_dir)
+    if not entries:
+        print(f"error: no *.build files with entries in {build_dir}", file=sys.stderr)
+        return EXIT_ERROR
+
+    project = Path(args.project_dir).expanduser() if args.project_dir else None
+    a = analyse(entries, index, build_dir, args.arch, project)
+    bom = to_cyclonedx(a, args.name, sdp.name)
+
+    out = Path(args.output)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(bom, indent=2, sort_keys=False) + "\n", encoding="utf-8")
+
+    if args.report:
+        report = {
+            "counts": a.counts,
+            "files": [vars(f) for f in sorted(a.files, key=lambda f: f.image_path)],
+            "unparsed": [
+                f"{e.buildfile}:{e.line}: {e.raw}  (type={e.attrs.get('type', 'file')})" for e in a.unparsed
+            ],
+            "warnings": a.warnings,
+        }
+        Path(args.report).write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+
+    c = a.counts
+    third = [u for u in a.packages.values() if u.package.is_third_party]
+    unknown = sorted(
+        u.package.upstream_name or u.package.id
+        for u in third
+        if not (u.resolved and u.resolved.version)
+    )
+    print(f"SBOM written: {out}", file=sys.stderr)
+    print(
+        f"  image entries {c['entries']}: files verified {c.get('verified', 0)}, "
+        f"mismatch {c.get('mismatch', 0)}, first-party {c.get('first-party', 0)}, "
+        f"generated {c.get('generated', 0)}, missing {c.get('missing', 0)}; "
+        f"inline {c.get('inline', 0)}, links {c.get('link', 0)}, dirs {c.get('dir', 0)}, "
+        f"unparsed {c.get('unparsed', 0)}",
+        file=sys.stderr,
+    )
+    print(
+        f"  components: {len(a.packages)} QNX packages ({len(third)} open source), "
+        f"{len(a.first_party)} first-party files",
+        file=sys.stderr,
+    )
+    if unknown:
+        print(f"  upstream version unknown: {', '.join(unknown)}", file=sys.stderr)
+    for w in a.warnings:
+        print(f"  warning: {w}", file=sys.stderr)
+
+    if args.strict and c.get("mismatch", 0):
+        print("FAIL: files differ from the signed QNX package records", file=sys.stderr)
+        return EXIT_INTEGRITY
+    return EXIT_OK
+
+
+def main(argv: list[str] | None = None) -> int:
+    p = argparse.ArgumentParser(prog="qsp", description="QNX security pipeline")
+    sub = p.add_subparsers(dest="cmd", required=True)
+    s = sub.add_parser("sbom", help="generate a CycloneDX SBOM for a QNX image")
+    s.add_argument("--build-dir", required=True, help="mkqnximage output/build directory")
+    s.add_argument("--project-dir", help="mkqnximage project folder (default: build dir's grandparent)")
+    s.add_argument("--sdp", help="SDP root, e.g. ~/qnx/qnx805 (default: $QNX_SDP)")
+    s.add_argument("--arch", default="x86_64", help="target architecture (default: x86_64)")
+    s.add_argument("--name", default="qnx-image", help="name of the image in the SBOM")
+    s.add_argument("-o", "--output", default="sbom.cdx.json", help="SBOM output path")
+    s.add_argument("--report", help="also write a per-file integrity report (JSON)")
+    s.add_argument("--strict", action="store_true", help="exit 2 if any file fails integrity")
+    s.set_defaults(func=_cmd_sbom)
+    args = p.parse_args(argv)
+    return int(args.func(args))
+
+
+if __name__ == "__main__":
+    sys.exit(main())

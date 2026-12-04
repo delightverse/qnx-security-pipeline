@@ -1,0 +1,19 @@
+name: ci
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  python:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4  # TODO: pin to a full commit SHA
+      - name: Install dev tools
+        run: python3 -m pip install --break-system-packages -r requirements-dev.txt
+      - name: Lint
+        run: python3 -m ruff check qsp tests
+      - name: Type check
+        run: python3 -m mypy qsp
+      - name: Unit tests
+        run: python3 -m unittest -v
