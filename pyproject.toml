@@ -1,0 +1,20 @@
+[project]
+name = "qnx-security-pipeline"
+version = "0.1.0"
+description = "Build, boot-test and audit QNX 8.0 images: verified SBOM from QNX package metadata"
+license = "Apache-2.0"
+requires-python = ">=3.10"
+dependencies = []  # standard library only, by design (supply-chain surface)
+
+[project.scripts]
+qsp = "qsp.__main__:main"
+
+[tool.ruff]
+line-length = 110
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "B", "I"]
+
+[tool.mypy]
+strict = true

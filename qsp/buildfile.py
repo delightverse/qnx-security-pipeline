@@ -1,0 +1,110 @@
+"""Parse QNX buildfiles (mkifs / mkqnx6fs style) into a list of image entries.
+
+Grammar handled (a defensive subset; anything unrecognised is kept as
+kind="unparsed" so it shows up in the report instead of being dropped):
+
+    # comment
+    [attr attr=val]                      attribute-only line (sets defaults)
+    [attrs] target/path=host/path        file taken from the host
+    [attrs] target/path                  host path equals target path
+    [attrs] target/path={ ... }          inline file content (may span lines)
+    [type=link] target/path=link-target  symbolic link
+    [type=dir] target/path               directory
+"""
+
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass, field
+from pathlib import Path
+
+_ATTR_RE = re.compile(r"^\[([^\]]*)\]\s*")
+
+
+@dataclass(frozen=True)
+class Entry:
+    buildfile: str
+    line: int
+    kind: str  # "file" | "inline" | "link" | "dir" | "unparsed"
+    target: str  # path inside the image
+    source: str = ""  # host path as written (file) or link target (link)
+    attrs: dict[str, str] = field(default_factory=dict)
+
+
+def _parse_attrs(text: str) -> dict[str, str]:
+    attrs: dict[str, str] = {}
+    for token in text.split():
+        key, sep, val = token.partition("=")
+        attrs[key.lstrip("+-")] = val if sep else ("false" if key.startswith("-") else "true")
+    return attrs
+
+
+def _strip_comment(line: str) -> str:
+    # A '#' starts a comment only at the beginning of a token.
+    out = []
+    prev = " "
+    for ch in line:
+        if ch == "#" and prev.isspace():
+            break
+        out.append(ch)
+        prev = ch
+    return "".join(out).strip()
+
+
+def parse_text(text: str, name: str) -> list[Entry]:
+    entries: list[Entry] = []
+    lines = text.splitlines()
+    i = 0
+    while i < len(lines):
+        lineno = i + 1
+        raw = lines[i]
+        i += 1
+        line = _strip_comment(raw)
+        if not line:
+            continue
+
+        attrs: dict[str, str] = {}
+        while (m := _ATTR_RE.match(line)) is not None:
+            attrs.update(_parse_attrs(m.group(1)))
+            line = line[m.end():]
+        if not line:
+            continue  # attribute-only line
+
+        target, sep, value = line.partition("=")
+        target = target.strip().strip('"')
+        value = value.strip()
+
+        if sep and value.startswith("{"):
+            # Inline content: consume until the closing brace.
+            depth = value.count("{") - value.count("}")
+            while depth > 0 and i < len(lines):
+                depth += lines[i].count("{") - lines[i].count("}")
+                i += 1
+            entries.append(Entry(name, lineno, "inline", target, "", attrs))
+            continue
+
+        ftype = attrs.get("type", "file")
+        if ftype == "dir":
+            entries.append(Entry(name, lineno, "dir", target, "", attrs))
+        elif ftype == "link":
+            entries.append(Entry(name, lineno, "link", target, value.strip('"'), attrs))
+        elif ftype == "file":
+            source = value.strip('"') if sep else target
+            if not target or " " in target:
+                entries.append(Entry(name, lineno, "unparsed", line, "", attrs))
+            else:
+                entries.append(Entry(name, lineno, "file", target, source, attrs))
+        else:
+            entries.append(Entry(name, lineno, "unparsed", line, "", attrs))
+    return entries
+
+
+def parse_file(path: Path) -> list[Entry]:
+    return parse_text(path.read_text(encoding="utf-8", errors="replace"), path.name)
+
+
+def parse_build_dir(build_dir: Path) -> list[Entry]:
+    entries: list[Entry] = []
+    for bf in sorted(build_dir.glob("*.build")):
+        entries.extend(parse_file(bf))
+    return entries
