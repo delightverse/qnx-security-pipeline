@@ -87,9 +87,8 @@ code,.id{font-family:var(--mono);font-size:.9em}
 .legend b{font-weight:650}
 .sw{width:10px;height:10px;border-radius:50%}
 .rings circle{fill:none;stroke-linecap:butt;transition:opacity .12s}
-.rings .pass1{opacity:.88}.rings .pass2{opacity:.45}
-.ring-seg{cursor:pointer}.ring-seg:hover .pass1,.ring-seg:focus-visible .pass1{opacity:1}
-.ring-seg:hover .pass2,.ring-seg:focus-visible .pass2{opacity:.8}
+.ring-seg{cursor:pointer}.rings:hover .ring-seg circle{opacity:.55}
+.rings .ring-seg:hover circle,.rings .ring-seg:focus-visible circle{opacity:1}
 .ring-seg:focus-visible{outline:none}
 
 /* fix first */
@@ -307,7 +306,8 @@ def _sev(f: Finding) -> str:
 def _donut(counts: dict[str, int]) -> str:
     """Nested arcs, one ring per severity (critical outermost). Every arc starts at
     twelve o'clock and sweeps anticlockwise; its length is the severity's share of
-    all findings. A displacement filter and a second faint pass give a pencil line."""
+    all findings. The body is solid; a displacement filter roughens only its edges,
+    like a brush stroke (displacing a uniform fill changes nothing but the boundary)."""
     total = sum(counts[s] for s in SEVERITIES)
     levels = [s for s in SEVERITIES if counts[s]]
     cx = cy = 90
@@ -326,16 +326,15 @@ def _donut(counts: dict[str, int]) -> str:
         parts.append(
             f'<a class="flink ring-seg" href="#find-h" data-filter="{s}" aria-label="Show {_e(label)}">'
             f"<title>{_e(label)}</title>"
-            f'<circle class="pass1" r="{r}" stroke-width="{width}" {arc}/>'
-            f'<circle class="pass2" r="{r + 1.2:.1f}" stroke-width="{width - 4}" {arc}/></a>'
+            f'<circle r="{r}" stroke-width="{width}" {arc}/></a>'
         )
     summary = ", ".join(f"{counts[s]} {SEV_LABEL[s].lower()}" for s in levels)
     return (
         f'<svg class="rings" viewBox="0 0 180 180" width="184" height="184" role="group" '
         f'aria-label="{_e(total)} findings: {_e(summary or "none")}">'
         '<defs><filter id="pencil" x="-10%" y="-10%" width="120%" height="120%">'
-        '<feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="4" result="grain"/>'
-        '<feDisplacementMap in="SourceGraphic" in2="grain" scale="2.2" xChannelSelector="R" yChannelSelector="G"/>'
+        '<feTurbulence type="fractalNoise" baseFrequency="0.55" numOctaves="3" seed="4" result="grain"/>'
+        '<feDisplacementMap in="SourceGraphic" in2="grain" scale="3.2" xChannelSelector="R" yChannelSelector="G"/>'
         "</filter></defs>"
         f'<g filter="url(#pencil)">{"".join(parts)}</g>'
         f'<text x="90" y="98" text-anchor="middle" font-size="28" font-weight="700" '
