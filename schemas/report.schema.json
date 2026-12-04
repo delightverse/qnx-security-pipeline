@@ -204,6 +204,10 @@
           },
           "kind": {
             "type": "string"
+          },
+          "evidence": {
+            "type": "string",
+            "description": "Redacted: first characters and length only"
           }
         }
       }
@@ -338,6 +342,33 @@
                 "type": "boolean"
               }
             }
+          }
+        }
+      }
+    },
+    "boot_services": {
+      "type": "array",
+      "description": "Programs started by the startup scripts; network-facing ones have a role",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          },
+          "network": {
+            "type": "boolean"
+          },
+          "script": {
+            "type": "string"
+          },
+          "line": {
+            "type": "integer"
+          },
+          "command": {
+            "type": "string"
           }
         }
       }

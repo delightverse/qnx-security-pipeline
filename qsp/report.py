@@ -69,6 +69,7 @@ class Report:
     inventory: list[dict[str, Any]] = field(default_factory=list)
     triaged: list[Finding] = field(default_factory=list)  # suppressed by VEX, kept for the record
     binaries: dict[str, Any] = field(default_factory=dict)
+    boot_services: list[dict[str, Any]] = field(default_factory=list)
     policy: str = ""
 
     def counts(self) -> dict[str, int]:
@@ -195,6 +196,7 @@ def build(sbom: dict[str, Any], file_report: dict[str, Any], grype: dict[str, An
         hardening=[dict(h) for h in file_report.get("hardening") or []],
         inventory=inventory_from_sbom(sbom),
         binaries=dict(file_report.get("binaries") or {}),
+        boot_services=[dict(x) for x in file_report.get("boot_services") or []],
     )
 
 
@@ -215,7 +217,8 @@ def policy_violations(r: Report, fail_on: str, fail_on_secrets: bool,
                       fail_on_hardening: str = "none") -> list[str]:
     reasons = []
     if fail_on_secrets and r.secrets:
-        reasons.append(_n(len(r.secrets), "private key", "private keys") + " in the image")
+        n_secrets = _n(len(r.secrets), "secret", "secrets")
+        reasons.append(f"{n_secrets} in the image (private keys, tokens or passwords)")
     if r.integrity.get("mismatch", 0):
         changed = _n(r.integrity["mismatch"], "file differs", "files differ")
         reasons.append(f"{changed} from QNX package records")

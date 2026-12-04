@@ -94,15 +94,18 @@ def to_sarif(r: Report, sbom: dict[str, Any]) -> dict[str, Any]:
         })
 
     for s in r.secrets:
-        rule("QSP-S001", "Private key in image",
-             "A private key is shipped in the image, so every device built from it shares the key.",
-             "9.0", tags=("secret",))
+        key = "PRIVATE KEY" in s.kind
+        rid = "QSP-S001" if key else "QSP-S002"
+        rule(rid, "Private key in image" if key else "Credential in image",
+             "A secret is shipped in the image, so everyone with the image (and every device built from it) "
+             "has it.", "9.0", tags=("secret",))
+        fix = "Generate keys on first boot." if key else "Remove it, rotate it, and load it at run time."
+        shown = f" ({s.evidence})" if s.evidence else ""
         results.append({
-            "ruleId": "QSP-S001", "level": "error",
-            "message": {"text": f"{s.kind} shipped at /{s.image_path.lstrip('/')}. "
-                                "Generate keys on first boot."},
+            "ruleId": rid, "level": "error",
+            "message": {"text": f"{s.kind} shipped at /{s.image_path.lstrip('/')}{shown}. {fix}"},
             "locations": [_loc(s.image_path)],
-            "partialFingerprints": {"qsp/v1": _fp("QSP-S001", s.image_path)},
+            "partialFingerprints": {"qsp/v1": _fp(rid, s.image_path, s.kind)},
         })
 
     for p in r.signatures.get("problems", []):

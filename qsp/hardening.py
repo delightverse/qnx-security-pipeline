@@ -39,7 +39,7 @@ class _Text:
     text: str
 
 
-def _texts(entries: Iterable[Entry], files: Iterable[dict[str, str]]) -> list[_Text]:
+def collect_texts(entries: Iterable[Entry], files: Iterable[dict[str, str]]) -> list[_Text]:
     """Inline files from the buildfiles plus generated files (scripts, configs)."""
     out = [_Text(e.target, f"{e.buildfile}:{e.line}", e.content)
            for e in entries if e.kind == "inline" and e.content]
@@ -179,6 +179,24 @@ def check_accounts(texts: list[_Text]) -> list[HardeningFinding]:
     return found
 
 
+# ------------------------------------------------------------------ QNX security policy
+
+
+def check_secpol(entries: Iterable[Entry], texts: list[_Text]) -> list[HardeningFinding]:
+    """QNX security policies (secpol) confine each process to the abilities it needs.
+    An image uses them if it ships a compiled policy or its startup loads one."""
+    ships_policy = any("secpol" in e.target.rsplit("/", 1)[-1] for e in entries if e.kind == "file")
+    loads_policy = any(re.search(r"\bsecpol(push|launch)\b", t.text) for t in texts)
+    if ships_policy or loads_policy:
+        return []
+    return [HardeningFinding(
+        "QSP-H009", "low", "No QNX security policy", "image",
+        "No compiled security policy (secpol.bin) in the image and no secpolpush at startup, so processes "
+        "run with traditional root/non-root privileges only.",
+        "Build the image with a QNX security policy so each process gets only the abilities it needs "
+        "(see the mkqnximage options and QNX's security policy documentation).")]
+
+
 # ------------------------------------------------------------------ permissions
 
 _OCTAL = re.compile(r"^[0-7]{3,4}$")
@@ -296,6 +314,7 @@ def check_binaries(files: list[dict[str, str]]) -> tuple[dict[str, Any], list[Ha
 
 
 def run_checks(entries: list[Entry], files: list[dict[str, str]]) -> list[HardeningFinding]:
-    texts = _texts(entries, files)
-    found = check_services(texts) + check_sshd(texts) + check_accounts(texts) + check_permissions(entries)
+    texts = collect_texts(entries, files)
+    found = (check_services(texts) + check_sshd(texts) + check_accounts(texts)
+             + check_permissions(entries) + check_secpol(entries, texts))
     return sorted(found, key=lambda f: (-SEVERITY_RANK[f.severity], f.id, f.location))

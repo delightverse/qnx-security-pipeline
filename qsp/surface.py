@@ -1,0 +1,94 @@
+"""What the image starts at boot, from its startup scripts (the attack surface).
+
+Lists every program the startup scripts launch, marking network-facing ones.
+Heuristic: commands are read from script lines, ignoring shell built-ins, file
+utilities and comments, so the list is a starting point for review, not proof.
+"""
+
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass
+
+# Program -> role, for programs that accept or make network connections.
+NETWORK_ROLES: dict[str, str] = {
+    "sshd": "SSH server",
+    "qconn": "QNX IDE target agent",
+    "pdebug": "remote debug agent",
+    "telnetd": "Telnet server",
+    "ftpd": "FTP server",
+    "tftpd": "TFTP server",
+    "inetd": "internet super-server",
+    "slinger": "QNX web server",
+    "httpd": "web server",
+    "lighttpd": "web server",
+    "mdnsd": "multicast DNS responder",
+    "snmpd": "SNMP agent",
+    "ntpd": "NTP daemon",
+    "chronyd": "NTP daemon",
+    "dhcpcd": "DHCP client",
+    "dhclient": "DHCP client",
+    "unbound": "DNS resolver",
+    "io-sock": "network stack",
+    "io-pkt-v6-hc": "network stack",
+    "io-pkt-v4-hc": "network stack",
+    "rlogind": "rlogin server",
+    "rshd": "rsh server",
+}
+
+# Not services: shell built-ins and one-shot utilities common in startup scripts.
+_NOT_SERVICES = frozenset("""
+if then else elif fi for do done while until case esac in function return exit break continue
+echo print printf read export unset set shift test true false cd pwd source eval exec trap wait
+umask ulimit alias local typeset let [ [[ ] ]] : . ksh sh bash
+cp mv rm ln mkdir rmdir chmod chown chgrp touch cat ls sleep waitfor slay kill mount umount
+ssh-keygen sed grep awk cut tr head tail date hostname sync on nohup env sort uniq wc find xargs
+""".split())
+
+_WRAPPER = re.compile(r"^(?:START|STARTU|DROPROOT)\([^)]*\)\s*")
+_ASSIGN = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*=\S*\s*")
+_CMD = re.compile(r"^[\w./+-]+$")
+
+
+@dataclass(frozen=True)
+class BootService:
+    name: str
+    role: str  # network role, or "" for local services
+    script: str
+    line: int
+    command: str
+
+    @property
+    def network(self) -> bool:
+        return bool(self.role)
+
+
+def _first_command(line: str) -> str:
+    s = line.strip()
+    while True:
+        m = _WRAPPER.match(s) or _ASSIGN.match(s)
+        if not m:
+            break
+        s = s[m.end():]
+    word = s.split(None, 1)[0] if s.split() else ""
+    word = word.rstrip(";&|")
+    if not word or not _CMD.match(word):
+        return ""
+    return word.rsplit("/", 1)[-1]
+
+
+def boot_services(scripts: list[tuple[str, str]]) -> list[BootService]:
+    """scripts: (image path or origin, text). Returns one entry per program, first occurrence."""
+    seen: dict[str, BootService] = {}
+    for where, text in scripts:
+        for n, raw in enumerate(text.splitlines(), 1):
+            line = raw.split(" #", 1)[0].strip()
+            if not line or line.startswith("#"):
+                continue
+            for part in re.split(r"&&|\|\||;", line):
+                name = _first_command(part)
+                if not name or name in _NOT_SERVICES or name.endswith(".sh"):
+                    continue
+                if name not in seen:
+                    seen[name] = BootService(name, NETWORK_ROLES.get(name, ""), where, n, part.strip()[:160])
+    return sorted(seen.values(), key=lambda s: (not s.network, s.name))

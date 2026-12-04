@@ -228,6 +228,11 @@ tr.detail td{background:var(--surface);padding:18px 18px 20px}
 .h-head b{font-weight:600}.h-id{margin-left:auto;color:var(--ink-2);font-size:12px}
 .hardening p{margin:6px 0 0;max-width:90ch;font-size:14px}
 .h-loc{color:var(--ink-2)}.h-fix{color:var(--ink-2)}
+.boot{margin-top:24px;border-top:2px solid var(--ink);padding-top:12px}
+.boot h4{margin:0;font-size:15px}.boot p{margin:4px 0 10px;font-size:13.5px}
+.svc{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.svc li{border:1px solid var(--line);padding:3px 9px;font-size:13px;display:flex;gap:6px;align-items:baseline}
+.svc li.net{border-color:var(--accent)}.svc li small{color:var(--ink-2);font-size:12px}
 .triaged{margin-top:16px;font-size:14px}.triaged summary{cursor:pointer;color:var(--ink-2)}
 .triaged ul{list-style:none;padding:0;margin:8px 0 0;border-top:1px solid var(--line)}
 .triaged li{padding:8px 0;border-bottom:1px solid var(--line);display:flex;gap:8px;flex-wrap:wrap;align-items:baseline}
@@ -614,6 +619,20 @@ def _triaged(r: Report) -> str:
             f'(not counted, not gated)</summary><ul>{items}</ul></details>')
 
 
+def _services(r: Report) -> str:
+    if not r.boot_services:
+        return ""
+    net = [s for s in r.boot_services if s.get("network")]
+    local = [s for s in r.boot_services if not s.get("network")]
+    def chip(s: dict[str, Any]) -> str:
+        role = f'<small>{_e(s.get("role", ""))}</small>' if s.get("role") else ""
+        return (f'<li class="{"net" if s.get("network") else ""}" title="{_e(s.get("script", ""))} '
+                f'line {_e(s.get("line", ""))}: {_e(s.get("command", ""))}"><code>{_e(s.get("name", ""))}</code>{role}</li>')
+    return (f'<div class="boot"><h4>Started at boot</h4><p class="muted">From the startup scripts: '
+            f'{len(net)} network-facing, {len(local)} local. Each one is attack surface to justify.</p>'
+            f'<ul class="svc">{"".join(chip(s) for s in net)}{"".join(chip(s) for s in local)}</ul></div>')
+
+
 def _binaries(r: Report) -> str:
     summary = r.binaries.get("summary") or {}
     if not summary:
@@ -654,7 +673,7 @@ def _hardening(r: Report) -> str:
         body = f'<ul class="hardening">{"".join(items)}</ul>'
     return f"""<section class="wrap" aria-labelledby="hard-h"><header><div><h3 id="hard-h">Image hardening</h3>
   <p>Configuration that is common in development images and risky in a shipped device, read from the
-  build output.</p></div></header>{body}{_binaries(r)}</section>"""
+  build output.</p></div></header>{body}{_services(r)}{_binaries(r)}</section>"""
 
 
 def _lower(r: Report) -> str:
@@ -666,12 +685,17 @@ def _lower(r: Report) -> str:
         for x in r.coverage
     )
     integ = r.integrity
+    def advice(kind: str) -> str:
+        if "PRIVATE KEY" in kind:
+            return "Every device built from this image shares this key. Generate keys on first boot instead."
+        return ("Anyone with the image has this credential. Remove it, rotate it at its issuer, and load "
+                "secrets at run time from protected storage.")
     secrets = "".join(
-        f'<div class="secret"><b><code>/{_e(s.image_path.lstrip("/"))}</code></b>'
-        f"<p>{_e(s.kind)} shipped in the image. Every device built from it shares this key. "
-        "Generate keys on first boot instead.</p></div>"
+        f'<div class="secret"><b>{_e(s.kind)}</b> <code>/{_e(s.image_path.lstrip("/"))}</code>'
+        + (f' <code class="muted">{_e(s.evidence)}</code>' if s.evidence else "")
+        + f"<p>{_e(advice(s.kind))}</p></div>"
         for s in r.secrets
-    ) or '<p class="empty">No private keys in generated or first-party files.</p>'
+    ) or '<p class="empty">No private keys, tokens or passwords in generated or first-party files.</p>'
     return f"""<div class="wrap cols" style="padding-top:36px">
 <section aria-labelledby="cov-h"><header><div><h3 id="cov-h">Scan coverage</h3>
   <p>Open-source components only. QNX's own components are not tracked in public vulnerability
@@ -685,7 +709,7 @@ def _lower(r: Report) -> str:
   <div><b>{integ.get("generated", 0) + integ.get("first-party", 0)}</b><span>added by the image build</span></div></div>
   {_signatures(r)}
 </section>
-<section aria-labelledby="sec-h"><header><div><h3 id="sec-h">Private keys in the image</h3></div></header>
+<section aria-labelledby="sec-h"><header><div><h3 id="sec-h">Secrets in the image</h3></div></header>
   {secrets}</section>
 </div></div>"""
 

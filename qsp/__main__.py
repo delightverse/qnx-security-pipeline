@@ -11,13 +11,15 @@ from pathlib import Path
 from typing import Any
 
 from .buildfile import parse_build_dir
-from .hardening import SEVERITY_RANK, check_binaries, run_checks
+from .hardening import SEVERITY_RANK, check_binaries, collect_texts, run_checks
 from .packages import PackageIndex
 from .policy import Policy, PolicyError
 from .policy import load as load_policy
 from .report import FAIL_LEVELS
 from .sbom import analyse, to_cyclonedx
+from .secrets import merge, scan_files, scan_texts
 from .signatures import KNOWN_QNX_KEYS, SigResult
+from .surface import boot_services
 
 EXIT_OK, EXIT_ERROR, EXIT_INTEGRITY, EXIT_POLICY = 0, 1, 2, 3
 
@@ -56,6 +58,12 @@ def _cmd_sbom(args: argparse.Namespace) -> int:
     sig_summary = summarise_signatures(a.signatures)
     file_dicts = [vars(f) for f in a.files]
     hardening = run_checks(entries, file_dicts)
+    texts = collect_texts(entries, file_dicts)
+    scripts = [(t.image_path, t.text) for t in texts
+               if t.image_path.endswith(".sh") or "startup" in t.image_path.rsplit("/", 1)[-1]
+               or t.image_path.endswith((".script", "/script"))]
+    services = boot_services(scripts)
+    secrets = merge(scan_files(file_dicts), scan_texts([(t.image_path, t.text) for t in texts]))
     binaries, binary_findings = check_binaries(file_dicts)
     hardening = sorted(hardening + binary_findings,
                        key=lambda h: (-SEVERITY_RANK[h.severity], h.id, h.location))
@@ -76,6 +84,8 @@ def _cmd_sbom(args: argparse.Namespace) -> int:
             "signatures": sig_summary,
             "hardening": [asdict(h) for h in hardening],
             "binaries": binaries,
+            "boot_services": [{**asdict(s), "network": s.network} for s in services],
+            "secrets": [asdict(x) for x in secrets],
         }
         Path(args.report).write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
 
@@ -146,7 +156,7 @@ def _cmd_report(args: argparse.Namespace) -> int:
 
     from .report import build, policy_violations, to_json
     from .report_html import render
-    from .secrets import scan_files
+    from .secrets import SecretFinding, scan_files
 
     try:
         sbom = json.loads(Path(args.sbom).read_text(encoding="utf-8"))
@@ -167,7 +177,13 @@ def _cmd_report(args: argparse.Namespace) -> int:
     fail_on_hardening = (args.fail_on_hardening if args.fail_on_hardening is not None
                          else pol.fail_on_hardening)
 
-    r = build(sbom, files, grype, scan_files(files.get("files", [])))
+    # The SBOM stage scans for secrets (files and inline buildfile content); older
+    # files.json without that list fall back to scanning the files for private keys.
+    if "secrets" in files:
+        secrets = [SecretFinding(**x) for x in files["secrets"]]
+    else:
+        secrets = scan_files(files.get("files", []))
+    r = build(sbom, files, grype, secrets)
     vex_paths = [*pol.vex_files, *(Path(v) for v in args.vex)]
     if vex_paths:
         from .vex import VexError
@@ -190,7 +206,7 @@ def _cmd_report(args: argparse.Namespace) -> int:
         "block on known-exploited vulnerabilities" if fail_on == "kev"
         else f"block on {fail_on} or higher, or known-exploited"]
     if fail_on_secrets:
-        rules.append("block on private keys in the image")
+        rules.append("block on secrets in the image")
     if fail_on_hardening != "none":
         rules.append(f"block on {fail_on_hardening}-severity hardening findings or worse")
     rules.append("block on files that differ from QNX package records")
@@ -255,7 +271,8 @@ def main(argv: list[str] | None = None) -> int:
                    help="CycloneDX VEX file with triage decisions (repeatable; adds to the policy's)")
     r.add_argument("--fail-on", choices=FAIL_LEVELS, default=None,
                    help="exit 3 if findings reach this level (kev = known-exploited only)")
-    r.add_argument("--fail-on-secrets", action="store_true", help="exit 3 if private keys are in the image")
+    r.add_argument("--fail-on-secrets", action="store_true",
+                   help="exit 3 if secrets (private keys, tokens, passwords) are in the image")
     r.add_argument("--fail-on-hardening", choices=("none", "medium", "high"), default=None,
                    help="exit 3 on hardening findings at this severity or worse")
     r.set_defaults(func=_cmd_report)

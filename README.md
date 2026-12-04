@@ -25,7 +25,9 @@ signature.
 | Inventory and integrity | `qsp sbom` | CycloneDX 1.6 SBOM; every package file's SHA-512 checked against its QNX package record; every record's ECDSA P-521 signature verified against QNX's pinned key |
 | Vulnerabilities | `grype` on the SBOM | Matches for open-source components (OpenSSL, OpenSSH, libxml2, …) |
 | Binary hardening | `qsp sbom` | PIE, non-executable stack, full RELRO, stack protector and fortify for every ELF; your own binaries' gaps become findings, QNX's are summarised |
-| Hardening | `qsp sbom` | Debug agents started at boot (`qconn`, `pdebug`, `telnetd`), SSH root login and password paths (including PAM keyboard-interactive), accounts without passwords, setuid and world-writable files |
+| Hardening | `qsp sbom` | Debug agents started at boot (`qconn`, `pdebug`, `telnetd`), SSH root login and password paths (including PAM keyboard-interactive), accounts without passwords, setuid and world-writable files, no QNX security policy (secpol) |
+| Attack surface | `qsp sbom` | Every program the startup scripts launch, network-facing ones marked |
+| Secrets | `qsp sbom` | Private keys, cloud and API tokens, passwords in configuration files; values are always redacted |
 | Report and gate | `qsp report` | HTML dashboard and JSON; fails the build on known-exploited vulnerabilities, chosen severities, private keys, hardening findings, or integrity problems |
 | On-target tests | `scripts/boot-test.sh` | Builds the image with your tests baked in, boots it headless in QEMU, reads pass/fail from the console |
 
