@@ -13,6 +13,8 @@ from typing import Any
 from .buildfile import parse_build_dir
 from .hardening import run_checks
 from .packages import PackageIndex
+from .policy import Policy, PolicyError
+from .policy import load as load_policy
 from .report import FAIL_LEVELS
 from .sbom import analyse, to_cyclonedx
 from .signatures import KNOWN_QNX_KEYS, SigResult
@@ -42,8 +44,13 @@ def _cmd_sbom(args: argparse.Namespace) -> int:
         return EXIT_ERROR
 
     project = Path(args.project_dir).expanduser() if args.project_dir else None
+    try:
+        pol = load_policy(Path(args.policy)) if args.policy else Policy()
+    except PolicyError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return EXIT_ERROR
     trusted = frozenset() if args.trust_any_key else frozenset(
-        [*KNOWN_QNX_KEYS, *(k.lower() for k in args.trusted_key)])
+        [*KNOWN_QNX_KEYS, *pol.trusted_keys, *(k.lower() for k in args.trusted_key)])
     a = analyse(entries, index, build_dir, args.arch, project,
                 verify_signatures=not args.no_signatures, trusted_keys=trusted)
     sig_summary = summarise_signatures(a.signatures)
@@ -144,27 +151,41 @@ def _cmd_report(args: argparse.Namespace) -> int:
         print(f"error: cannot read input: {exc}", file=sys.stderr)
         return EXIT_ERROR
 
+    try:
+        pol = load_policy(Path(args.policy)) if args.policy else Policy()
+    except PolicyError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return EXIT_ERROR
+    # Command-line options override the policy file.
+    fail_on = args.fail_on if args.fail_on is not None else pol.fail_on
+    fail_on_secrets = args.fail_on_secrets or pol.fail_on_secrets
+    fail_on_hardening = (args.fail_on_hardening if args.fail_on_hardening is not None
+                         else pol.fail_on_hardening)
+
     r = build(sbom, files, grype, scan_files(files.get("files", [])))
     epoch = os.environ.get("SOURCE_DATE_EPOCH")
     when = datetime.fromtimestamp(int(epoch), timezone.utc) if epoch else datetime.now(timezone.utc)
     stamp = when.strftime("%Y-%m-%d %H:%M UTC")
 
-    reasons = policy_violations(r, args.fail_on, args.fail_on_secrets, args.fail_on_hardening)
-    configured = args.fail_on != "none" or args.fail_on_secrets or args.fail_on_hardening != "none"
+    reasons = policy_violations(r, fail_on, fail_on_secrets, fail_on_hardening)
+    configured = fail_on != "none" or fail_on_secrets or fail_on_hardening != "none"
     r.gate = reasons if configured else None
-    rules = [] if args.fail_on == "none" else [
-        "block on known-exploited vulnerabilities" if args.fail_on == "kev"
-        else f"block on {args.fail_on} or higher, or known-exploited"]
-    if args.fail_on_secrets:
+    rules = [] if fail_on == "none" else [
+        "block on known-exploited vulnerabilities" if fail_on == "kev"
+        else f"block on {fail_on} or higher, or known-exploited"]
+    if fail_on_secrets:
         rules.append("block on private keys in the image")
-    if args.fail_on_hardening != "none":
-        rules.append(f"block on {args.fail_on_hardening}-severity hardening findings or worse")
+    if fail_on_hardening != "none":
+        rules.append(f"block on {fail_on_hardening}-severity hardening findings or worse")
     rules.append("block on files that differ from QNX package records")
     r.policy = "; ".join(rules) + "." if configured else ""
 
     out = Path(args.output)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(render(r, stamp), encoding="utf-8")
+    if args.sarif:
+        from .sarif import to_sarif
+        Path(args.sarif).write_text(json.dumps(to_sarif(r, sbom), indent=2) + "\n", encoding="utf-8")
     if args.json:
         Path(args.json).write_text(json.dumps(to_json(r), indent=2) + "\n", encoding="utf-8")
 
@@ -197,6 +218,7 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--report", help="also write a per-file integrity report (JSON)")
     s.add_argument("--strict", action="store_true",
                    help="exit 2 if any file or package signature fails verification")
+    s.add_argument("--policy", help="release policy file; its [trust] keys are added")
     s.add_argument("--trusted-key", action="append", default=[], metavar="SHA256",
                    help="also trust this package-signing key (SHA-256 fingerprint, repeatable); "
                         "QNX's SDP 8.0 key is trusted by default")
@@ -211,10 +233,12 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("--grype", required=True, help="Grype JSON output for the SBOM")
     r.add_argument("-o", "--output", default="report.html", help="HTML report path")
     r.add_argument("--json", help="also write the report as JSON")
-    r.add_argument("--fail-on", choices=FAIL_LEVELS, default="none",
+    r.add_argument("--sarif", help="also write findings as SARIF 2.1.0 (GitHub code scanning, SARIF viewers)")
+    r.add_argument("--policy", help="release policy file (qsp-policy.toml); options below override it")
+    r.add_argument("--fail-on", choices=FAIL_LEVELS, default=None,
                    help="exit 3 if findings reach this level (kev = known-exploited only)")
     r.add_argument("--fail-on-secrets", action="store_true", help="exit 3 if private keys are in the image")
-    r.add_argument("--fail-on-hardening", choices=("none", "medium", "high"), default="none",
+    r.add_argument("--fail-on-hardening", choices=("none", "medium", "high"), default=None,
                    help="exit 3 on hardening findings at this severity or worse")
     r.set_defaults(func=_cmd_report)
     args = p.parse_args(argv)

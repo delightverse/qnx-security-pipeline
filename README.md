@@ -53,7 +53,7 @@ Audit of the default `mkqnximage` x86_64 QEMU image from QNX SDP 8.0.5:
 | QNX | QNX SDP 8.0.5 (`qnxsdp-env.sh` sourced), `mkqnximage` |
 | Target | x86_64, QNX 8.0 in QEMU (`mkqnximage --type=qemu --arch=x86_64`) |
 | Toolchain | `qcc` (GCC 12.2.0, `gcc_ntox86_64`) |
-| Python | 3.10 or newer, standard library only |
+| Python | 3.11 or newer, standard library only |
 | Other | `openssl` (signature checks), `qemu-system-x86_64` 8.2 (boot test), [Grype](https://github.com/anchore/grype) (vulnerability scan) |
 
 QNX software is licensed separately and is **not** included in this repository.
@@ -113,6 +113,19 @@ self-hosted runner is typical). After your image build:
 The SBOM is standard CycloneDX, so it can be imported into SBOM platforms such as
 OWASP Dependency-Track or handed to customers. Nothing is uploaded anywhere: the
 tool runs entirely on your build machine.
+
+## Integrations
+
+| Output | File | Use |
+|---|---|---|
+| SBOM | `sbom.cdx.json` | CycloneDX 1.6: import into an SBOM platform (OWASP Dependency-Track and others) or give to customers |
+| Findings | `qsp.sarif` | SARIF 2.1.0: GitHub code scanning, Azure DevOps and IDE SARIF viewers; stable fingerprints track findings across builds |
+| Report data | `report.json` | Versioned and described by [`schemas/report.schema.json`](schemas/report.schema.json) |
+| Boot tests | `boot-test.xml` | JUnit XML: test results in GitHub, GitLab (`artifacts:reports:junit`), Jenkins and Azure |
+| Policy | `qsp-policy.toml` | Release rules versioned in your repository ([example](examples/qsp-policy.toml)); pass with `QSP_POLICY` or `--policy` |
+
+To show findings in GitHub code scanning, upload the SARIF file with GitHub's
+`upload-sarif` action in a job with `security-events: write` permission.
 
 ## How it decides
 

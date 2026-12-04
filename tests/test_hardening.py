@@ -19,6 +19,8 @@ SshdSessionPath /system/bin/sshd-session
 }
 [perms=755] bin/ok=usr/bin/ok
 [perms=4755] bin/su=usr/bin/su
+[perms=4755] bin/ping=usr/bin/ping
+[perms=4711] bin/evil=usr/bin/evil
 [perms=0666] etc/notes=notes
 [type=dir dperms=1777] tmp
 [type=dir dperms=0777] var/drop
@@ -55,7 +57,10 @@ class HardeningTests(unittest.TestCase):
         found = run_checks(self.entries, self.files)
         ids = sorted(f.id for f in found)
         self.assertEqual(ids, ["QSP-H001", "QSP-H002", "QSP-H003", "QSP-H005",
-                               "QSP-H006", "QSP-H007", "QSP-H007"])
+                               "QSP-H006", "QSP-H006", "QSP-H007", "QSP-H007"])
+        setuid = sorted((f.severity, f.title) for f in found if f.id == "QSP-H006")
+        self.assertEqual(setuid, [("low", "2 standard setuid binaries"),
+                                  ("medium", "Unexpected setuid or setgid file: evil")])
         by_id = {f.id: f for f in found}
         self.assertIn("qconn", by_id["QSP-H001"].evidence)           # active line, not echo/comment
         self.assertIn("line 4", by_id["QSP-H001"].location)

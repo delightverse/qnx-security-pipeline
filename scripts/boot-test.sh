@@ -13,6 +13,7 @@
 #   QSP_QEMU_CPU       QEMU CPU model (default: Haswell; emulated, works without KVM)
 #   QSP_QEMU_ACCEL     QEMU accelerator (default: tcg)
 #
+# Outputs in $QSP_OUT: boot-console.log, boot-test.json, boot-test.xml (JUnit).
 # Exit status: 0 all tests passed, 1 a test failed, 2 setup/boot problem.
 set -euo pipefail
 
@@ -135,6 +136,31 @@ items=$(IFS=,; echo "${json_items[*]:-}")
 printf '{"passed":%d,"failed":%d,"expected":%d,"boot_ok":%s,"tests":[%s]}\n' \
   "$passed" "$failed" "$expected" "$([[ $boot_status == 0 ]] && echo true || echo false)" "$items" \
   > "$out/boot-test.json"
+# JUnit XML, which CI systems show as test results; each test's console output attached.
+xml_escape() { sed -e 's/&/\&amp;/g' -e 's/</\&lt;/g' -e 's/>/\&gt;/g' -e 's/"/\&quot;/g'; }
+{
+  echo '<?xml version="1.0" encoding="UTF-8"?>'
+  printf '<testsuite name="qnx-boot-test" tests="%d" failures="%d" errors="%d">\n' \
+    "$expected" "$failed" "$(( expected - passed - failed ))"
+  for line in "${results[@]}"; do
+    read -r _ path code <<< "$line"
+    name=$(printf '%s' "${path##*/qsp-test-}" | xml_escape)
+    output=$(tr -d '\r' < "$log" | awk -v p="$path" '
+      $0 == "QSP-TEST-START " p {on=1; next}
+      index($0, "QSP-TEST-RESULT " p " ") == 1 {on=0}
+      on' | xml_escape)
+    printf '  <testcase classname="qnx" name="%s">\n' "$name"
+    if [[ $code != 0 ]]; then
+      printf '    <failure message="exit status %s">%s</failure>\n' "$code" "$output"
+    fi
+    printf '    <system-out>%s</system-out>\n  </testcase>\n' "$output"
+  done
+  if (( boot_status != 0 )); then
+    echo '  <testcase classname="qnx" name="boot"><error message="QNX did not finish booting the tests; see boot-console.log"/></testcase>'
+  fi
+  echo '</testsuite>'
+} > "$out/boot-test.xml"
+
 echo "Console log: $log"
 echo "Summary: $passed passed, $failed failed, $expected expected"
 

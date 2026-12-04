@@ -237,7 +237,12 @@ def policy_violations(r: Report, fail_on: str, fail_on_secrets: bool,
     return reasons
 
 
+REPORT_SCHEMA_VERSION = 1
+REPORT_SCHEMA_URL = ("https://github.com/delightverse/qnx-security-pipeline/blob/main/"
+                     "schemas/report.schema.json")
+
+
 def to_json(r: Report) -> dict[str, Any]:
-    d = asdict(r)
+    d = {"schema": REPORT_SCHEMA_URL, "schema_version": REPORT_SCHEMA_VERSION, **asdict(r)}
     d["counts"] = r.counts()
     return d

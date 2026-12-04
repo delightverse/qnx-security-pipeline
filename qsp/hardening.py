@@ -194,8 +194,17 @@ def _mode_bits(value: str) -> tuple[bool, bool, bool, bool]:
             "+t" in sym, False)
 
 
+# Binaries that are setuid by convention: they need privilege to do their job
+# (write the password database, open raw sockets, switch user).
+EXPECTED_SETUID = frozenset({
+    "login", "passwd", "su", "newgrp", "chsh", "chfn", "sudo",
+    "ping", "ping6", "traceroute", "traceroute6",
+})
+
+
 def check_permissions(entries: Iterable[Entry]) -> list[HardeningFinding]:
     found = []
+    expected: list[str] = []
     for e in entries:
         if e.kind not in ("file", "dir"):
             continue
@@ -205,14 +214,26 @@ def check_permissions(entries: Iterable[Entry]) -> list[HardeningFinding]:
         special, world_w, sticky, _ = _mode_bits(value)
         where = f"/{e.target.lstrip('/')} ({e.buildfile}:{e.line})"
         if special and e.kind == "file":
-            found.append(HardeningFinding(
-                "QSP-H006", "medium", "setuid or setgid file", where, f"perms={value}",
-                "Keep only setuid/setgid binaries that need it, and document why."))
+            name = e.target.rstrip("/").rsplit("/", 1)[-1]
+            if name in EXPECTED_SETUID:
+                expected.append(f"/{e.target.lstrip('/')}")
+            else:
+                found.append(HardeningFinding(
+                    "QSP-H006", "medium", f"Unexpected setuid or setgid file: {name}", where,
+                    f"perms={value}; not a binary that is conventionally setuid",
+                    "Remove the setuid/setgid bit unless this binary needs it, and document why."))
         if world_w and not (e.kind == "dir" and sticky):
             found.append(HardeningFinding(
                 "QSP-H007", "medium", f"World-writable {'directory' if e.kind == 'dir' else 'file'}",
                 where, f"{'dperms' if e.kind == 'dir' else 'perms'}={value}",
                 "Remove world write access" + (", or set the sticky bit" if e.kind == "dir" else "") + "."))
+    if expected:
+        names = ", ".join(sorted(p.rsplit("/", 1)[-1] for p in expected))
+        found.append(HardeningFinding(
+            "QSP-H006", "low", f"{len(expected)} standard setuid binaries",
+            ", ".join(sorted(expected)), f"Conventionally setuid: {names}",
+            "Confirm each is needed on the device; remove those it does not use (ping, traceroute "
+            "are often unnecessary in production)."))
     return found
 
 
