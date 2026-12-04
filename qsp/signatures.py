@@ -33,6 +33,16 @@ from pathlib import Path
 # SEQUENCE { SEQUENCE { id-ecPublicKey, secp521r1 }, BIT STRING (0 unused bits) ... }
 _SPKI_P521_PREFIX = bytes.fromhex("30819b301006072a8648ce3d020106052b81040023038186" "00")
 _P521_POINT_LEN = 133
+
+# Package-signing keys trusted by default (SHA-256 of the raw public key).
+# Trust on first use: this is the key that signed every package record in a
+# QNX SDP 8.0.5 installation (87 of 87 records checked, December 2026). QNX does
+# not, to our knowledge, publish this fingerprint; replace or extend it with
+# --trusted-key if your SDP is signed with another key.
+KNOWN_QNX_KEYS: dict[str, str] = {
+    "3c39cc91e5da80bef7b54543b6012da554e0b8a393a1b27b9d47d6a8bb976952":
+        "QNX SDP 8.0 package-signing key (seen in SDP 8.0.5)",
+}
 _P521_SCALAR_LEN = 66
 
 

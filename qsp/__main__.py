@@ -13,7 +13,7 @@ from .buildfile import parse_build_dir
 from .packages import PackageIndex
 from .report import FAIL_LEVELS
 from .sbom import analyse, to_cyclonedx
-from .signatures import SigResult
+from .signatures import KNOWN_QNX_KEYS, SigResult
 
 EXIT_OK, EXIT_ERROR, EXIT_INTEGRITY, EXIT_POLICY = 0, 1, 2, 3
 
@@ -40,7 +40,8 @@ def _cmd_sbom(args: argparse.Namespace) -> int:
         return EXIT_ERROR
 
     project = Path(args.project_dir).expanduser() if args.project_dir else None
-    trusted = frozenset(k.lower() for k in args.trusted_key)
+    trusted = frozenset() if args.trust_any_key else frozenset(
+        [*KNOWN_QNX_KEYS, *(k.lower() for k in args.trusted_key)])
     a = analyse(entries, index, build_dir, args.arch, project,
                 verify_signatures=not args.no_signatures, trusted_keys=trusted)
     sig_summary = summarise_signatures(a.signatures)
@@ -187,7 +188,10 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--strict", action="store_true",
                    help="exit 2 if any file or package signature fails verification")
     s.add_argument("--trusted-key", action="append", default=[], metavar="SHA256",
-                   help="SHA-256 fingerprint of a trusted package-signing key (repeatable)")
+                   help="also trust this package-signing key (SHA-256 fingerprint, repeatable); "
+                        "QNX's SDP 8.0 key is trusted by default")
+    s.add_argument("--trust-any-key", action="store_true",
+                   help="accept any signing key (report it, but do not pin)")
     s.add_argument("--no-signatures", action="store_true", help="skip package signature verification")
     s.set_defaults(func=_cmd_sbom)
 

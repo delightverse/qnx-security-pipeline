@@ -1,3 +1,7 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
 [project]
 name = "qnx-security-pipeline"
 version = "0.1.0"
@@ -8,6 +12,12 @@ dependencies = []  # standard library only, by design (supply-chain surface)
 
 [project.scripts]
 qsp = "qsp.__main__:main"
+
+[project.urls]
+Source = "https://github.com/delightverse/qnx-security-pipeline"
+
+[tool.setuptools]
+packages = ["qsp"]
 
 [tool.ruff]
 line-length = 110
