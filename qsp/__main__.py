@@ -59,14 +59,10 @@ def _cmd_sbom(args: argparse.Namespace) -> int:
     file_dicts = [vars(f) for f in a.files]
     hardening = run_checks(entries, file_dicts)
     texts = collect_texts(entries, file_dicts)
-    # Helper scripts the startup scripts call (display_msg, if_up) are read for the
-    # services they start, and not listed as services themselves.
-    helpers = {t.image_path.rsplit("/", 1)[-1] for t in texts if t.text.startswith("#!")}
     scripts = [(t.image_path, t.text) for t in texts
                if t.image_path.endswith(".sh") or "startup" in t.image_path.rsplit("/", 1)[-1]
-               or t.image_path.endswith((".script", "/script"))
-               or t.image_path.rsplit("/", 1)[-1] in helpers]
-    services = boot_services(scripts, helpers)
+               or t.image_path.endswith((".script", "/script"))]
+    services = boot_services(scripts)
     secrets = merge(scan_files(file_dicts), scan_texts([(t.image_path, t.text) for t in texts]))
     binaries, binary_findings = check_binaries(file_dicts)
     hardening = sorted(hardening + binary_findings,

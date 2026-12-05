@@ -36,7 +36,8 @@ NETWORK_ROLES: dict[str, str] = {
     "rshd": "rsh server",
 }
 
-# Not services: shell built-ins and one-shot utilities common in startup scripts.
+# Not services: shell built-ins, IFS startup-script commands (display_msg,
+# procmgr_symlink) and one-shot utilities common in startup scripts.
 _NOT_SERVICES = frozenset("""
 if then else elif fi for do done while until case esac in function return exit break continue
 echo print printf read export unset set shift test true false cd pwd source eval exec trap wait
@@ -44,6 +45,7 @@ umask ulimit alias local typeset let [ [[ ] ]] : . ksh sh bash
 cp mv rm ln mkdir rmdir chmod chown chgrp touch cat ls sleep waitfor slay kill mount umount
 ssh-keygen sed grep awk cut tr head tail date hostname sync on nohup env sort uniq wc find xargs
 dd uname ping ifconfig sysctl setconf setfacl getconf reopen chattr df du stty tee basename dirname
+display_msg procmgr_symlink if_up
 """.split())
 # Shell function definitions: "name() {" or "function name".
 _FUNC = re.compile(r"^\s*(?:function\s+([\w-]+)|([\w-]+)\s*\(\s*\))", re.MULTILINE)
