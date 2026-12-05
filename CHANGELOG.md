@@ -6,6 +6,8 @@ All notable changes to this project. The format follows
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-05
+
 First release. Tested with QNX SDP 8.0.5 on Ubuntu 24.04, on QEMU images for x86_64 and
 aarch64le.
 
@@ -52,3 +54,6 @@ aarch64le.
 - CI runs the QNX job only on a self-hosted runner, never for pull requests. Actions
   are pinned by commit SHA, and the token is read-only.
 - Secret scanning (gitleaks) and code scanning (Semgrep) on every push.
+
+[Unreleased]: https://github.com/delightverse/qnx-security-pipeline/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/delightverse/qnx-security-pipeline/releases/tag/v0.1.0
