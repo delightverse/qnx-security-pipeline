@@ -141,13 +141,15 @@ runs it only on pushes and manual dispatch.
 | `QSP_POLICY` | Release policy file |
 | `QSP_REPORT_ARGS` | Extra `qsp report` arguments, e.g. `--vex qsp-vex.json --fail-on kev` |
 | `QSP_TRUSTED_KEYS` | Extra trusted QNX package-signing public keys |
-| `QSP_ARCH` | Target architecture (default `x86_64`; `aarch64le` untested) |
+| `QSP_ARCH` | Target architecture (default `x86_64`, or `aarch64le`) |
 | `QSP_GRYPE_VERSION` | Fail unless this Grype version is installed (reproducible results) |
 | `QSP_GRYPE_DB` | Air-gapped: import this Grype database archive and never update online |
 | `QSP_SIGNING_KEY` | Sign `sbom.cdx.json`, `report.json` and `qsp.sarif` (`FILE.sig`) |
 
-Boot tests on other targets take `QSP_QEMU`, `QSP_QEMU_MACHINE` and `QSP_QEMU_DISK_IF`
-(see the header of [`scripts/boot-test.sh`](scripts/boot-test.sh)).
+For an aarch64 image (`mkqnximage --type=qemu --arch=aarch64le`), boot-test with
+`QSP_QEMU_TARGET=aarch64`: QEMU's ARM "virt" machine with the virtio devices the image
+expects. Other targets take `QSP_QEMU`, `QSP_QEMU_MACHINE`, `QSP_QEMU_DISK_DEVICE` and
+related settings (see the header of [`scripts/boot-test.sh`](scripts/boot-test.sh)).
 
 ### Compare two builds
 
@@ -232,7 +234,8 @@ to confirm against the image and QNX's advisories.
 
 - Vulnerability matching covers open-source components only; QNX's own components
   are listed in the SBOM but not in public vulnerability databases.
-- Tested on x86_64 QEMU images; aarch64 builds use the same metadata but are untested.
+- Tested on QEMU images for x86_64 and aarch64le (SDP 8.0.5): audit and boot test on both.
+  Real boards use the same package metadata; their boot tests need the board, not QEMU.
 - The boot test boots without networking, so tests needing a network are out of scope.
 
 ## Development
