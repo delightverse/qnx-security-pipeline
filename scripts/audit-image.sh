@@ -31,7 +31,9 @@ fi
 if [[ -n ${QSP_GRYPE_DB:-} ]]; then
   # Air-gapped builds: use the given database and never reach the network.
   grype db import "$QSP_GRYPE_DB" >&2
-  export GRYPE_DB_AUTO_UPDATE=false GRYPE_DB_VALIDATE_AGE=false
+  # No database update and no check for a newer Grype release: on a machine
+  # without network either would fail or wait for a timeout.
+  export GRYPE_DB_AUTO_UPDATE=false GRYPE_DB_VALIDATE_AGE=false GRYPE_CHECK_FOR_APP_UPDATE=false
 fi
 
 mkdir -p "$out"
