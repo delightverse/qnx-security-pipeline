@@ -104,6 +104,8 @@ class HardeningTests(unittest.TestCase):
         self.assertTrue(svc["sshd"].network and svc["qconn"].network and svc["io-sock"].network)
         self.assertFalse(svc["mqueue"].network)
         self.assertEqual(svc["sshd"].line, 6)
+        helper = boot_services([("startup.sh", "if_up vtnet0\nsshd\n")], {"if_up"})
+        self.assertEqual([s.name for s in helper], ["sshd"])
 
     def test_secrets_are_redacted(self) -> None:
         found = scan_texts([("etc/app.conf", "db_password=hunter2hunter2\nkey=AKIAIOSFODNN7EXAMPLE\n")])
@@ -111,6 +113,8 @@ class HardeningTests(unittest.TestCase):
                          ["AWS access key ID", "Credential in configuration (password)"])
         leaked = [f for f in found if "hunter2hunter2" in f.evidence or "IOSFODNN7" in f.evidence]
         self.assertEqual(leaked, [])
+        buildfile = "/etc/passwd=output/build/passwd\n/bin/pwd=toybox\n/data/shadow.bak=x/y/zz\n"
+        self.assertEqual(scan_texts([("build/system.build", buildfile)]), [])
 
     def test_sticky_world_writable_dir_is_fine(self) -> None:
         found = check_permissions(parse_text("[type=dir dperms=1777] tmp\n", "b"))

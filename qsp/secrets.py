@@ -59,8 +59,10 @@ _TOKENS: list[tuple[str, re.Pattern[str]]] = [
     ("JSON Web Token", re.compile(r"\b(eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,})\b")),
 ]
 # The key may carry a prefix such as db_ or app- (db_password), so no \b before it.
+# Not after "/" or ".": buildfile lines such as /etc/passwd=output/passwd and
+# /bin/pwd=toybox map image paths, they do not assign values.
 _ASSIGNED = re.compile(
-    r"(?i)(?<![A-Za-z0-9])(?:[A-Za-z0-9]+[_-])?"
+    r"(?i)(?<![A-Za-z0-9/.])(?:[A-Za-z0-9]+[_-])?"
     r"(password|passwd|pwd|secret|api[_-]?key|access[_-]?token|auth[_-]?token|token)(?![A-Za-z0-9])"
     r"\s*[:=]\s*[\"']?([^\s\"'#;,]{6,})")
 _PLACEHOLDER = re.compile(r"^(\$\{?\w+\}?|<[^>]*>|%\w+%|x{3,}|\*{3,}|example|placeholder|none|null)$",

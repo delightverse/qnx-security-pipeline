@@ -80,8 +80,10 @@ def _first_command(line: str) -> str:
     return word.rsplit("/", 1)[-1]
 
 
-def boot_services(scripts: list[tuple[str, str]]) -> list[BootService]:
-    """scripts: (image path or origin, text). Returns one entry per program, first occurrence."""
+def boot_services(scripts: list[tuple[str, str]], helpers: set[str] | None = None) -> list[BootService]:
+    """scripts: (image path or origin, text); helpers: names of shell scripts in the
+    image, which are not services. Returns one entry per program, first occurrence."""
+    skip = _NOT_SERVICES | (helpers or set())
     seen: dict[str, BootService] = {}
     functions = {a or b for _, text in scripts for a, b in _FUNC.findall(text)}
     for where, text in scripts:
@@ -91,7 +93,7 @@ def boot_services(scripts: list[tuple[str, str]]) -> list[BootService]:
                 continue
             for part in re.split(r"&&|\|\||;", line):
                 name = _first_command(part)
-                if not name or name in _NOT_SERVICES or name in functions or name.endswith(".sh"):
+                if not name or name in skip or name in functions or name.endswith(".sh"):
                     continue
                 if name not in seen:
                     seen[name] = BootService(name, NETWORK_ROLES.get(name, ""), where, n, part.strip()[:160])
