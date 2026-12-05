@@ -97,7 +97,8 @@ class HardeningTests(unittest.TestCase):
                   "if [ ! -f /data/var/ssh/ssh_host_rsa_key ]; then\n"
                   "    ssh-keygen -q -t rsa -N '' -f /data/var/ssh/ssh_host_rsa_key\nfi\n"
                   " /system/bin/sshd -f /system/etc/ssh/sshd_config\n qconn\n"
-                  "START(mqueue_t) mqueue DROPROOT(mqueue_uid)\nFOO=1 random -t &\n# telnetd\n")
+                  "START(mqueue_t) mqueue DROPROOT(mqueue_uid)\nFOO=1 random -t &\n# telnetd\n"
+                  "display_msg() {\n  echo \"$1\"\n}\ndisplay_msg hi\nuname -a\nifconfig vtnet0 up\n")
         svc = {s.name: s for s in boot_services([("startup.sh", script)])}
         self.assertEqual(sorted(svc), ["io-sock", "mqueue", "qconn", "random", "sshd"])
         self.assertTrue(svc["sshd"].network and svc["qconn"].network and svc["io-sock"].network)

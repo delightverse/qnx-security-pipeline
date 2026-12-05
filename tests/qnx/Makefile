@@ -7,7 +7,7 @@ CC     := qcc
 # Hardened build: the same flags qnx-security-pipeline recommends (QSP-H008).
 CFLAGS := -Vgcc_nto$(ARCH) -std=gnu11 -O2 -Wall -Wextra -Werror -Wconversion -Wshadow \
           -fstack-protector-strong -D_FORTIFY_SOURCE=2 -fPIE
-LDFLAGS := -pie -Wl,-z,relro,-z,now
+LDFLAGS := -pie -Wl,-z,relro,-z,now,-z,noexecstack
 TESTS  := msgpass_test
 
 all: $(addprefix $(OUT)/,$(TESTS))

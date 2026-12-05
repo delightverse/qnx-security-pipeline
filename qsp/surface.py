@@ -1,8 +1,8 @@
 """What the image starts at boot, from its startup scripts (the attack surface).
 
 Lists every program the startup scripts launch, marking network-facing ones.
-Heuristic: commands are read from script lines, ignoring shell built-ins, file
-utilities and comments, so the list is a starting point for review, not proof.
+Heuristic: commands are read from script lines, ignoring shell built-ins, one-shot
+utilities, functions the scripts define, and comments, so the list is a starting point for review, not proof.
 """
 
 from __future__ import annotations
@@ -43,7 +43,10 @@ echo print printf read export unset set shift test true false cd pwd source eval
 umask ulimit alias local typeset let [ [[ ] ]] : . ksh sh bash
 cp mv rm ln mkdir rmdir chmod chown chgrp touch cat ls sleep waitfor slay kill mount umount
 ssh-keygen sed grep awk cut tr head tail date hostname sync on nohup env sort uniq wc find xargs
+dd uname ping ifconfig sysctl setconf setfacl getconf reopen chattr df du stty tee basename dirname
 """.split())
+# Shell function definitions: "name() {" or "function name".
+_FUNC = re.compile(r"^\s*(?:function\s+([\w-]+)|([\w-]+)\s*\(\s*\))", re.MULTILINE)
 
 _WRAPPER = re.compile(r"^(?:START|STARTU|DROPROOT)\([^)]*\)\s*")
 _ASSIGN = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*=\S*\s*")
@@ -80,6 +83,7 @@ def _first_command(line: str) -> str:
 def boot_services(scripts: list[tuple[str, str]]) -> list[BootService]:
     """scripts: (image path or origin, text). Returns one entry per program, first occurrence."""
     seen: dict[str, BootService] = {}
+    functions = {a or b for _, text in scripts for a, b in _FUNC.findall(text)}
     for where, text in scripts:
         for n, raw in enumerate(text.splitlines(), 1):
             line = raw.split(" #", 1)[0].strip()
@@ -87,7 +91,7 @@ def boot_services(scripts: list[tuple[str, str]]) -> list[BootService]:
                 continue
             for part in re.split(r"&&|\|\||;", line):
                 name = _first_command(part)
-                if not name or name in _NOT_SERVICES or name.endswith(".sh"):
+                if not name or name in _NOT_SERVICES or name in functions or name.endswith(".sh"):
                     continue
                 if name not in seen:
                     seen[name] = BootService(name, NETWORK_ROLES.get(name, ""), where, n, part.strip()[:160])
