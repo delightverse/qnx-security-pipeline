@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>qnx-security-pipeline</title>
+<meta name="description" content="Build, boot-test and audit QNX 8.0 images: sample reports from real x86_64 and aarch64 images.">
+<style>
+:root {
+  --bg: #fbfaf8; --fg: #1c1b1a; --muted: #5f5b57; --line: #e4e0db; --card: #ffffff;
+  --accent: #c8461f; --on-accent: #ffffff; --ok: #2f7d4f; --bad: #b3261e;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #141312; --fg: #ecebe9; --muted: #a29d97; --line: #2c2a28; --card: #1c1b19;
+          --accent: #e0703f; --on-accent: #141312; --ok: #5bb27f; --bad: #e5736b; color-scheme: dark; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg);
+       font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+main { max-width: 920px; margin: 0 auto; padding: 48px 16px 64px; }
+h1 { font-size: 2rem; margin: 0 0 8px; letter-spacing: -0.01em; }
+h2 { font-size: 1.15rem; margin: 40px 0 12px; }
+p { margin: 0 0 12px; }
+.lede { color: var(--muted); font-size: 1.1rem; max-width: 46em; }
+a { color: var(--accent); }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 20px; }
+.card h3 { margin: 0 0 4px; font-size: 1.05rem; }
+.card .sub { color: var(--muted); font-size: 0.9rem; margin-bottom: 14px; }
+.open { display: inline-block; background: var(--accent); color: var(--on-accent); text-decoration: none;
+        padding: 8px 14px; border-radius: 6px; font-weight: 600; margin-bottom: 14px; }
+.open:hover { filter: brightness(1.08); }
+dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 0 0 14px; font-size: 0.92rem; }
+dt { color: var(--muted); }
+dd { margin: 0; }
+.fail { color: var(--bad); font-weight: 600; }
+.pass { color: var(--ok); font-weight: 600; }
+.files { font-size: 0.9rem; color: var(--muted); }
+.files a { margin-right: 10px; white-space: nowrap; }
+ul { padding-left: 20px; margin: 0 0 12px; }
+li { margin-bottom: 6px; }
+code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.9em; }
+footer { margin-top: 48px; color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--line); padding-top: 16px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>qnx-security-pipeline</h1>
+  <p class="lede">Build, boot-test and audit QNX 8.0 images. Tests run on QNX in QEMU without SSH
+  or KVM. Every image file is checked against QNX's signed package records, and the
+  verified SBOM is scanned for known vulnerabilities and hardening problems.</p>
+  <p><a href="https://github.com/delightverse/qnx-security-pipeline">Source on GitHub</a></p>
+
+  <h2>Sample reports from real images</h2>
+  <p>Both images are QNX's own <code>mkqnximage</code> QEMU demo image from SDP 8.0.5, audited
+  with the <a href="https://github.com/delightverse/qnx-security-pipeline/blob/main/examples/qsp-policy.toml">example release policy</a>
+  and <a href="https://github.com/delightverse/qnx-security-pipeline/blob/main/examples/qsp-vex.json">VEX file</a>.</p>
+  <div class="grid">
+    <section class="card">
+      <h3>x86_64</h3>
+      <div class="sub">QEMU pc, emulated Haswell CPU</div>
+      <a class="open" href="sample/x86/report.html">Open report</a>
+      <dl>
+        <dt>Integrity</dt><dd>175 files verified, 0 mismatches</dd>
+        <dt>Signatures</dt><dd>87 package records valid, 1 pinned key</dd>
+        <dt>Findings</dt><dd>77 active, 0 known-exploited, 1 triaged (VEX)</dd>
+        <dt>Boot test</dt><dd class="pass">passed</dd>
+        <dt>Release gate</dt><dd class="fail">blocked</dd>
+      </dl>
+      <div class="files"><a href="sample/x86/sbom.cdx.json">SBOM</a><a href="sample/x86/qsp.sarif">SARIF</a><a href="sample/x86/report.json">JSON</a><a href="sample/x86/boot-console.log">boot console</a></div>
+    </section>
+    <section class="card">
+      <h3>aarch64le</h3>
+      <div class="sub">QEMU virt, emulated Cortex-A57</div>
+      <a class="open" href="sample/aarch64/report.html">Open report</a>
+      <dl>
+        <dt>Integrity</dt><dd>167 files verified, 0 mismatches</dd>
+        <dt>Signatures</dt><dd>83 package records valid, 1 pinned key</dd>
+        <dt>Findings</dt><dd>77 active, 0 known-exploited, 1 triaged (VEX)</dd>
+        <dt>Boot test</dt><dd class="pass">passed</dd>
+        <dt>Release gate</dt><dd class="fail">blocked</dd>
+      </dl>
+      <div class="files"><a href="sample/aarch64/sbom.cdx.json">SBOM</a><a href="sample/aarch64/qsp.sarif">SARIF</a><a href="sample/aarch64/report.json">JSON</a><a href="sample/aarch64/boot-console.log">boot console</a><a href="sample/aarch64/boot-test.xml">JUnit</a></div>
+    </section>
+  </div>
+
+  <h2>Reading these results</h2>
+  <ul>
+    <li><b>The gate blocks on purpose.</b> QNX's demo image ships two SSH host keys, starts the
+      <code>qconn</code> debug agent at boot and allows SSH root login. Those are fine for a demo
+      and wrong for a product. The gate shows what it would stop.</li>
+    <li><b>Findings are version matches</b>, ranked with known-exploited first. One match (an
+      OpenSSH issue that needs musl libc without PAM) is triaged as not affected in the VEX file,
+      with its reason. It stays listed under "Triaged".</li>
+    <li><b>sshd crashes on the x86_64 image under emulation</b> ("Memory fault" in the boot
+      console). This is why the boot test uses the serial console instead of SSH; see the codelab.
+      The aarch64 image starts it normally.</li>
+    <li><b>Binary mitigations of QNX's own programs</b> differ by architecture: 103 of 156
+      aarch64 programs mark their stack non-executable, against 7 of 164 on x86_64. This is
+      shown for information. Only the team's own binaries produce findings.</li>
+  </ul>
+
+  <h2>Learn more</h2>
+  <ul>
+    <li><a href="https://github.com/delightverse/qnx-security-pipeline/blob/main/docs/codelab-boot-test-qnx-ci.md">Codelab: boot-test QNX 8.0 in CI without SSH or KVM</a></li>
+    <li><a href="https://github.com/delightverse/qnx-security-pipeline#readme">README</a>: quick start, CI integration, how it decides</li>
+    <li><a href="https://github.com/delightverse/qnx-security-pipeline/blob/main/docs/threat-model.md">Threat model</a>: what the tool protects against, and what it does not</li>
+  </ul>
+
+  <footer>Generated by qnx-security-pipeline 0.1.0 on 5 December 2026. QNX software is
+  licensed separately and is not included here; these files describe an image, they do not
+  contain it.</footer>
+</main>
+</body>
+</html>

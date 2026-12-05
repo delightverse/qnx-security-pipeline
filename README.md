@@ -5,6 +5,9 @@ everything in the image, the **known vulnerabilities** in it, the **secrets** th
 should not be in it, and **tests that run on QNX itself**, ending in one release
 gate.
 
+**[See sample reports](https://delightverse.github.io/qnx-security-pipeline/)** from
+QNX's own x86_64 and aarch64 demo images.
+
 ## Why
 
 QNX runs in cars, medical devices and industrial controllers, where regulators and
@@ -262,6 +265,7 @@ to confirm against the image and QNX's advisories.
 
 ## Learn more
 
+- [Sample reports](https://delightverse.github.io/qnx-security-pipeline/) from QNX's x86_64 and aarch64 demo images: HTML report, SBOM, SARIF, boot console
 - [Codelab: boot-test QNX 8.0 in CI without SSH or KVM](docs/codelab-boot-test-qnx-ci.md)
 - [Threat model](docs/threat-model.md): what the tool protects against, and what it does not
 - [Security policy](SECURITY.md) and [changelog](CHANGELOG.md)
