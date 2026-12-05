@@ -21,7 +21,7 @@ jobs:
     name: Lint, types, unit tests
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Install dev tools
         run: python3 -m pip install --break-system-packages -r requirements-dev.txt
       - name: Lint
@@ -35,7 +35,7 @@ jobs:
     name: Shell scripts
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: ShellCheck
         run: shellcheck scripts/*.sh
 
@@ -43,7 +43,7 @@ jobs:
     name: Secret and code scanning
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0 # scan the whole history for secrets
       - name: Install gitleaks (checksum verified)
@@ -75,7 +75,7 @@ jobs:
       IMAGE_PROJECT: ${{ vars.QNX_IMAGE_PROJECT }}
       QSP_OUT: ${{ github.workspace }}/out
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Check runner setup
         run: |
           test -f "$QNX_SDP/qnxsdp-env.sh" || { echo "Set repository variable QNX_SDP"; exit 1; }
@@ -95,7 +95,7 @@ jobs:
           source "$QNX_SDP/qnxsdp-env.sh"
           export PATH="$HOME/.local/bin:$PATH"
           scripts/audit-image.sh "$IMAGE_PROJECT" out
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
           name: qnx-audit
