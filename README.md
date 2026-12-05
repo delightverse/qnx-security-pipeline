@@ -60,7 +60,7 @@ Audit of the default `mkqnximage` x86_64 QEMU image from QNX SDP 8.0.5:
 | Target | QNX 8.0 in QEMU: x86_64 and aarch64le (`mkqnximage --type=qemu --arch=...`) |
 | Toolchain | `qcc` (GCC 12.2.0; `gcc_ntox86_64`, `gcc_ntoaarch64le`) |
 | Python | 3.11 or newer, standard library only |
-| Other | `openssl` (signature checks), QEMU 8.2 (`qemu-system-x86_64`, or `qemu-system-aarch64` from Ubuntu's `qemu-system-arm`) for the boot test, [Grype](https://github.com/anchore/grype) (vulnerability scan) |
+| Other | `openssl` (signature checks; the SDP's own is used once `qnxsdp-env.sh` is sourced), QEMU 8.2 (`qemu-system-x86_64`, or `qemu-system-aarch64` from Ubuntu's `qemu-system-arm`) for the boot test, [Grype](https://github.com/anchore/grype) (vulnerability scan) |
 
 QNX software is licensed separately and is **not** included in this repository.
 
@@ -72,14 +72,26 @@ driver as missing on the build host.
 
 ## Quick start
 
+Once, install the host tools (Ubuntu 24.04) and get the code:
+
+```sh
+sudo apt install qemu-system-x86 git make
+curl -sSfL https://get.anchore.io/grype | sudo sh -s -- -b /usr/local/bin   # Grype
+git clone https://github.com/delightverse/qnx-security-pipeline
+cd qnx-security-pipeline
+```
+
+No install step for the tool itself: it uses only the Python standard library and the
+scripts run it from the repository (`python3 -m qsp --help`). To also have a `qsp`
+command, `sudo apt install pipx && pipx install .`.
+
+Then, with the QNX SDP set up:
+
 ```sh
 source ~/qnx/qnx805/qnxsdp-env.sh          # your SDP path
-pip install .                              # or run in place with PYTHONPATH=.
 
 # 1. A QNX image to audit (skip if you have one)
-mkdir -p ~/qnx/vms/qemu-x86 && cd ~/qnx/vms/qemu-x86
-mkqnximage --type=qemu --arch=x86_64 --build
-cd -
+mkdir -p ~/qnx/vms/qemu-x86 && (cd ~/qnx/vms/qemu-x86 && mkqnximage --type=qemu --arch=x86_64 --build)
 
 # 2. Build the on-target tests and run them on QNX
 make -C tests/qnx
@@ -90,6 +102,14 @@ QSP_REPORT_ARGS="--fail-on kev --fail-on-secrets --fail-on-hardening high" \
   scripts/audit-image.sh ~/qnx/vms/qemu-x86 out
 xdg-open out/report.html
 ```
+
+On QNX's demo image, step 3 ends with `POLICY FAIL` and exit status 3: the image ships
+SSH host keys and starts a debug agent at boot, which the gate is there to stop.
+`mkqnximage` may print a note about `--ssh-ident`; it is informational.
+
+To check the whole quick start and codelab on your machine, run
+[`scripts/quickstart-check.sh`](scripts/quickstart-check.sh): it repeats every step in
+a fresh folder from a fresh clone and reports the first one that fails.
 
 Outputs in `out/`: `sbom.cdx.json`, `files.json` (per-file integrity), `grype.json`,
 `report.html`, `report.json`, `qsp.sarif`, and from the boot test `boot-console.log`,
@@ -273,7 +293,9 @@ to confirm against the image and QNX's advisories.
 ## Development
 
 ```sh
-python3 -m pip install -r requirements-dev.txt
+sudo apt install python3-venv               # once, on Ubuntu
+python3 -m venv .venv && . .venv/bin/activate
+pip install -r requirements-dev.txt
 python3 -m ruff check qsp tests && python3 -m mypy qsp && python3 -m unittest
 ```
 
