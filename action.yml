@@ -25,8 +25,8 @@ inputs:
     description: CycloneDX VEX file with triage decisions; empty for none
     default: ""
   arch:
-    description: Target architecture (x86_64 or aarch64le)
-    default: x86_64
+    description: Target architecture (x86_64 or aarch64le); empty to read it from the image buildfile
+    default: ""
   grype-db:
     description: Offline Grype database archive; empty to use the online database
     default: ""

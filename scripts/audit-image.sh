@@ -7,7 +7,7 @@
 # Trusted QNX package-signing key fingerprints (SHA-256, space-separated) go in QSP_TRUSTED_KEYS.
 # A release policy file (qsp-policy.toml) goes in QSP_POLICY.
 # Optional:
-#   QSP_ARCH=aarch64le        target architecture (default x86_64)
+#   QSP_ARCH=aarch64le        target architecture (default: read from the image buildfile)
 #   QSP_GRYPE_VERSION=0.122.1 fail unless this Grype version is installed (reproducible scans)
 #   QSP_GRYPE_DB=db.tar.zst   offline: import this vulnerability database, never update online
 #   QSP_SIGNING_KEY=key.pem   sign sbom.cdx.json, report.json and qsp.sarif (FILE.sig)
@@ -45,7 +45,7 @@ if [[ -n ${QSP_POLICY:-} ]]; then
   policy_args=(--policy "$QSP_POLICY")
 fi
 
-PYTHONPATH="$repo" python3 -m qsp sbom --sdp "$sdp" --build-dir "$project/output/build" --arch "${QSP_ARCH:-x86_64}" \
+PYTHONPATH="$repo" python3 -m qsp sbom --sdp "$sdp" --build-dir "$project/output/build" ${QSP_ARCH:+--arch "$QSP_ARCH"} \
   --name "$name" -o "$out/sbom.cdx.json" --report "$out/files.json" --strict "${trusted_args[@]}" "${policy_args[@]}"
 
 grype --version >&2
