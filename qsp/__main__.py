@@ -11,11 +11,15 @@ from pathlib import Path
 from typing import Any
 
 from .buildfile import parse_build_dir
-from .hardening import run_checks
+from .hardening import SEVERITY_RANK, check_binaries, collect_texts, run_checks
 from .packages import PackageIndex
+from .policy import Policy, PolicyError
+from .policy import load as load_policy
 from .report import FAIL_LEVELS
 from .sbom import analyse, to_cyclonedx
+from .secrets import merge, scan_files, scan_texts
 from .signatures import KNOWN_QNX_KEYS, SigResult
+from .surface import boot_services
 
 EXIT_OK, EXIT_ERROR, EXIT_INTEGRITY, EXIT_POLICY = 0, 1, 2, 3
 
@@ -42,12 +46,27 @@ def _cmd_sbom(args: argparse.Namespace) -> int:
         return EXIT_ERROR
 
     project = Path(args.project_dir).expanduser() if args.project_dir else None
+    try:
+        pol = load_policy(Path(args.policy)) if args.policy else Policy()
+    except PolicyError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return EXIT_ERROR
     trusted = frozenset() if args.trust_any_key else frozenset(
-        [*KNOWN_QNX_KEYS, *(k.lower() for k in args.trusted_key)])
+        [*KNOWN_QNX_KEYS, *pol.trusted_keys, *(k.lower() for k in args.trusted_key)])
     a = analyse(entries, index, build_dir, args.arch, project,
                 verify_signatures=not args.no_signatures, trusted_keys=trusted)
     sig_summary = summarise_signatures(a.signatures)
-    hardening = run_checks(entries, [vars(f) for f in a.files])
+    file_dicts = [vars(f) for f in a.files]
+    hardening = run_checks(entries, file_dicts)
+    texts = collect_texts(entries, file_dicts)
+    scripts = [(t.image_path, t.text) for t in texts
+               if t.image_path.endswith(".sh") or "startup" in t.image_path.rsplit("/", 1)[-1]
+               or t.image_path.endswith((".script", "/script"))]
+    services = boot_services(scripts)
+    secrets = merge(scan_files(file_dicts), scan_texts([(t.image_path, t.text) for t in texts]))
+    binaries, binary_findings = check_binaries(file_dicts)
+    hardening = sorted(hardening + binary_findings,
+                       key=lambda h: (-SEVERITY_RANK[h.severity], h.id, h.location))
     bom = to_cyclonedx(a, args.name, sdp.name)
 
     out = Path(args.output)
@@ -64,6 +83,9 @@ def _cmd_sbom(args: argparse.Namespace) -> int:
             "warnings": a.warnings,
             "signatures": sig_summary,
             "hardening": [asdict(h) for h in hardening],
+            "binaries": binaries,
+            "boot_services": [{**asdict(s), "network": s.network} for s in services],
+            "secrets": [asdict(x) for x in secrets],
         }
         Path(args.report).write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
 
@@ -134,7 +156,7 @@ def _cmd_report(args: argparse.Namespace) -> int:
 
     from .report import build, policy_violations, to_json
     from .report_html import render
-    from .secrets import scan_files
+    from .secrets import SecretFinding, scan_files
 
     try:
         sbom = json.loads(Path(args.sbom).read_text(encoding="utf-8"))
@@ -144,27 +166,58 @@ def _cmd_report(args: argparse.Namespace) -> int:
         print(f"error: cannot read input: {exc}", file=sys.stderr)
         return EXIT_ERROR
 
-    r = build(sbom, files, grype, scan_files(files.get("files", [])))
+    try:
+        pol = load_policy(Path(args.policy)) if args.policy else Policy()
+    except PolicyError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return EXIT_ERROR
+    # Command-line options override the policy file.
+    fail_on = args.fail_on if args.fail_on is not None else pol.fail_on
+    fail_on_secrets = args.fail_on_secrets or pol.fail_on_secrets
+    fail_on_hardening = (args.fail_on_hardening if args.fail_on_hardening is not None
+                         else pol.fail_on_hardening)
+
+    # The SBOM stage scans for secrets (files and inline buildfile content); older
+    # files.json without that list fall back to scanning the files for private keys.
+    if "secrets" in files:
+        secrets = [SecretFinding(**x) for x in files["secrets"]]
+    else:
+        secrets = scan_files(files.get("files", []))
+    r = build(sbom, files, grype, secrets)
+    vex_paths = [*pol.vex_files, *(Path(v) for v in args.vex)]
+    if vex_paths:
+        from .vex import VexError
+        from .vex import apply as apply_vex
+        from .vex import load as load_vex
+        try:
+            statements = [s for p in vex_paths for s in load_vex(p)]
+        except VexError as exc:
+            print(f"error: {exc}", file=sys.stderr)
+            return EXIT_ERROR
+        r.findings, r.triaged = apply_vex(r.findings, statements, sbom)
     epoch = os.environ.get("SOURCE_DATE_EPOCH")
     when = datetime.fromtimestamp(int(epoch), timezone.utc) if epoch else datetime.now(timezone.utc)
     stamp = when.strftime("%Y-%m-%d %H:%M UTC")
 
-    reasons = policy_violations(r, args.fail_on, args.fail_on_secrets, args.fail_on_hardening)
-    configured = args.fail_on != "none" or args.fail_on_secrets or args.fail_on_hardening != "none"
+    reasons = policy_violations(r, fail_on, fail_on_secrets, fail_on_hardening)
+    configured = fail_on != "none" or fail_on_secrets or fail_on_hardening != "none"
     r.gate = reasons if configured else None
-    rules = [] if args.fail_on == "none" else [
-        "block on known-exploited vulnerabilities" if args.fail_on == "kev"
-        else f"block on {args.fail_on} or higher, or known-exploited"]
-    if args.fail_on_secrets:
-        rules.append("block on private keys in the image")
-    if args.fail_on_hardening != "none":
-        rules.append(f"block on {args.fail_on_hardening}-severity hardening findings or worse")
+    rules = [] if fail_on == "none" else [
+        "block on known-exploited vulnerabilities" if fail_on == "kev"
+        else f"block on {fail_on} or higher, or known-exploited"]
+    if fail_on_secrets:
+        rules.append("block on secrets in the image")
+    if fail_on_hardening != "none":
+        rules.append(f"block on {fail_on_hardening}-severity hardening findings or worse")
     rules.append("block on files that differ from QNX package records")
     r.policy = "; ".join(rules) + "." if configured else ""
 
     out = Path(args.output)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(render(r, stamp), encoding="utf-8")
+    if args.sarif:
+        from .sarif import to_sarif
+        Path(args.sarif).write_text(json.dumps(to_sarif(r, sbom), indent=2) + "\n", encoding="utf-8")
     if args.json:
         Path(args.json).write_text(json.dumps(to_json(r), indent=2) + "\n", encoding="utf-8")
 
@@ -184,6 +237,64 @@ def _cmd_report(args: argparse.Namespace) -> int:
     return EXIT_POLICY if reasons else EXIT_OK
 
 
+def _load_json(path: str) -> dict[str, Any]:
+    data = json.loads(Path(path).read_text(encoding="utf-8"))
+    if not isinstance(data, dict):
+        raise ValueError(f"{path}: expected a JSON object")
+    return data
+
+
+def _cmd_diff(args: argparse.Namespace) -> int:
+    from .diff import compare, new_risk, to_markdown
+
+    try:
+        old_sbom, new_sbom = _load_json(args.old), _load_json(args.new)
+        old_rep = _load_json(args.old_report) if args.old_report else None
+        new_rep = _load_json(args.new_report) if args.new_report else None
+    except (OSError, ValueError) as exc:
+        print(f"error: cannot read input: {exc}", file=sys.stderr)
+        return EXIT_ERROR
+    if (old_rep is None) != (new_rep is None):
+        print("error: give both --old-report and --new-report, or neither", file=sys.stderr)
+        return EXIT_ERROR
+    if args.fail_on_new != "none" and old_rep is None:
+        print("error: --fail-on-new needs --old-report and --new-report", file=sys.stderr)
+        return EXIT_ERROR
+
+    d = compare(old_sbom, new_sbom, old_rep, new_rep)
+    md = to_markdown(d, Path(args.old).name if not args.old_name else args.old_name,
+                     Path(args.new).name if not args.new_name else args.new_name)
+    if args.markdown:
+        Path(args.markdown).write_text(md, encoding="utf-8")
+    else:
+        print(md, end="")
+    if args.json:
+        Path(args.json).write_text(json.dumps(asdict(d), indent=2) + "\n", encoding="utf-8")
+    blocking = new_risk(d, args.fail_on_new)
+    for f in blocking:
+        sev = f.get("severity", "")
+        print(f"POLICY FAIL: introduces {f['id']} in {f['component']} ({sev})", file=sys.stderr)
+    return EXIT_POLICY if blocking else EXIT_OK
+
+
+def _cmd_sign(args: argparse.Namespace) -> int:
+    from .signing import SigningError, sign, verify
+
+    try:
+        for f in args.files:
+            if args.cmd == "sign":
+                print(f"signed: {sign(Path(f), Path(args.key))}", file=sys.stderr)
+            elif verify(Path(f), Path(args.key)):
+                print(f"verified: {f}", file=sys.stderr)
+            else:
+                print(f"FAIL: signature does not match {f}", file=sys.stderr)
+                return EXIT_INTEGRITY
+    except SigningError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return EXIT_ERROR
+    return EXIT_OK
+
+
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(prog="qsp", description="QNX security pipeline")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -197,6 +308,7 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--report", help="also write a per-file integrity report (JSON)")
     s.add_argument("--strict", action="store_true",
                    help="exit 2 if any file or package signature fails verification")
+    s.add_argument("--policy", help="release policy file; its [trust] keys are added")
     s.add_argument("--trusted-key", action="append", default=[], metavar="SHA256",
                    help="also trust this package-signing key (SHA-256 fingerprint, repeatable); "
                         "QNX's SDP 8.0 key is trusted by default")
@@ -211,12 +323,39 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("--grype", required=True, help="Grype JSON output for the SBOM")
     r.add_argument("-o", "--output", default="report.html", help="HTML report path")
     r.add_argument("--json", help="also write the report as JSON")
-    r.add_argument("--fail-on", choices=FAIL_LEVELS, default="none",
+    r.add_argument("--sarif", help="also write findings as SARIF 2.1.0 (GitHub code scanning, SARIF viewers)")
+    r.add_argument("--policy", help="release policy file (qsp-policy.toml); options below override it")
+    r.add_argument("--vex", action="append", default=[], metavar="FILE",
+                   help="CycloneDX VEX file with triage decisions (repeatable; adds to the policy's)")
+    r.add_argument("--fail-on", choices=FAIL_LEVELS, default=None,
                    help="exit 3 if findings reach this level (kev = known-exploited only)")
-    r.add_argument("--fail-on-secrets", action="store_true", help="exit 3 if private keys are in the image")
-    r.add_argument("--fail-on-hardening", choices=("none", "medium", "high"), default="none",
+    r.add_argument("--fail-on-secrets", action="store_true",
+                   help="exit 3 if secrets (private keys, tokens, passwords) are in the image")
+    r.add_argument("--fail-on-hardening", choices=("none", "medium", "high"), default=None,
                    help="exit 3 on hardening findings at this severity or worse")
     r.set_defaults(func=_cmd_report)
+
+    d = sub.add_parser("diff", help="compare two builds: component changes, vulnerabilities introduced/fixed")
+    d.add_argument("old", help="previous SBOM (sbom.cdx.json)")
+    d.add_argument("new", help="new SBOM")
+    d.add_argument("--old-report", help="previous report.json, to compare vulnerabilities")
+    d.add_argument("--new-report", help="new report.json")
+    d.add_argument("--old-name", help="label for the previous build (default: file name)")
+    d.add_argument("--new-name", help="label for the new build")
+    d.add_argument("--markdown", help="write Markdown here instead of printing it")
+    d.add_argument("--json", help="also write the comparison as JSON")
+    d.add_argument("--fail-on-new", choices=FAIL_LEVELS, default="none",
+                   help="exit 3 if the new build introduces findings at this level (kev = known-exploited)")
+    d.set_defaults(func=_cmd_diff)
+
+    for name, helptext, keyhelp in (
+        ("sign", "sign files (SBOM, report) with an EC or RSA private key", "private key (PEM)"),
+        ("verify", "verify FILE.sig signatures with the public key", "public key (PEM)"),
+    ):
+        g = sub.add_parser(name, help=helptext)
+        g.add_argument("--key", required=True, help=keyhelp)
+        g.add_argument("files", nargs="+", help="files to sign or verify")
+        g.set_defaults(func=_cmd_sign)
     args = p.parse_args(argv)
     return int(args.func(args))
 

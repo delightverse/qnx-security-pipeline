@@ -12,7 +12,13 @@
 #   QSP_BOOT_TIMEOUT   seconds to wait for the tests to finish (default: 300)
 #   QSP_QEMU_CPU       QEMU CPU model (default: Haswell; emulated, works without KVM)
 #   QSP_QEMU_ACCEL     QEMU accelerator (default: tcg)
+#   QSP_QEMU           QEMU binary (default: qemu-system-x86_64)
+#   QSP_QEMU_MACHINE   machine arguments (default: "-machine pc,accel=$QSP_QEMU_ACCEL -cpu $QSP_QEMU_CPU")
+#   QSP_QEMU_DISK_IF   disk interface (default: ide)
+#   Other targets, e.g. aarch64 (untested here; match your mkqnximage image):
+#     QSP_QEMU=qemu-system-aarch64 QSP_QEMU_MACHINE="-machine virt -cpu cortex-a57" QSP_QEMU_DISK_IF=virtio
 #
+# Outputs in $QSP_OUT: boot-console.log, boot-test.json, boot-test.xml (JUnit).
 # Exit status: 0 all tests passed, 1 a test failed, 2 setup/boot problem.
 set -euo pipefail
 
@@ -41,13 +47,16 @@ project=$(cd "$1" && pwd) || die "project folder not found: $1"
 shift
 
 command -v mkqnximage >/dev/null || die "mkqnximage not found: source qnxsdp-env.sh (qnxenv) first"
-command -v qemu-system-x86_64 >/dev/null || die "qemu-system-x86_64 not found"
+qemu=${QSP_QEMU:-qemu-system-x86_64}
+command -v "$qemu" >/dev/null || die "$qemu not found"
 [[ -d $project/local/snippets ]] || die "$project is not a mkqnximage project (no local/snippets)"
 
 out=${QSP_OUT:-$PWD/out}
 timeout_s=${QSP_BOOT_TIMEOUT:-300}
 cpu=${QSP_QEMU_CPU:-Haswell}
 accel=${QSP_QEMU_ACCEL:-tcg}
+read -r -a machine <<< "${QSP_QEMU_MACHINE:--machine pc,accel=$accel -cpu $cpu}"
+disk_if=${QSP_QEMU_DISK_IF:-ide}
 mkdir -p "$out"
 out=$(cd "$out" && pwd)
 
@@ -88,9 +97,9 @@ done
 # 3. Boot headless. snapshot=on keeps the disk image unchanged by the test boot.
 log="$out/boot-console.log"
 : > "$log"
-echo "Booting QNX in QEMU (cpu=$cpu, accel=$accel, timeout ${timeout_s}s) ..."
-qemu-system-x86_64 -machine pc,accel="$accel" -cpu "$cpu" -smp 2 -m 1G \
-  -drive file="$project/output/disk-qemu.vmdk",if=ide,id=drv0,snapshot=on \
+echo "Booting QNX in QEMU ($qemu ${machine[*]}, timeout ${timeout_s}s) ..."
+"$qemu" "${machine[@]}" -smp 2 -m 1G \
+  -drive "file=$project/output/disk-qemu.vmdk,if=$disk_if,id=drv0,snapshot=on" \
   -nic none \
   -object rng-random,filename=/dev/urandom,id=rng0 -device virtio-rng-pci,rng=rng0 \
   -display none -monitor none -serial file:"$log" \
@@ -135,6 +144,31 @@ items=$(IFS=,; echo "${json_items[*]:-}")
 printf '{"passed":%d,"failed":%d,"expected":%d,"boot_ok":%s,"tests":[%s]}\n' \
   "$passed" "$failed" "$expected" "$([[ $boot_status == 0 ]] && echo true || echo false)" "$items" \
   > "$out/boot-test.json"
+# JUnit XML, which CI systems show as test results; each test's console output attached.
+xml_escape() { sed -e 's/&/\&amp;/g' -e 's/</\&lt;/g' -e 's/>/\&gt;/g' -e 's/"/\&quot;/g'; }
+{
+  echo '<?xml version="1.0" encoding="UTF-8"?>'
+  printf '<testsuite name="qnx-boot-test" tests="%d" failures="%d" errors="%d">\n' \
+    "$expected" "$failed" "$(( expected - passed - failed ))"
+  for line in "${results[@]}"; do
+    read -r _ path code <<< "$line"
+    name=$(printf '%s' "${path##*/qsp-test-}" | xml_escape)
+    output=$(tr -d '\r' < "$log" | awk -v p="$path" '
+      $0 == "QSP-TEST-START " p {on=1; next}
+      index($0, "QSP-TEST-RESULT " p " ") == 1 {on=0}
+      on' | xml_escape)
+    printf '  <testcase classname="qnx" name="%s">\n' "$name"
+    if [[ $code != 0 ]]; then
+      printf '    <failure message="exit status %s">%s</failure>\n' "$code" "$output"
+    fi
+    printf '    <system-out>%s</system-out>\n  </testcase>\n' "$output"
+  done
+  if (( boot_status != 0 )); then
+    echo '  <testcase classname="qnx" name="boot"><error message="QNX did not finish booting the tests; see boot-console.log"/></testcase>'
+  fi
+  echo '</testsuite>'
+} > "$out/boot-test.xml"
+
 echo "Console log: $log"
 echo "Summary: $passed passed, $failed failed, $expected expected"
 

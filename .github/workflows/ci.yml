@@ -103,7 +103,9 @@ jobs:
             out/report.html
             out/report.json
             out/sbom.cdx.json
+            out/qsp.sarif
             out/boot-console.log
             out/boot-test.json
+            out/boot-test.xml
           if-no-files-found: warn
           retention-days: 90 # covers the hackathon judging period

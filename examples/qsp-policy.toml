@@ -1,0 +1,15 @@
+# Release policy for qnx-security-pipeline. Keep it in your repository so changes
+# to the rules are reviewed like code. Use: QSP_POLICY=qsp-policy.toml scripts/audit-image.sh ...
+# Unknown keys are errors, so a typo cannot silently weaken the gate.
+
+[gate]
+fail_on = "kev"             # none | kev | critical | high | medium | low
+                            # (any level above also blocks known-exploited findings)
+fail_on_secrets = true      # private keys shipped in the image
+fail_on_hardening = "high"  # none | medium | high
+
+[trust]
+keys = []                   # extra package-signing keys (SHA-256); QNX's SDP 8.0 key is built in
+
+[vex]
+files = ["qsp-vex.json"]    # triage decisions, relative to this file

@@ -1,0 +1,52 @@
+# Composite action: audit a QNX image built with mkqnximage.
+# Runs on a self-hosted runner that has the QNX SDP, an image project and Grype.
+#
+#   - uses: delightverse/qnx-security-pipeline@<commit-sha>
+#     with:
+#       sdp: /opt/qnx/qnx805
+#       image-project: /home/runner/qnx-image
+#       policy: qsp-policy.toml
+name: QNX image security audit
+description: SBOM from QNX package metadata, signature checks, vulnerability scan, hardening checks and a release gate.
+inputs:
+  sdp:
+    description: Path to the QNX SDP installation (QNX_BASE)
+    required: true
+  image-project:
+    description: Path to the mkqnximage project (already built)
+    required: true
+  output-dir:
+    description: Where to write the reports
+    default: qsp-out
+  policy:
+    description: Release policy file (qsp-policy.toml); empty for the default gate
+    default: ""
+  vex:
+    description: CycloneDX VEX file with triage decisions; empty for none
+    default: ""
+  arch:
+    description: Target architecture (x86_64 or aarch64le)
+    default: x86_64
+  grype-db:
+    description: Offline Grype database archive; empty to use the online database
+    default: ""
+outputs:
+  report-dir:
+    description: Directory holding report.html, report.json, qsp.sarif and sbom.cdx.json
+    value: ${{ inputs.output-dir }}
+runs:
+  using: composite
+  steps:
+    - name: Audit image
+      shell: bash
+      env:
+        QNX_SDP: ${{ inputs.sdp }}
+        PROJECT: ${{ inputs.image-project }}
+        OUT: ${{ inputs.output-dir }}
+        QSP_POLICY: ${{ inputs.policy }}
+        QSP_ARCH: ${{ inputs.arch }}
+        QSP_GRYPE_DB: ${{ inputs.grype-db }}
+        VEX: ${{ inputs.vex }}
+      run: |
+        if [[ -n $VEX ]]; then export QSP_REPORT_ARGS="--vex $VEX"; fi
+        "$GITHUB_ACTION_PATH/scripts/audit-image.sh" "$PROJECT" "$OUT"

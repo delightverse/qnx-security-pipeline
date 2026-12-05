@@ -1,0 +1,16 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "version": 1,
+  "vulnerabilities": [
+    {
+      "id": "CVE-2026-123158",
+      "analysis": {
+        "state": "not_affected",
+        "justification": "requires_configuration",
+        "detail": "The advisory affects sshd built with musl libc and without PAM. QNX does not use musl, and this image's sshd_config sets UsePAM yes. Reviewed against the image configuration; revisit if sshd or its PAM setup changes."
+      },
+      "affects": [{ "ref": "openssh" }]
+    }
+  ]
+}

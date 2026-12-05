@@ -24,7 +24,10 @@ signature.
 |---|---|---|
 | Inventory and integrity | `qsp sbom` | CycloneDX 1.6 SBOM; every package file's SHA-512 checked against its QNX package record; every record's ECDSA P-521 signature verified against QNX's pinned key |
 | Vulnerabilities | `grype` on the SBOM | Matches for open-source components (OpenSSL, OpenSSH, libxml2, …) |
-| Hardening | `qsp sbom` | Debug agents started at boot (`qconn`, `pdebug`, `telnetd`), SSH root login and password paths (including PAM keyboard-interactive), accounts without passwords, setuid and world-writable files |
+| Binary hardening | `qsp sbom` | PIE, non-executable stack, full RELRO, stack protector and fortify for every ELF; your own binaries' gaps become findings, QNX's are summarised |
+| Hardening | `qsp sbom` | Debug agents started at boot (`qconn`, `pdebug`, `telnetd`), SSH root login and password paths (including PAM keyboard-interactive), accounts without passwords, setuid and world-writable files, no QNX security policy (secpol) |
+| Attack surface | `qsp sbom` | Every program the startup scripts launch, network-facing ones marked |
+| Secrets | `qsp sbom` | Private keys, cloud and API tokens, passwords in configuration files; values are always redacted |
 | Report and gate | `qsp report` | HTML dashboard and JSON; fails the build on known-exploited vulnerabilities, chosen severities, private keys, hardening findings, or integrity problems |
 | On-target tests | `scripts/boot-test.sh` | Builds the image with your tests baked in, boots it headless in QEMU, reads pass/fail from the console |
 
@@ -53,7 +56,7 @@ Audit of the default `mkqnximage` x86_64 QEMU image from QNX SDP 8.0.5:
 | QNX | QNX SDP 8.0.5 (`qnxsdp-env.sh` sourced), `mkqnximage` |
 | Target | x86_64, QNX 8.0 in QEMU (`mkqnximage --type=qemu --arch=x86_64`) |
 | Toolchain | `qcc` (GCC 12.2.0, `gcc_ntox86_64`) |
-| Python | 3.10 or newer, standard library only |
+| Python | 3.11 or newer, standard library only |
 | Other | `openssl` (signature checks), `qemu-system-x86_64` 8.2 (boot test), [Grype](https://github.com/anchore/grype) (vulnerability scan) |
 
 QNX software is licensed separately and is **not** included in this repository.
@@ -110,9 +113,95 @@ self-hosted runner is typical). After your image build:
   with: { name: qnx-audit, path: out/ }
 ```
 
-The SBOM is standard CycloneDX, so it can be imported into SBOM platforms such as
-OWASP Dependency-Track or handed to customers. Nothing is uploaded anywhere: the
-tool runs entirely on your build machine.
+Or use the composite action from this repository (pin a commit SHA):
+
+```yaml
+- uses: delightverse/qnx-security-pipeline@<commit-sha>
+  with:
+    sdp: ${{ vars.QNX_SDP }}
+    image-project: ${{ vars.QNX_IMAGE_PROJECT }}
+    policy: qsp-policy.toml
+    vex: qsp-vex.json
+```
+
+GitLab: include [`ci-templates/gitlab-qnx-audit.yml`](ci-templates/gitlab-qnx-audit.yml);
+boot tests appear in the merge-request test widget and the SBOM as a CycloneDX report.
+
+Nothing is uploaded anywhere unless you choose to: the tool runs entirely on your
+build machine.
+
+**Self-hosted runner safety.** Never run the QNX job on `pull_request` from forks:
+it executes code from the pull request on your machine. This repository's workflow
+runs it only on pushes and manual dispatch.
+
+### Options for the audit script
+
+| Variable | Effect |
+|---|---|
+| `QSP_POLICY` | Release policy file |
+| `QSP_REPORT_ARGS` | Extra `qsp report` arguments, e.g. `--vex qsp-vex.json --fail-on kev` |
+| `QSP_TRUSTED_KEYS` | Extra trusted QNX package-signing public keys |
+| `QSP_ARCH` | Target architecture (default `x86_64`; `aarch64le` untested) |
+| `QSP_GRYPE_VERSION` | Fail unless this Grype version is installed (reproducible results) |
+| `QSP_GRYPE_DB` | Air-gapped: import this Grype database archive and never update online |
+| `QSP_SIGNING_KEY` | Sign `sbom.cdx.json`, `report.json` and `qsp.sarif` (`FILE.sig`) |
+
+Boot tests on other targets take `QSP_QEMU`, `QSP_QEMU_MACHINE` and `QSP_QEMU_DISK_IF`
+(see the header of [`scripts/boot-test.sh`](scripts/boot-test.sh)).
+
+### Compare two builds
+
+```bash
+python3 -m qsp diff old/sbom.cdx.json new/sbom.cdx.json \
+  --old-report old/report.json --new-report new/report.json \
+  --markdown diff.md --fail-on-new high
+```
+
+Lists components added, removed and changed, and vulnerabilities introduced and
+fixed. `diff.md` is ready to post on a pull request; `--fail-on-new` gates only on
+risk the change introduced.
+
+### Sign the SBOM
+
+```bash
+python3 -m qsp sign --key release-key.pem out/sbom.cdx.json      # writes .sig
+python3 -m qsp verify --key release-pub.pem out/sbom.cdx.json
+```
+
+Detached signatures with `openssl` (SHA-256), so customers can verify the SBOM
+with `openssl dgst -sha256 -verify release-pub.pem -signature sbom.cdx.json.sig sbom.cdx.json`.
+
+## Integrations
+
+| Output | File | Use |
+|---|---|---|
+| SBOM | `sbom.cdx.json` | CycloneDX 1.6: import into an SBOM platform (OWASP Dependency-Track and others) or give to customers |
+| Findings | `qsp.sarif` | SARIF 2.1.0: GitHub code scanning, Azure DevOps and IDE SARIF viewers; stable fingerprints track findings across builds |
+| Report data | `report.json` | Versioned and described by [`schemas/report.schema.json`](schemas/report.schema.json) |
+| Signatures | `*.sig` | Detached signatures over the SBOM and reports (`QSP_SIGNING_KEY`) |
+| Boot tests | `boot-test.xml` | JUnit XML: test results in GitHub, GitLab (`artifacts:reports:junit`), Jenkins and Azure |
+| Policy | `qsp-policy.toml` | Release rules versioned in your repository ([example](examples/qsp-policy.toml)); pass with `QSP_POLICY` or `--policy` |
+
+To show findings in GitHub code scanning, upload the SARIF file with GitHub's
+`upload-sarif` action in a job with `security-events: write` permission.
+
+To keep watching a released image for new advisories, upload its SBOM to OWASP
+Dependency-Track (API key with `BOM_UPLOAD` in the environment, never on the command line):
+
+```bash
+DT_URL=https://dtrack.example.com DT_API_KEY=... \
+  scripts/upload-dependency-track.sh out/sbom.cdx.json my-qnx-image 1.2.0
+```
+
+## Triage with VEX
+
+A finding that does not apply to your product (wrong configuration, code not
+reachable) is recorded in a [CycloneDX VEX](https://cyclonedx.org/capabilities/vex/)
+file in your repository, with the reason. `not_affected`, `false_positive` and
+`resolved` findings leave the counts and the release gate but stay listed in the
+report as triaged; a suppression without a justification or detail is rejected.
+See [`examples/qsp-vex.json`](examples/qsp-vex.json). Pass it with `--vex` or list it
+under `[vex] files` in the policy file.
 
 ## How it decides
 
