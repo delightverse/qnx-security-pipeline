@@ -1,0 +1,3114 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "qnx-security-pipeline",
+          "version": "0.1.0",
+          "informationUri": "https://github.com/delightverse/qnx-security-pipeline",
+          "rules": [
+            {
+              "id": "CVE-2007-2768",
+              "name": "CVE-2007-2768 in openssh",
+              "shortDescription": {
+                "text": "CVE-2007-2768 in openssh"
+              },
+              "fullDescription": {
+                "text": "OpenSSH, when using OPIE (One-Time Passwords in Everything) for PAM, allows remote attackers to determine the existence of certain user accounts, which displays a different response if the user account exists and is configured to use one-time passwords (OTP), a similar issue to CVE-2007-2243."
+              },
+              "properties": {
+                "security-severity": "4.3",
+                "tags": [
+                  "security",
+                  "vulnerability"
+                ]
+              },
+              "helpUri": "https://nvd.nist.gov/vuln/detail/CVE-2007-2768"
+            },
+            {
+              "id": "CVE-2008-3844",
+              "name": "CVE-2008-3844 in openssh",
+              "shortDescription": {
+                "text": "CVE-2008-3844 in openssh"
+              },
+              "fullDescription": {
+                "text": "Certain Red Hat Enterprise Linux (RHEL) 4 and 5 packages for OpenSSH, as signed in August 2008 using a legitimate Red Hat GPG key, contain an externally introduced modification (Trojan Horse) that allows the package authors to have an unknown impact.  NOTE: since the malicious packages were not distributed from any official Red Hat sources, the scope of this issue is restricted to users who may have obtained these packages through unofficial distribution points.  As of 20080827, no unofficial distributions of this software are known."
+              },
+              "properties": {
+                "security-severity": "9.3",
+                "tags": [
+                  "security",
+                  "vulnerability"
+                ]
+              },
+              "helpUri": "https://nvd.nist.gov/vuln/detail/CVE-2008-3844"
+            },
+            {
+              "id": "CVE-2014-9278",
+              "name": "CVE-2014-9278 in openssh",
+              "shortDescription": {
+                "text": "CVE-2014-9278 in openssh"
+              },
+              "fullDescription": {
+                "text": "The OpenSSH server, as used in Fedora and Red Hat Enterprise Linux 7 and when running in a Kerberos environment, allows remote authenticated users to log in as another user when they are listed in the .k5users file of that user, which might bypass intended authentication requirements that would force a local login."
+              },
+              "properties": {
+                "security-severity": "4.0",
+                "tags": [
+                  "security",
+                  "vulnerability"
+                ]
+              },
+              "helpUri": "https://nvd.nist.gov/vuln/detail/CVE-2014-9278"
+            },
+            {
+              "id": "CVE-2023-51767",
+              "name": "CVE-2023-51767 in openssh",
+              "shortDescription": {
+                "text": "CVE-2023-51767 in openssh"
+              },
+              "fullDescription": {
+                "text": "OpenSSH through 10.0, when common types of DRAM are used, might allow row hammer attacks (for authentication bypass) because the integer value of authenticated in mm_answer_authpassword does not resist flips of a single bit. NOTE: this is applicable to a certain threat model of attacker-victim co-location in which the attacker has user privileges. NOTE: this is disputed by the Supplier, who states \"we do not consider it to be the application's responsibility to defend against platform architectural weaknesses.\""
+              },
+              "properties": {
+                "security-severity": "7.0",
+                "tags": [
+                  "security",
+                  "vulnerability"
+                ]
+              },
+              "helpUri": "https://nvd.nist.gov/vuln/detail/CVE-2023-51767"
+            },
+            {
+              "id": "CVE-2025-69720",
+              "name": "CVE-2025-69720 in ncurses",
+              "shortDescription": {
+                "text": "CVE-2025-69720 in ncurses"
+              },
+              "fullDescription": {
+                "text": "The infocmp command-line tool in ncurses before 6.5-20251213 has a stack-based buffer overflow in analyze_string in progs/infocmp.c."
+              },
+              "properties": {
+                "security-severity": "9.8",
+                "tags": [
+                  "security",
+                  "vulnerability"
+                ]
+              },
+              "helpUri": "https://nvd.nist.gov/vuln/detail/CVE-2025-69720"
+            },
+            {
+              "id": "CVE-2026-106552",
+              "name": "CVE-2026-106552 in openssh",
+              "shortDescription": {
+                "text": "CVE-2026-106552 in openssh"
+              },
+              "fullDescription": {
+                "text": "In sftp in OpenSSH before 10.6, a server can trigger directory traversal (causing files to be written to unintended locations) during a recursive copy operation."
+              },
+              "properties": {
+                "security-severity": "6.5",
+                "tags": [
+                  "security",
+                  "vulnerability"
+                ]
+              },
+              "helpUri": "https://nvd.nist.gov/vuln/detail/CVE-2026-106552"
+            },
+            {
+              "id": "CVE-2026-106553",
+              "name": "CVE-2026-106553 in openssh",
+              "shortDescription": {
+                "text": "CVE-2026-106553 in openssh"
+              },
+              "fullDescription": {
+                "text": "In sshd in OpenSSH before 10.6, credentials can incorrectly persist after failure of a GSSAPIAuthentication authentication attempt."
+              },
+              "properties": {
+                "security-severity": "7.5",
+                "tags": [
+                  "security",
+                  "vulnerability"
+                ]
+              },
+              "helpUri": "https://nvd.nist.gov/vuln/detail/CVE-2026-106553"
+            },
+            {
+              "id": "CVE-2026-106555",
+              "name": "CVE-2026-106555 in openssh",
+              "shortDescription": {
+                "text": "CVE-2026-106555 in openssh"
+              },
+              "fullDescription": {
+                "text": "In sshd in OpenSSH before 10.6, GSSAPIAuthentication authentication state can incorrectly be persisted across authentication attempts."
+              },
+              "properties": {
+                "security-severity": "7.5",
+                "tags": [
+                  "security",
+                  "vulnerability"
+                ]
+              },
+              "helpUri": "https://nvd.nist.gov/vuln/detail/CVE-2026-106555"
+            },
+            {
+              "id": "CVE-2026-106582",
+              "name": "CVE-2026-106582 in openssh",
+              "shortDescription": {
+                "text": "CVE-2026-106582 in openssh"
+              },
+              "fullDescription": {
+                "text": "In sshd and ssh in OpenSSH before 10.6, an LZ77 dictionary coder can be used even though this is contraindicated by the arXiv 2609.07709 \"Crossing the Streams\" findings."
+              },
+              "properties": {
+                "security-severity": "3.7",
+                "tags": [
+                  "security",
+                  "vulnerability"
+                ]
+              },
+              "helpUri": "https://nvd.nist.gov/vuln/detail/CVE-2026-106582"
+            },
+            {
+              "id": "CVE-2026-106583",
+              "name": "CVE-2026-106583 in openssh",
+              "shortDescription": {
+                "text": "CVE-2026-106583 in openssh"
+              },
+              "fullDescription": {
+                "text": "In ssh in OpenSSH before 10.6, a $ or \\ character can occur in a command-line username, leading to injection."
+              },
+              "properties": {
+                "security-severity": "7.8",
+                "tags": [
+                  "security",
+                  "vulnerability"
+                ]
+              },
+              "helpUri": "https://nvd.nist.gov/vuln/detail/CVE-2026-106583"
+            },
+            {
+              "id": "CVE-2026-106584",
+              "name": "CVE-2026-106584 in openssh",
+              "shortDescription": {
+                "text": "CVE-2026-106584 in openssh"
+              },
+              "fullDescription": {
+                "text": "In ssh-keygen in OpenSSH before 10.6, certificates could have incorrect expiration times because of Daylight Saving mishandling. There can be a slightly more severe effect on users in certain Antarctic locations."
+              },
+              "properties": {
+                "security-severity": "3.3",
+                "tags": [
+                  "security",
+                  "vulnerability"
+                ]
+              },
+              "helpUri": "https://nvd.nist.gov/vuln/detail/CVE-2026-106584"
+            },
+            {
+              "id": "CVE-2026-106585",
+              "name": "CVE-2026-106585 in openssh",
+              "shortDescription": {
+                "text": "CVE-2026-106585 in openssh"
+              },
+              "fullDescription": {
+                "text": "In sshd and ssh in OpenSSH before 10.6, there is no check for whether the maximum packet length is exceeded during decompression of highly compressed data."
+              },
+              "properties": {
+                "security-severity": "6.5",
+                "tags": [
+                  "security",
+                  "vulnerability"
+                ]
+              },
+              "helpUri": "https://nvd.nist.gov/vuln/detail/CVE-2026-106585"
+            },
+            {
+              "id": "CVE-2026-106586",
+              "name": "CVE-2026-106586 in openssh",
+              "shortDescription": {
+                "text": "CVE-2026-106586 in openssh"
+              },
+              "fullDescription": {
+                "text": "In sshd in OpenSSH before 10.6, the restrict keyword (in authorized_keys) was supposed to be applicable to tunnel forwarding but was not, a different vulnerability than CVE-2026-73283."
+              },
+              "properties": {
+                "security-severity": "4.3",
+                "tags": [
+                  "security",
+                  "vulnerability"
+                ]
+              },
+              "helpUri": "https://nvd.nist.gov/vuln/detail/CVE-2026-106586"
+            },
+            {
+              "id": "CVE-2026-106587",
+              "name": "CVE-2026-106587 in openssh",
+              "shortDescription": {
+                "text": "CVE-2026-106587 in openssh"
+              },
+              "fullDescription": {
+                "text": "In sshd in OpenSSH before 10.6, the value \"none\" for a configuration option is sometimes interpreted as a filename but was intended to mean that a feature is disabled."
+              },
+              "properties": {
+                "security-severity": "3.6",
+                "tags": [
+                  "security",
+                  "vulnerability"
+                ]
+              },
+              "helpUri": "https://nvd.nist.gov/vuln/detail/CVE-2026-106587"
+            },
+            {
+              "id": "CVE-2026-106588",
+              "name": "CVE-2026-106588 in openssh",
+              "shortDescription": {
+                "text": "CVE-2026-106588 in openssh"
+              },
+              "fullDescription": {
+                "text": "In sshd in OpenSSH through 10.6, use of the macOS 27 (or later) SDK has the side effect of loss of sandboxing, which is potentially unexpected."
+              },
+              "properties": {
+                "security-severity": "3.1",
+                "tags": [
+                  "security",
+                  "vulnerability"
+                ]
+              },
+              "helpUri": "https://nvd.nist.gov/vuln/detail/CVE-2026-106588"
+            },
+            {
+              "id": "CVE-2026-106589",
+              "name": "CVE-2026-106589 in openssh",
+              "shortDescription": {
+                "text": "CVE-2026-106589 in openssh"
+              },
+              "fullDescription": {
+                "text": "In sshd in OpenSSH through 10.6, in certain environments such as QNX 6 and SCO OpenServer 5, sshd-session can unexpectedly have root privileges. This is related to the GatewayPorts and StreamLocalForwarding configuration options, and lack of support for file-descriptor passing and unprivileged allocation of PTY devices."
+              },
+              "properties": {
+                "security-severity": "2.9",
+                "tags": [
+                  "security",
+                  "vulnerability"
+                ]
+              },
+              "helpUri": "https://nvd.nist.gov/vuln/detail/CVE-2026-106589"
+            },
+            {
+              "id": "CVE-2026-107493",
+              "name": "CVE-2026-107493 in openssl",
+              "shortDescription": {
+                "text": "CVE-2026-107493 in openssl"
+              },
+              "fullDescription": {
+                "text": "Issue summary: When an application passes a stack to\nPEM_X509_INFO_read_bio_ex() to add entries to, and reading fails,\nOpenSSL frees every entry in the stack, both the old ones and any new\nones, but leaves them in the stack.\n\nImpact summary: An application that passes an existing stack to\nPEM_X509_INFO_read_bio_ex() and keeps using it after a failed read may\nuse memory that was already freed. This can cause a crash or, in\nprinciple, memory corruption. Malformed PEM data can make the read fail,\nbut only applications that pass an existing stack are affected, and\nOpenSSL itself does not do this.\n\nCWE: CWE-416: Use After Free\n\nDescription: PEM_X509_INFO_read_bio_ex() reads certificates, CRLs and\nprivate keys from PEM data and adds them to a stack of X509_INFO\nstructures. If the application passes a stack that is not NULL, the\nfunction adds the new entries to it and must leave the entries that are\nalready there unchanged.\n\nIf reading fails, the function frees every entry in the stack. This\nincludes the entries that were there before the call, and the entries\nadded by the call. It does not remove these entries from the stack, so\nthe stack keeps pointers to freed memory. The failure can happen at any\npoint, even before any entry was added. A PEM item with invalid content\nis enough.  This also happens if the stack was empty: entries added\nbefore the failure are freed but stay in the stack.\n\nAn application that then reads or frees the stack will use memory that\nwas already freed. This can crash the application or, in principle,\ncorrupt memory.\n\nOnly applications that pass a stack that is not NULL are affected.\nOpenSSL itself never does this. Its own callers, including the code that\nTLS uses to load CA certificates, always pass NULL. When the stack is\nNULL, the function frees only the entries that it created itself, which\nis safe. We expect that very few applications pass an existing stack. An\nattacker can make the read fail with malformed PEM data, but cannot make\nan application pass an existing stack.\n\nThe same problem affects PEM_X509_INFO_read_bio(), PEM_X509_INFO_read()\nand PEM_X509_INFO_read_ex(), which use the same code. OpenSSL 1.1.1 and\n1.0.2 have only the first two of these functions.\n\nFIPS impact: no\nThe affected code is outside the FIPS module boundary."
+              },
+              "properties": {
+                "security-severity": "7.7",
+                "tags": [
+                  "security",
+                  "vulnerability"
+                ]
+              },
+              "helpUri": "https://nvd.nist.gov/vuln/detail/CVE-2026-107493"
+            },
+            {
+              "id": "CVE-2026-107496",
+              "name": "CVE-2026-107496 in openssl",
+              "shortDescription": {
+                "text": "CVE-2026-107496 in openssl"
+              },
+              "fullDescription": {
+                "text": "Issue summary: Encrypting a CMS message to an EC certificate whose group order\nis 1 may cause CMS_encrypt() or CMS_encrypt_ex() to loop indefinitely.\n\nImpact summary: An attacker able to supply the recipient certificate to an\napplication performing CMS encryption can cause that application to loop\nindefinitely, consuming CPU and resulting in Denial of Service.\n\nCWE: CWE-835: Loop with Unreachable Exit Condition ('Infinite Loop')\n\nDescription: CMS_encrypt() and CMS_encrypt_ex() encrypt a message to one or\nmore recipient certificates and, for an EC recipient, generate an ephemeral\nkey in the recipient's group. If the certificate declares a group order of 1,\nrandom scalar generation can only produce zero. The key generation routine\nthen retries without limit while waiting for a nonzero private scalar, so the\ncall never returns.\n\nThe OpenSSL TLS and QUIC implementations do not use this path. An application\nis exposed only if it calls CMS_encrypt() or CMS_encrypt_ex() with a recipient\ncertificate whose EC parameters are attacker-controlled. Certificates with\nnormal EC group orders do not trigger the loop.\n\nOpenSSL 4.0 and later reject unknown explicit EC groups in default builds.\nThese versions are affected only when configured with the\nenable-ec_explicit_curves option.\n\nThe result is a hang that consumes a CPU core until the process is\ninterrupted, a Denial of Service. The severity is Low because the attacker\nmust supply the recipient certificate and the application must choose to\nencrypt to it; ordinary CMS encryption to trusted recipients is unaffected.\n\nThe fix makes EC key generation fail when the group has no valid nonzero\nprivate scalar, instead of retrying indefinitely.\n\nFIPS impact: no\nThe FIPS modules in 4.1, 4.0, 3.5 and 3.0 are not affected. The FIPS provider\ndoes not support arbitrary explicit EC domain parameters, so an order-1 group\nis rejected during key import before the vulnerable key generation path is\nreached."
+              },
+              "properties": {
+                "security-severity": "7.5",
+                "tags": [
+                  "security",
+                  "vulnerability"
+                ]
+              },
+              "helpUri": "https://nvd.nist.gov/vuln/detail/CVE-2026-107496"
+            },
+            {
+              "id": "CVE-2026-113351",
+              "name": "CVE-2026-113351 in libexpat",
+              "shortDescription": {
+                "text": "CVE-2026-113351 in libexpat"
+              },
+              "fullDescription": {
+                "text": "libexpat 2.7.2 through 2.9.0 contains a denial of service vulnerability because XML_ParserReset zeroes the direct byte count but never offsets tracked heap allocations. Attackers can submit a large XML document so later documents on the same reset parser fail with XML_ERROR_NO_MEMORY until it is recreated."
+              },
+              "properties": {
+                "security-severity": "8.2",
+                "tags": [
+                  "security",
+                  "vulnerability"
+                ]
+              },
+              "helpUri": "https://nvd.nist.gov/vuln/detail/CVE-2026-113351"
+            },
+            {
+              "id": "CVE-2026-115506",
+              "name": "CVE-2026-115506 in libexpat",
+              "shortDescription": {
+                "text": "CVE-2026-115506 in libexpat"
+              },
+              "fullDescription": {
+                "text": "libexpat through 2.9.0 contains a denial of service vulnerability because billion laughs protection in accountingDiffTolerated() in xmlparse.c detects entity amplification too late. Attackers can supply a moderately sized XML document with a large DTD and nested entity expansions to consume tens of seconds of CPU per parse."
+              },
+              "properties": {
+                "security-severity": "8.7",
+                "tags": [
+                  "security",
+                  "vulnerability"
+                ]
+              },
+              "helpUri": "https://nvd.nist.gov/vuln/detail/CVE-2026-115506"
+            },
+            {
+              "id": "CVE-2026-117610",
+              "name": "CVE-2026-117610 in libexpat",
+              "shortDescription": {
+                "text": "CVE-2026-117610 in libexpat"
+              },
+              "fullDescription": {
+                "text": "libexpat through 2.9.0 contains a NULL pointer dereference vulnerability in externalEntityInitProcessor2() in lib/xmlparse.c that mishandles the XML_TOK_NONE token from empty input. Attackers who control stream chunking can force an empty non-final first parse on an external entity subparser, causing a later parse to crash the application."
+              },
+              "properties": {
+                "security-severity": "8.2",
+                "tags": [
+                  "security",
+                  "vulnerability"
+                ]
+              },
+              "helpUri": "https://nvd.nist.gov/vuln/detail/CVE-2026-117610"
+            },
+            {
+              "id": "CVE-2026-118370",
+              "name": "CVE-2026-118370 in libexpat",
+              "shortDescription": {
+                "text": "CVE-2026-118370 in libexpat"
+              },
+              "fullDescription": {
+                "text": "libexpat through 2.9.0 contains a signed integer overflow vulnerability in storeAtts() in lib/xmlparse.c that allows attackers to trigger out-of-bounds writes via oversized attribute counts. Attackers can supply a multi-gigabyte document with a start tag carrying over 2^30 attributes to overflow attIndex and nPrefixes, crashing applications or corrupting heap memory."
+              },
+              "properties": {
+                "security-severity": "8.2",
+                "tags": [
+                  "security",
+                  "vulnerability"
+                ]
+              },
+              "helpUri": "https://nvd.nist.gov/vuln/detail/CVE-2026-118370"
+            },
+            {
+              "id": "CVE-2026-11979",
+              "name": "CVE-2026-11979 in libxml2",
+              "shortDescription": {
+                "text": "CVE-2026-11979 in libxml2"
+              },
+              "fullDescription": {
+                "text": "libxml2 is vulnerable to multiple stack-based buffer overflows in the xmlcatalog utility when running in --shell mode. The usershell() function processes user input using fixed-size stack buffers without proper bounds checking.\nBy supplying an overly long input line, an attacker can overflow internal buffers (command, arg, and argv) during input parsing. This results in memory corruption within the stack frame.\nSuccessful exploitation may cause a crash or potentially allow arbitrary code execution in the context of the xmlcatalog process.\n\nThis issue has been fixed in the commit c2e233fc.\n\nNOTE:\nThe maintainers of this project did not agree that this issue is a vulnerability and considered it a bug."
+              },
+              "properties": {
+                "security-severity": "7.8",
+                "tags": [
+                  "security",
+                  "vulnerability"
+                ]
+              },
+              "helpUri": "https://nvd.nist.gov/vuln/detail/CVE-2026-11979"
+            },
+            {
+              "id": "CVE-2026-120666",
+              "name": "CVE-2026-120666 in openssl",
+              "shortDescription": {
+                "text": "CVE-2026-120666 in openssl"
+              },
+              "fullDescription": {
+                "text": "Issue summary: An application that passes additional authenticated data to\nEVP_EncryptUpdate() or EVP_DecryptUpdate() after the plaintext when using\nAES-SIV may have that data excluded from authentication, while the call still\nreports success.\n\nImpact summary: Data an application intended to authenticate within a message\nis silently left unauthenticated. An attacker can forge the AAD in messages\nsent or received by such an application.\n\nCWE: CWE-345: Insufficient Verification of Data Authenticity\n\nDescription: AES-SIV in the default provider is an AEAD mode, and\nEVP_EncryptUpdate() and EVP_DecryptUpdate() are expected to fold every piece\nof additional authenticated data (AAD) into the S2V state before the tag is\ncomputed. When an application supplies AAD after the plaintext,\naes_siv_cipher() still hands it to ossl_siv128_aad(), but the tag has already\nbeen computed and that state is never read again. The call returns success and\nleaves nothing on the error queue.\n\nOnly applications that use AES-SIV through the default provider and pass AAD\nin that order are exposed. The usual sequence, setting the tag and supplying\nAAD before the ciphertext, is unaffected, and OpenSSL's own TLS, QUIC and CMS\nimplementations do not use AES-SIV this way. Other AEAD ciphers either reject\nlate AAD or authenticate it.\n\nA signer that supplies AAD after the plaintext produces a tag covering only\nthe AAD sent before it, so an attacker can drop the later AAD and the message\nstill verifies. The severity is Low because the flaw depends on an unusual\ncall order chosen by the application.\n\nFIPS impact: no\nThe AES-SIV algorithms are not FIPS validated."
+              },
+              "properties": {
+                "security-severity": "5.0",
+                "tags": [
+                  "security",
+                  "vulnerability"
+                ]
+              },
+              "helpUri": "https://nvd.nist.gov/vuln/detail/CVE-2026-120666"
+            },
+            {
+              "id": "CVE-2026-123158",
+              "name": "CVE-2026-123158 in openssh",
+              "shortDescription": {
+                "text": "CVE-2026-123158 in openssh"
+              },
+              "fullDescription": {
+                "text": "sshd in OpenSSH before 10.6p2 on Linux, when musl libc is used without PAM, lacks a workaround for a password authentication bypass (related to misinterpretation of whether a string is intended to be a password hash). For some configurations of accounts, any password between 256 and 1024 characters succeeds. An example of a platform using musl libc without PAM is Alpine Linux."
+              },
+              "properties": {
+                "security-severity": "8.1",
+                "tags": [
+                  "security",
+                  "vulnerability"
+                ]
+              },
+              "helpUri": "https://nvd.nist.gov/vuln/detail/CVE-2026-123158"
+            },
+            {
+              "id": "CVE-2026-124317",
+              "name": "CVE-2026-124317 in libexpat",
+              "shortDescription": {
+                "text": "CVE-2026-124317 in libexpat"
+              },
+              "fullDescription": {
+                "text": "libexpat through 2.10.0 contains an out-of-bounds read vulnerability in unknown_toUtf8() and unknown_toUtf16() in xmltok.c when handling application-registered unknown encodings. Attackers can supply a document ending in a truncated multibyte sequence so the convert callback reads past the parse buffer, leaking adjacent memory or crashing applications."
+              },
+              "properties": {
+                "security-severity": "6.3",
+                "tags": [
+                  "security",
+                  "vulnerability"
+                ]
+              },
+              "helpUri": "https://nvd.nist.gov/vuln/detail/CVE-2026-124317"
+            },
+            {
+              "id": "CVE-2026-128241",
+              "name": "CVE-2026-128241 in libexpat",
+              "shortDescription": {
+                "text": "CVE-2026-128241 in libexpat"
+              },
+              "fullDescription": {
+                "text": "The xmlwf tool in libexpat through 2.10.0 contains a symlink following vulnerability because -d output mode opens files with fopen(\"wb\"), which follows symbolic links. Local attackers with write access to the output directory can plant a symlink at the expected output name to truncate or overwrite files writable by the xmlwf user."
+              },
+              "properties": {
+                "security-severity": "4.4",
+                "tags": [
+                  "security",
+                  "vulnerability"
+                ]
+              },
+              "helpUri": "https://nvd.nist.gov/vuln/detail/CVE-2026-128241"
+            },
+            {
+              "id": "CVE-2026-134703",
+              "name": "CVE-2026-134703 in libexpat",
+              "shortDescription": {
+                "text": "CVE-2026-134703 in libexpat"
+              },
+              "fullDescription": {
+                "text": "libexpat through 2.10.0 contains an improper Unicode handling vulnerability in DEFINE_UTF16_TO_UTF16 conversion functions in xmltok.c that can split valid surrogate pairs when output space is limited. In XML_UNICODE builds parsing non-native byte order UTF-16 input, attackers can supply crafted documents that deliver lone high surrogates to character data and default handlers."
+              },
+              "properties": {
+                "security-severity": "6.3",
+                "tags": [
+                  "security",
+                  "vulnerability"
+                ]
+              },
+              "helpUri": "https://nvd.nist.gov/vuln/detail/CVE-2026-134703"
+            },
+            {
+              "id": "CVE-2026-137073",
+              "name": "CVE-2026-137073 in libxml2",
+              "shortDescription": {
+                "text": "CVE-2026-137073 in libxml2"
+              },
+              "fullDescription": {
+                "text": "GNOME libxml2 through 2.15.4 contains a double free vulnerability in xmlReaderNewWalker() that frees reader->input again after xmlTextReaderClose() already released it. Applications reusing a closed xmlTextReader with xmlReaderNewWalker() can crash, and groomed heap memory can control the close callback for possible code execution."
+              },
+              "properties": {
+                "security-severity": "5.8",
+                "tags": [
+                  "security",
+                  "vulnerability"
+                ]
+              },
+              "helpUri": "https://nvd.nist.gov/vuln/detail/CVE-2026-137073"
+            },
+            {
+              "id": "CVE-2026-137074",
+              "name": "CVE-2026-137074 in libxml2",
+              "shortDescription": {
+                "text": "CVE-2026-137074 in libxml2"
+              },
+              "fullDescription": {
+                "text": "GNOME libxml2 2.12.6 through 2.15.4 contains a NULL pointer dereference vulnerability in xmlTextReaderConstEncoding() after a reader is reset with xmlReaderNewWalker(). Because xmlCtxtReset() leaves ctxt->input NULL, querying the document encoding makes xmlGetActualEncoding() read ctxt->input->flags without a check, crashing the application and causing denial of service."
+              },
+              "properties": {
+                "security-severity": "5.7",
+                "tags": [
+                  "security",
+                  "vulnerability"
+                ]
+              },
+              "helpUri": "https://nvd.nist.gov/vuln/detail/CVE-2026-137074"
+            },
+            {
+              "id": "CVE-2026-137075",
+              "name": "CVE-2026-137075 in libxml2",
+              "shortDescription": {
+                "text": "CVE-2026-137075 in libxml2"
+              },
+              "fullDescription": {
+                "text": "GNOME libxml2 2.14.0 through 2.15.4 contains a missing NUL termination flaw in xmlBufferAddHead() in buf.c that leaves uninitialized heap bytes as the terminator for storage-less buffers. Attackers supplying data to applications reusing an xmlBuffer can trigger over-reads via xmlBufferCat() and xmlStrlen(), disclosing adjacent heap memory or causing crashes."
+              },
+              "properties": {
+                "security-severity": "3.6",
+                "tags": [
+                  "security",
+                  "vulnerability"
+                ]
+              },
+              "helpUri": "https://nvd.nist.gov/vuln/detail/CVE-2026-137075"
+            },
+            {
+              "id": "CVE-2026-137082",
+              "name": "CVE-2026-137082 in libxml2",
+              "shortDescription": {
+                "text": "CVE-2026-137082 in libxml2"
+              },
+              "fullDescription": {
+                "text": "GNOME libxml2 through 2.15.4 contains a NULL pointer dereference vulnerability in xmlParseStartTag2() that allows attackers to crash applications by triggering parser context reuse after SAX1 parsing. Attackers can supply documents with attributes parsed first with XML_PARSE_SAX1 and then without it on a reused context, causing writes to unallocated ctxt->attallocs and denial of service."
+              },
+              "properties": {
+                "security-severity": "5.7",
+                "tags": [
+                  "security",
+                  "vulnerability"
+                ]
+              },
+              "helpUri": "https://nvd.nist.gov/vuln/detail/CVE-2026-137082"
+            },
+            {
+              "id": "CVE-2026-137951",
+              "name": "CVE-2026-137951 in libexpat",
+              "shortDescription": {
+                "text": "CVE-2026-137951 in libexpat"
+              },
+              "fullDescription": {
+                "text": "libexpat 2.6.0 through 2.11.0 built with XML_GE=0 and XML_UNICODE contains an out-of-bounds read in storeSelfEntityValue() because narrow string literals are treated as wide strings. Attackers can supply an XML document whose DOCTYPE declares a general entity to expose adjacent static memory through the entity value or crash the parser."
+              },
+              "properties": {
+                "security-severity": "6.3",
+                "tags": [
+                  "security",
+                  "vulnerability"
+                ]
+              },
+              "helpUri": "https://nvd.nist.gov/vuln/detail/CVE-2026-137951"
+            },
+            {
+              "id": "CVE-2026-137992",
+              "name": "CVE-2026-137992 in libexpat",
+              "shortDescription": {
+                "text": "CVE-2026-137992 in libexpat"
+              },
+              "fullDescription": {
+                "text": "libexpat through 2.11.0 contains a denial of service vulnerability in defineAttribute() of lib/xmlparse.c that fails to detect duplicate non-ID #IMPLIED or #REQUIRED attribute declarations. Attackers can supply a crafted XML document with repeated ATTLIST declarations in an internal DTD subset to cause quadratic CPU consumption in storeAtts() during parsing."
+              },
+              "properties": {
+                "security-severity": "8.7",
+                "tags": [
+                  "security",
+                  "vulnerability"
+                ]
+              },
+              "helpUri": "https://nvd.nist.gov/vuln/detail/CVE-2026-137992"
+            },
+            {
+              "id": "CVE-2026-139881",
+              "name": "CVE-2026-139881 in libexpat",
+              "shortDescription": {
+                "text": "CVE-2026-139881 in libexpat"
+              },
+              "fullDescription": {
+                "text": "libexpat 2.2.3 through 2.11.0 contains an insufficient entropy vulnerability in writeRandomBytes_dev_urandom() that falls back to a predictable hash salt after short reads. Attackers can craft XML documents with names colliding in the parser's hash tables, causing hash flooding and excessive CPU consumption."
+              },
+              "properties": {
+                "security-severity": "6.3",
+                "tags": [
+                  "security",
+                  "vulnerability"
+                ]
+              },
+              "helpUri": "https://nvd.nist.gov/vuln/detail/CVE-2026-139881"
+            },
+            {
+              "id": "CVE-2026-3497",
+              "name": "CVE-2026-3497 in openssh",
+              "shortDescription": {
+                "text": "CVE-2026-3497 in openssh"
+              },
+              "fullDescription": {
+                "text": "Vulnerability in the OpenSSH GSSAPI delta included in various Linux distributions. This vulnerability affects the GSSAPI patches added by various Linux distributions and does not affect the OpenSSH upstream project itself. The usage of sshpkt_disconnect() on an error, which does not terminate the process, allows an attacker to send an unexpected GSSAPI message type during the GSSAPI key exchange to the server, which will call the underlying function and continue the execution of the program without setting the related connection variables. As the variables are not initialized to NULL the code later accesses those uninitialized variables, accessing random memory, which could lead to undefined behavior. The recommended workaround is to use ssh_packet_disconnect() instead, which does terminate the process. The impact of the vulnerability depends heavily on the compiler flag hardening configuration."
+              },
+              "properties": {
+                "security-severity": "8.2",
+                "tags": [
+                  "security",
+                  "vulnerability"
+                ]
+              },
+              "helpUri": "https://nvd.nist.gov/vuln/detail/CVE-2026-3497"
+            },
+            {
+              "id": "CVE-2026-35189",
+              "name": "CVE-2026-35189 in openssl",
+              "shortDescription": {
+                "text": "CVE-2026-35189 in openssl"
+              },
+              "fullDescription": {
+                "text": "Issue summary: A certificate with many nameRelativeToCRLIssuer CRL\ndistribution points causes disproportionate heap growth when OpenSSL caches\nX.509 extensions.\n\nImpact summary: Receiving a crafted certificate from a malicious peer can lead\nto significant memory pressure and possible Denial of Service in clients or\nin servers that solicit client certificates.\n\nCWE: CWE-770: Allocation of Resources Without Limits or Throttling\n\nDescription: A certificate or a set of certificates that fits under the limit for\nsize of certificates accepted from the peer (~100 KiB) can result in allocation\nof several hundred MiB of resident memory on the receiving side\nduring a normal TLS handshake.  This may be enough to crash the client or\nserver, if multiple concurrent connections lead to similarly large memory\nallocations.\n\nThe fix postpones processing of the CRL distribution points extensions in\ncertificates to the time when the processed value is required for CRL processing.\nThis avoids keeping large memory allocations for a long time when such\ncertificates are received.\n\nFIPS impact: no\nThe affected code is outside the FIPS module boundary."
+              },
+              "properties": {
+                "security-severity": "5.3",
+                "tags": [
+                  "security",
+                  "vulnerability"
+                ]
+              },
+              "helpUri": "https://nvd.nist.gov/vuln/detail/CVE-2026-35189"
+            },
+            {
+              "id": "CVE-2026-45186",
+              "name": "CVE-2026-45186 in libexpat",
+              "shortDescription": {
+                "text": "CVE-2026-45186 in libexpat"
+              },
+              "fullDescription": {
+                "text": "In libexpat before 2.8.1, the computational complexity of attribute name collision checks allows a denial of service via moderately sized crafted XML input."
+              },
+              "properties": {
+                "security-severity": "7.5",
+                "tags": [
+                  "security",
+                  "vulnerability"
+                ]
+              },
+              "helpUri": "https://nvd.nist.gov/vuln/detail/CVE-2026-45186"
+            },
+            {
+              "id": "CVE-2026-50219",
+              "name": "CVE-2026-50219 in libexpat",
+              "shortDescription": {
+                "text": "CVE-2026-50219 in libexpat"
+              },
+              "fullDescription": {
+                "text": "libexpat before 2.8.2 lacks handler call depth tracking for calls to XML_GetBuffer, XML_Parse, XML_ParseBuffer, XML_ParserFree, or XML_ParserReset from within handlers in cases of a policy violation. Thus, a use-after-free can occur,"
+              },
+              "properties": {
+                "security-severity": "5.9",
+                "tags": [
+                  "security",
+                  "vulnerability"
+                ]
+              },
+              "helpUri": "https://nvd.nist.gov/vuln/detail/CVE-2026-50219"
+            },
+            {
+              "id": "CVE-2026-54872",
+              "name": "CVE-2026-54872 in openssl",
+              "shortDescription": {
+                "text": "CVE-2026-54872 in openssl"
+              },
+              "fullDescription": {
+                "text": "Issue summary: The generic elliptic-curve scalar multiplication used for\nECDSA and SM2 signature operations with curves that do not have a dedicated\nimplementation leaks information about the secret nonce through timing.\n\nImpact summary: An attacker able to measure signing times may learn\ninformation about the per-signature secret nonce, which over many signatures\ncan, via a lattice / Hidden Number Problem attack, lead to recovery of the\nprivate key.\n\nCWE: CWE-208: Observable Timing Discrepancy\n\nDescription: The generic elliptic-curve scalar multiplication used for\ncurves that do not have a dedicated constant-time implementation pads the\nsecret scalar with non-constant-time BIGNUM operations, so the time taken\ndepends on the value of the secret scalar derived from the ECDSA and SM2 nonce.\n\nThe leak is very small; observing it requires a large number of\nmeasurements. The effect is largest for curves whose group order lies\non a machine-word boundary, such as brainpoolP384r1.\n\nApplications using ECDSA signing over the Brainpool and other generic prime\ncurves, and SM2 signing on platforms that use the generic implementation,\nare vulnerable to this issue.\n\nThe NIST curves P-256, P-384 and P-521 use dedicated constant-time\nimplementations and are not affected.\n\nFIPS Impact: no\nThe FIPS modules are not affected: the approved NIST curves used in the FIPS\nprovider have dedicated constant-time implementations and do not use the\naffected code path."
+              },
+              "properties": {
+                "security-severity": "3.7",
+                "tags": [
+                  "security",
+                  "vulnerability"
+                ]
+              },
+              "helpUri": "https://nvd.nist.gov/vuln/detail/CVE-2026-54872"
+            },
+            {
+              "id": "CVE-2026-55653",
+              "name": "CVE-2026-55653 in openssh",
+              "shortDescription": {
+                "text": "CVE-2026-55653 in openssh"
+              },
+              "fullDescription": {
+                "text": "A flaw was found in OpenSSH. A malicious SSH server can exploit a double free vulnerability in the Diffie-Hellman Group Exchange (DH-GEX) client path. This occurs during FIPS (Federal Information Processing Standards) mode known-group validation when the client processes attacker-controlled DH-GEX group parameters. Successful exploitation leads to client-side process termination, resulting in a Denial of Service (DoS)."
+              },
+              "properties": {
+                "security-severity": "6.5",
+                "tags": [
+                  "security",
+                  "vulnerability"
+                ]
+              },
+              "helpUri": "https://nvd.nist.gov/vuln/detail/CVE-2026-55653"
+            },
+            {
+              "id": "CVE-2026-55654",
+              "name": "CVE-2026-55654 in openssh",
+              "shortDescription": {
+                "text": "CVE-2026-55654 in openssh"
+              },
+              "fullDescription": {
+                "text": "A flaw was found in OpenSSH. This vulnerability, a heap out-of-bounds read, occurs during the cleanup of GSSAPI (Generic Security Service Application Programming Interface) indicators when a trailing NULL termination is missing in the auth-indicators array. A remote attacker, under specific configurations involving GSSAPI authentication and a Kerberos environment, could exploit this to cause the SSH authentication path to crash or abort. This leads to a denial of service (DoS), impacting the availability of the SSH service."
+              },
+              "properties": {
+                "security-severity": "3.7",
+                "tags": [
+                  "security",
+                  "vulnerability"
+                ]
+              },
+              "helpUri": "https://nvd.nist.gov/vuln/detail/CVE-2026-55654"
+            },
+            {
+              "id": "CVE-2026-55655",
+              "name": "CVE-2026-55655 in openssh",
+              "shortDescription": {
+                "text": "CVE-2026-55655 in openssh"
+              },
+              "fullDescription": {
+                "text": "A flaw was found in OpenSSH. A local unprivileged attacker on a Linux client host can hijack client-side X11 forwarding connections. This is possible by pre-binding the preferred abstract X socket name when X11 forwarding is enabled and a local UNIX-domain X socket is used. A successful attack can compromise the confidentiality of forwarded X11 traffic, including sensitive window contents and input, and may allow some manipulation of the forwarded session."
+              },
+              "properties": {
+                "security-severity": "6.1",
+                "tags": [
+                  "security",
+                  "vulnerability"
+                ]
+              },
+              "helpUri": "https://nvd.nist.gov/vuln/detail/CVE-2026-55655"
+            },
+            {
+              "id": "CVE-2026-56131",
+              "name": "CVE-2026-56131 in libexpat",
+              "shortDescription": {
+                "text": "CVE-2026-56131 in libexpat"
+              },
+              "fullDescription": {
+                "text": "libexpat before 2.8.2 lacks handler call depth tracking for calls to XML_ResumeParser from within handlers in cases of a policy violation. Thus, a use-after-free can occur (similar to the CVE-2026-50219 situation)."
+              },
+              "properties": {
+                "security-severity": "4.9",
+                "tags": [
+                  "security",
+                  "vulnerability"
+                ]
+              },
+              "helpUri": "https://nvd.nist.gov/vuln/detail/CVE-2026-56131"
+            },
+            {
+              "id": "CVE-2026-56132",
+              "name": "CVE-2026-56132 in libexpat",
+              "shortDescription": {
+                "text": "CVE-2026-56132 in libexpat"
+              },
+              "fullDescription": {
+                "text": "In libexpat before 2.8.2, there is a heap-based buffer overflow in doProlog in xmlparse.c because scaffold backing array reallocation is mishandled when there is data-structure sharing across parsers."
+              },
+              "properties": {
+                "security-severity": "6.9",
+                "tags": [
+                  "security",
+                  "vulnerability"
+                ]
+              },
+              "helpUri": "https://nvd.nist.gov/vuln/detail/CVE-2026-56132"
+            },
+            {
+              "id": "CVE-2026-56403",
+              "name": "CVE-2026-56403 in libexpat",
+              "shortDescription": {
+                "text": "CVE-2026-56403 in libexpat"
+              },
+              "fullDescription": {
+                "text": "libexpat before 2.8.2 has an integer overflow in storeAtts."
+              },
+              "properties": {
+                "security-severity": "6.9",
+                "tags": [
+                  "security",
+                  "vulnerability"
+                ]
+              },
+              "helpUri": "https://nvd.nist.gov/vuln/detail/CVE-2026-56403"
+            },
+            {
+              "id": "CVE-2026-56404",
+              "name": "CVE-2026-56404 in libexpat",
+              "shortDescription": {
+                "text": "CVE-2026-56404 in libexpat"
+              },
+              "fullDescription": {
+                "text": "libexpat before 2.8.2 has an integer overflow in addBinding."
+              },
+              "properties": {
+                "security-severity": "6.9",
+                "tags": [
+                  "security",
+                  "vulnerability"
+                ]
+              },
+              "helpUri": "https://nvd.nist.gov/vuln/detail/CVE-2026-56404"
+            },
+            {
+              "id": "CVE-2026-56405",
+              "name": "CVE-2026-56405 in libexpat",
+              "shortDescription": {
+                "text": "CVE-2026-56405 in libexpat"
+              },
+              "fullDescription": {
+                "text": "libexpat before 2.8.2 has an integer overflow in getAttributeId."
+              },
+              "properties": {
+                "security-severity": "6.9",
+                "tags": [
+                  "security",
+                  "vulnerability"
+                ]
+              },
+              "helpUri": "https://nvd.nist.gov/vuln/detail/CVE-2026-56405"
+            },
+            {
+              "id": "CVE-2026-56406",
+              "name": "CVE-2026-56406 in libexpat",
+              "shortDescription": {
+                "text": "CVE-2026-56406 in libexpat"
+              },
+              "fullDescription": {
+                "text": "libexpat before 2.8.2 has an integer overflow in XML_ParseBuffer because it lacked a check that was present in XML_Parse."
+              },
+              "properties": {
+                "security-severity": "6.9",
+                "tags": [
+                  "security",
+                  "vulnerability"
+                ]
+              },
+              "helpUri": "https://nvd.nist.gov/vuln/detail/CVE-2026-56406"
+            },
+            {
+              "id": "CVE-2026-56407",
+              "name": "CVE-2026-56407 in libexpat",
+              "shortDescription": {
+                "text": "CVE-2026-56407 in libexpat"
+              },
+              "fullDescription": {
+                "text": "libexpat before 2.8.2 has an integer overflow in doProlog that is related to storeEntityValue and entity textLen."
+              },
+              "properties": {
+                "security-severity": "6.9",
+                "tags": [
+                  "security",
+                  "vulnerability"
+                ]
+              },
+              "helpUri": "https://nvd.nist.gov/vuln/detail/CVE-2026-56407"
+            },
+            {
+              "id": "CVE-2026-56408",
+              "name": "CVE-2026-56408 in libexpat",
+              "shortDescription": {
+                "text": "CVE-2026-56408 in libexpat"
+              },
+              "fullDescription": {
+                "text": "libexpat before 2.8.2 has an integer overflow in copyString."
+              },
+              "properties": {
+                "security-severity": "6.9",
+                "tags": [
+                  "security",
+                  "vulnerability"
+                ]
+              },
+              "helpUri": "https://nvd.nist.gov/vuln/detail/CVE-2026-56408"
+            },
+            {
+              "id": "CVE-2026-56409",
+              "name": "CVE-2026-56409 in libexpat",
+              "shortDescription": {
+                "text": "CVE-2026-56409 in libexpat"
+              },
+              "fullDescription": {
+                "text": "xmlwf in libexpat before 2.8.2 has an integer overflow for the output filename when -d outputDir is used."
+              },
+              "properties": {
+                "security-severity": "6.5",
+                "tags": [
+                  "security",
+                  "vulnerability"
+                ]
+              },
+              "helpUri": "https://nvd.nist.gov/vuln/detail/CVE-2026-56409"
+            },
+            {
+              "id": "CVE-2026-56410",
+              "name": "CVE-2026-56410 in libexpat",
+              "shortDescription": {
+                "text": "CVE-2026-56410 in libexpat"
+              },
+              "fullDescription": {
+                "text": "xmlwf in libexpat before 2.8.2 has an integer overflow in resolveSystemId."
+              },
+              "properties": {
+                "security-severity": "6.9",
+                "tags": [
+                  "security",
+                  "vulnerability"
+                ]
+              },
+              "helpUri": "https://nvd.nist.gov/vuln/detail/CVE-2026-56410"
+            },
+            {
+              "id": "CVE-2026-56411",
+              "name": "CVE-2026-56411 in libexpat",
+              "shortDescription": {
+                "text": "CVE-2026-56411 in libexpat"
+              },
+              "fullDescription": {
+                "text": "xmlwf in libexpat before 2.8.2 has an integer overflow in endDoctypeDecl via NOTATION declarations."
+              },
+              "properties": {
+                "security-severity": "6.9",
+                "tags": [
+                  "security",
+                  "vulnerability"
+                ]
+              },
+              "helpUri": "https://nvd.nist.gov/vuln/detail/CVE-2026-56411"
+            },
+            {
+              "id": "CVE-2026-56412",
+              "name": "CVE-2026-56412 in libexpat",
+              "shortDescription": {
+                "text": "CVE-2026-56412 in libexpat"
+              },
+              "fullDescription": {
+                "text": "libexpat before 2.8.2 does not consider XML_TOK_DATA_CHARS in doCdataSection and thus lacks handler call depth tracking for various calls from within handlers in cases of a policy violation. Thus, a use-after-free can occur. NOTE: this issue exists because of an incomplete fix for CVE-2026-50219."
+              },
+              "properties": {
+                "security-severity": "5.9",
+                "tags": [
+                  "security",
+                  "vulnerability"
+                ]
+              },
+              "helpUri": "https://nvd.nist.gov/vuln/detail/CVE-2026-56412"
+            },
+            {
+              "id": "CVE-2026-66046",
+              "name": "CVE-2026-66046 in libexpat",
+              "shortDescription": {
+                "text": "CVE-2026-66046 in libexpat"
+              },
+              "fullDescription": {
+                "text": "Expat through 2.8.3 contains a denial of service vulnerability caused by quadratic algorithmic complexity in the storeAtts() function in xmlparse.c, where processing N specified attributes with non-normalized values triggers an O(N^2) linear scan of elementType->defaultAtts to determine CDATA status. A remote unauthenticated attacker can supply a single well-formed XML document of a few megabytes to an application parsing untrusted XML to cause excessive CPU consumption, resulting in denial of service without requiring authentication, external entity resolution, or non-default parser options."
+              },
+              "properties": {
+                "security-severity": "8.7",
+                "tags": [
+                  "security",
+                  "vulnerability"
+                ]
+              },
+              "helpUri": "https://nvd.nist.gov/vuln/detail/CVE-2026-66046"
+            },
+            {
+              "id": "CVE-2026-6732",
+              "name": "CVE-2026-6732 in libxml2",
+              "shortDescription": {
+                "text": "CVE-2026-6732 in libxml2"
+              },
+              "fullDescription": {
+                "text": "A flaw was found in libxml2. This vulnerability occurs when the library processes a specially crafted XML Schema Definition (XSD) validated document that includes an internal entity reference. An attacker could exploit this by providing a malicious document, leading to a type confusion error that causes the application to crash. This results in a denial of service (DoS), making the affected system or application unavailable."
+              },
+              "properties": {
+                "security-severity": "7.5",
+                "tags": [
+                  "security",
+                  "vulnerability"
+                ]
+              },
+              "helpUri": "https://nvd.nist.gov/vuln/detail/CVE-2026-6732"
+            },
+            {
+              "id": "CVE-2026-73281",
+              "name": "CVE-2026-73281 in openssh",
+              "shortDescription": {
+                "text": "CVE-2026-73281 in openssh"
+              },
+              "fullDescription": {
+                "text": "In ssh-agent in OpenSSH before 10.5, some operations can occur remotely but were intended to occur only locally, including operations that add tokens or use keys. This is caused by misinteraction between agent locking and the session-bind@openssh.com extension."
+              },
+              "properties": {
+                "security-severity": "3.5",
+                "tags": [
+                  "security",
+                  "vulnerability"
+                ]
+              },
+              "helpUri": "https://nvd.nist.gov/vuln/detail/CVE-2026-73281"
+            },
+            {
+              "id": "CVE-2026-73282",
+              "name": "CVE-2026-73282 in openssh",
+              "shortDescription": {
+                "text": "CVE-2026-73282 in openssh"
+              },
+              "fullDescription": {
+                "text": "In ssh in OpenSSH before 10.5, a use-after-free for realloc data can occur if a certain pair of remote-forwarding operations are concurrent."
+              },
+              "properties": {
+                "security-severity": "4.8",
+                "tags": [
+                  "security",
+                  "vulnerability"
+                ]
+              },
+              "helpUri": "https://nvd.nist.gov/vuln/detail/CVE-2026-73282"
+            },
+            {
+              "id": "CVE-2026-73283",
+              "name": "CVE-2026-73283 in openssh",
+              "shortDescription": {
+                "text": "CVE-2026-73283 in openssh"
+              },
+              "fullDescription": {
+                "text": "In sshd in OpenSSH before 10.5, the restrict keyword (in authorized_keys) was supposed to be applicable to tunnel forwarding but was not."
+              },
+              "properties": {
+                "security-severity": "2.5",
+                "tags": [
+                  "security",
+                  "vulnerability"
+                ]
+              },
+              "helpUri": "https://nvd.nist.gov/vuln/detail/CVE-2026-73283"
+            },
+            {
+              "id": "CVE-2026-75805",
+              "name": "CVE-2026-75805 in openssl",
+              "shortDescription": {
+                "text": "CVE-2026-75805 in openssl"
+              },
+              "fullDescription": {
+                "text": "Issue summary: A CMP client that requests certificate revocation on the basis\nof a PKCS#10 CSR may dereference a NULL pointer and terminate abnormally when\nprocessing a crafted revocation response. \n\nImpact summary: The NULL pointer dereference happens on a read which \nleads to a crash and a Denial of Service for the affected client application.\n\nCWE: CWE-476: NULL-pointer dereference\n\nDescription: A CMP client revoking a certificate has to tell the server which\ncertificate to revoke, and may do so by supplying a PKCS#10 CSR instead of the\ncertificate itself or its issuer name and serial number. This is\n'openssl cmp -cmd rr -csr <file>' on the command line, or\nOSSL_CMP_exec_RR_ses() with the certificate supplied via\nOSSL_CMP_CTX_set1_p10CSR() through the API.\n\nA CSR does not contain the issuer name and serial number of the certificate,\nso the client does not send them. A server may optionally name the\ncertificate it revoked in its response, and the client then compares that\nname against what it sent. Having sent neither an issuer name nor a serial\nnumber, it has nothing to compare against, and a server returning a specially\ncrafted name causes the client to read from a NULL pointer and crash.\n\nThe revocation response is checked for valid message protection before\nthe affected code is reached, so an attacker must be a malicious or\ncompromised CMP server, or a man-in-the-middle in possession of the\nsecret used for message protection. Clients that identify the certificate\nto be revoked by a certificate or by issuer and serial number rather\nthan by a PKCS#10 CSR are not affected.\n\nFIPS impact: no\nNo FIPS modules are affected by this issue, as the CMP protocol\nimplementation is outside the OpenSSL FIPS module boundary."
+              },
+              "properties": {
+                "security-severity": "5.3",
+                "tags": [
+                  "security",
+                  "vulnerability"
+                ]
+              },
+              "helpUri": "https://nvd.nist.gov/vuln/detail/CVE-2026-75805"
+            },
+            {
+              "id": "CVE-2026-75806",
+              "name": "CVE-2026-75806 in openssl",
+              "shortDescription": {
+                "text": "CVE-2026-75806 in openssl"
+              },
+              "fullDescription": {
+                "text": "Issue summary: An established DTLS 1.2 association using an AEAD cipher suite\ncan be terminated by a single unauthenticated datagram whose encrypted\nfragment is shorter than the mandatory explicit IV and authentication tag\noverhead.\n\nImpact summary: An attacker who can send a datagram that is routed to an\nexisting DTLS 1.2 association can tear that association down without knowing\nany key material. This is a Denial of Service limited to the targeted\nassociation. There is no memory safety or confidentiality impact.\n\nCWE: CWE-1284: Improper Validation of Specified Quantity in Input\n\nDescription: In TLS 1.2 and DTLS 1.2 every record protected by an AEAD cipher\nsuite carries an explicit IV followed by the ciphertext and an authentication\ntag. When decrypting such a record the record layer passed the record length to\nthe cipher implementation before checking that the record was long enough to\ncontain the explicit IV and the tag. For a record shorter than that overhead the\ncipher implementation rejected the impossible length, and the record layer\ntreated this as an internal failure and raised a fatal internal_error alert\ninstead of treating the record as one that failed authentication.\n\nIn TLS 1.2 the same record causes a fatal internal_error alert instead of the\nexpected bad_record_mac alert. Since any undecryptable record already\nterminates a TLS connection, this is a protocol conformance issue rather than\na security issue in TLS.\n\nThe fix validates the record length against the explicit IV and tag length\nbefore any AEAD processing, so that TLS reports bad_record_mac and DTLS\nsilently discards the record.\n\nFIPS impact: no\nThe affected code is outside the FIPS module boundary."
+              },
+              "properties": {
+                "security-severity": "5.3",
+                "tags": [
+                  "security",
+                  "vulnerability"
+                ]
+              },
+              "helpUri": "https://nvd.nist.gov/vuln/detail/CVE-2026-75806"
+            },
+            {
+              "id": "CVE-2026-76641",
+              "name": "CVE-2026-76641 in libexpat",
+              "shortDescription": {
+                "text": "CVE-2026-76641 in libexpat"
+              },
+              "fullDescription": {
+                "text": "Expat through 2.8.3 contains an out-of-bounds read vulnerability that allows attackers to trigger memory corruption by processing XML with external entity parsers created via XML_ExternalEntityParserCreate. A struct size mismatch between ELEMENT_TYPE members causes storeAtts to read the attIndex member past allocated memory boundaries, resulting in failure to normalize whitespace in non-CDATA attributes or a wild pointer dereference causing a segfault. This vulnerability was introduced by the fix for CVE-2026-66046."
+              },
+              "properties": {
+                "security-severity": "8.7",
+                "tags": [
+                  "security",
+                  "vulnerability"
+                ]
+              },
+              "helpUri": "https://nvd.nist.gov/vuln/detail/CVE-2026-76641"
+            },
+            {
+              "id": "CVE-2026-76957",
+              "name": "CVE-2026-76957 in libexpat",
+              "shortDescription": {
+                "text": "CVE-2026-76957 in libexpat"
+              },
+              "fullDescription": {
+                "text": "libexpat before 2.8.4 lacks handler call depth tracking with custom encoding callbacks. Thus, a use-after-free can occur. NOTE: this is similar to CVE-2026-50219, CVE-2026-56131 and CVE-2026-56412."
+              },
+              "properties": {
+                "security-severity": "7.8",
+                "tags": [
+                  "security",
+                  "vulnerability"
+                ]
+              },
+              "helpUri": "https://nvd.nist.gov/vuln/detail/CVE-2026-76957"
+            },
+            {
+              "id": "CVE-2026-77214",
+              "name": "CVE-2026-77214 in libexpat",
+              "shortDescription": {
+                "text": "CVE-2026-77214 in libexpat"
+              },
+              "fullDescription": {
+                "text": "libexpat before commit 13c5f63 contains a heap buffer over-read vulnerability in xmlparse.c. XML_ParseBuffer advances the parse buffer end with parser->m_bufferEnd += len using a caller-supplied length that is not validated against the allocated buffer size, so repeated XML_ParseBuffer calls move m_bufferEnd past the end of the heap allocation and subsequent parsing reads out of bounds. Reaching this path requires a parse buffer to already be present; otherwise XML_ParseBuffer returns XML_ERROR_NO_BUFFER. A buffer is present after a prior call to XML_GetBuffer, either directly (the common case) or indirectly through a prior XML_Parse call that allocates the buffer internally. The over-read discloses adjacent heap memory to the calling application, recovering heap pointers, libc function pointers, and code pointers sufficient to defeat ASLR and build further exploitation primitives."
+              },
+              "properties": {
+                "security-severity": "8.3",
+                "tags": [
+                  "security",
+                  "vulnerability"
+                ]
+              },
+              "helpUri": "https://nvd.nist.gov/vuln/detail/CVE-2026-77214"
+            },
+            {
+              "id": "CVE-2026-77696",
+              "name": "CVE-2026-77696 in openssl",
+              "shortDescription": {
+                "text": "CVE-2026-77696 in openssl"
+              },
+              "fullDescription": {
+                "text": "Issue summary: SM2 signature generation uses non-constant-time arithmetic\non secret values, forming a timing side-channel.\n\nImpact summary: An attacker able to measure SM2 signing times may learn\ninformation about the per-signature secret nonce, which over many signatures\ncan, via a lattice / Hidden Number Problem attack, lead to recovery of the\nprivate key.\n\nCWE: CWE-208: Observable Timing Discrepancy\n\nDescription: SM2 signature generation computes the signature value using\nvariable-time BIGNUM operations on the secret nonce and the private key, so\nthe time taken to produce an SM2 signature depends on these secret values,\nforming a timing side-channel.\n\nApplications performing SM2 signature generation are affected on all\nplatforms.\n\nFIPS Impact: no\nSM2 is not a FIPS algorithm."
+              },
+              "properties": {
+                "security-severity": "3.7",
+                "tags": [
+                  "security",
+                  "vulnerability"
+                ]
+              },
+              "helpUri": "https://nvd.nist.gov/vuln/detail/CVE-2026-77696"
+            },
+            {
+              "id": "CVE-2026-84782",
+              "name": "CVE-2026-84782 in openssl",
+              "shortDescription": {
+                "text": "CVE-2026-84782 in openssl"
+              },
+              "fullDescription": {
+                "text": "Issue summary: The DTLS retransmission logic does not correctly handle\na handshake message write that is suspended part-way through.\nThe retransmitted message can be read past the message buffer and\nthe retransmission overwrites the internal state the suspended write\nneeds to resume correctly.\n\nImpact summary: The retransmitted message can disclose a heap memory\nto the peer as plaintext handshake data or cause a crash and a Denial\nof Service when the read reaches an unmapped memory region.\n\nCWE: CWE-125: Out-of-bounds Read\n\nDescription: DTLS handshake messages can be written out in multiple\nfragments, and a write can suspend mid-message (returning WANT_WRITE)\nif the underlying transport temporarily cannot accept more data. While\nsuch a write is suspended, the DTLS retransmission timer may\nindependently fire and ask the retransmission logic to resend an\nearlier, already-acknowledged-as-sent message from its retransmit\nqueue.\n\nThe retransmission logic reused the same internal buffer and position\ntracking as the message that was still being written, without\nresetting the position back to the start of the message being\nretransmitted. As a result the retransmission was read starting from\nwherever the suspended write had left off, producing a mislabelled\nmessage whose body was leftover bytes from the other, larger message\nstill in flight - content that was never meant to be sent at that\npoint, and which could run past the end of the allocated buffer.\n\nSeparately, even when the retransmission is positioned correctly,\nallowing it to run to completion while another write is suspended\noverwrites the same shared bookkeeping that the suspended write\ndepends on to resume. When the application later resumes the\nsuspended write (via a subsequent SSL_read(), SSL_write(),\nSSL_accept(), or SSL_connect() call), it finds that bookkeeping in a\nstate inconsistent with the message and aborts the process in\na debugging build.\n\nThe fix resets the retransmission's read position to the start of the\nmessage before resending, and skips retransmission entirely whenever a\nhandshake write is still suspended, deferring to the next call that\nresumes it instead.\n\nFIPS impact: no\nThe affected code is outside the FIPS module boundary."
+              },
+              "properties": {
+                "security-severity": "8.2",
+                "tags": [
+                  "security",
+                  "vulnerability"
+                ]
+              },
+              "helpUri": "https://nvd.nist.gov/vuln/detail/CVE-2026-84782"
+            },
+            {
+              "id": "CVE-2026-84786",
+              "name": "CVE-2026-84786 in openssl",
+              "shortDescription": {
+                "text": "CVE-2026-84786 in openssl"
+              },
+              "fullDescription": {
+                "text": "Issue summary: A DANE-enabled TLS client may crash by dereferencing a NULL\npointer when processing an unusual combination of certificate and TLSA\nrecords.\n\nImpact summary: The impact is limited to a client crash (potential Denial\nof Service).\n\nCWE: CWE-476: NULL Pointer Dereference\n\nDescription: A DANE-enabled TLS client that supports TLSA records with at\nleast one of the PKIX-TA(0) or PKIX-EE(1) usages alongside the DANE-TA(2)\nusage may crash by dereferencing a NULL pointer if the server claims a trusted\nCA's certificate to be its end-entity certificate and has an unusual mix of\nassociated TLSA records.\n\nDANE SMTP clients should not be affected since only the\nDANE-TA(2) and DANE-EE(3) TLSA record usages are specified applicable\nin SMTP.  For example, the Postfix MTA is not affected, while the Exim\nMTA does not at present use OpenSSL's DANE implementation.\n\nUse of DANE in validation of RFC7250 raw public keys (RPKs) is also\nunaffected, as these only use DANE-EE(3) TLSA records.\n\nOnly applications that support combining the DANE PKI with a traditional PKI\nare potentially affected.  A DANE-enabled browser or similar, that uses\nOpenSSL's DANE API could be affected.\n\nFIPS impact: no\nThe DANE API is outside the FIPS module boundary."
+              },
+              "properties": {
+                "security-severity": "7.5",
+                "tags": [
+                  "security",
+                  "vulnerability"
+                ]
+              },
+              "helpUri": "https://nvd.nist.gov/vuln/detail/CVE-2026-84786"
+            },
+            {
+              "id": "CVE-2026-86137",
+              "name": "CVE-2026-86137 in libxml2",
+              "shortDescription": {
+                "text": "CVE-2026-86137 in libxml2"
+              },
+              "fullDescription": {
+                "text": "In libxml2 before 2.15.4, xmlFAParsePosCharGroup has an out-of-bounds read, aka an out-of-bounds read in the NXT macro in xmlregexp."
+              },
+              "properties": {
+                "security-severity": "6.1",
+                "tags": [
+                  "security",
+                  "vulnerability"
+                ]
+              },
+              "helpUri": "https://nvd.nist.gov/vuln/detail/CVE-2026-86137"
+            },
+            {
+              "id": "CVE-2026-86138",
+              "name": "CVE-2026-86138 in libxml2",
+              "shortDescription": {
+                "text": "CVE-2026-86138 in libxml2"
+              },
+              "fullDescription": {
+                "text": "In libxml2 before 2.15.4, xmlDictAddQString in dict.c has an integer overflow and resultant heap-based buffer overflow."
+              },
+              "properties": {
+                "security-severity": "7.8",
+                "tags": [
+                  "security",
+                  "vulnerability"
+                ]
+              },
+              "helpUri": "https://nvd.nist.gov/vuln/detail/CVE-2026-86138"
+            },
+            {
+              "id": "CVE-2026-86139",
+              "name": "CVE-2026-86139 in libxml2",
+              "shortDescription": {
+                "text": "CVE-2026-86139 in libxml2"
+              },
+              "fullDescription": {
+                "text": "In libxml2 before 2.15.4, xmlURIEscapeStr in uri.c has an integer overflow."
+              },
+              "properties": {
+                "security-severity": "7.8",
+                "tags": [
+                  "security",
+                  "vulnerability"
+                ]
+              },
+              "helpUri": "https://nvd.nist.gov/vuln/detail/CVE-2026-86139"
+            },
+            {
+              "id": "CVE-2026-86140",
+              "name": "CVE-2026-86140 in libxml2",
+              "shortDescription": {
+                "text": "CVE-2026-86140 in libxml2"
+              },
+              "fullDescription": {
+                "text": "In libxml2 before 2.15.4, xmlSnprintfElements in valid.c has a strcat stack-based buffer overflow."
+              },
+              "properties": {
+                "security-severity": "8.0",
+                "tags": [
+                  "security",
+                  "vulnerability"
+                ]
+              },
+              "helpUri": "https://nvd.nist.gov/vuln/detail/CVE-2026-86140"
+            },
+            {
+              "id": "CVE-2026-86141",
+              "name": "CVE-2026-86141 in libxml2",
+              "shortDescription": {
+                "text": "CVE-2026-86141 in libxml2"
+              },
+              "fullDescription": {
+                "text": "xmlregexp in libxml2 before 2.15.4 has a NULL pointer dereference in xmlRegNewParserCtxt after a strdup failure, i.e., it does not calculate a string length after NULL checking."
+              },
+              "properties": {
+                "security-severity": "3.3",
+                "tags": [
+                  "security",
+                  "vulnerability"
+                ]
+              },
+              "helpUri": "https://nvd.nist.gov/vuln/detail/CVE-2026-86141"
+            },
+            {
+              "id": "CVE-2026-86142",
+              "name": "CVE-2026-86142 in libxml2",
+              "shortDescription": {
+                "text": "CVE-2026-86142 in libxml2"
+              },
+              "fullDescription": {
+                "text": "In libxml2 before 2.15.4, there is a heap-based buffer overflow in xmlXPtrEvalXPtrPart because of xmlXPtrEval xpointer length saturation."
+              },
+              "properties": {
+                "security-severity": "7.8",
+                "tags": [
+                  "security",
+                  "vulnerability"
+                ]
+              },
+              "helpUri": "https://nvd.nist.gov/vuln/detail/CVE-2026-86142"
+            },
+            {
+              "id": "CVE-2026-86143",
+              "name": "CVE-2026-86143 in libxml2",
+              "shortDescription": {
+                "text": "CVE-2026-86143 in libxml2"
+              },
+              "fullDescription": {
+                "text": "In xmlIO in libxml2 before 2.15.4, an inconsistency in xmlOutputWriteCallback and xmlBufUse causes negative lengths to reach write callbacks, aka a lack of a check for integer overflow before calling writecallback. This has security relevance for many types of uses of that length value within a callback."
+              },
+              "properties": {
+                "security-severity": "7.3",
+                "tags": [
+                  "security",
+                  "vulnerability"
+                ]
+              },
+              "helpUri": "https://nvd.nist.gov/vuln/detail/CVE-2026-86143"
+            },
+            {
+              "id": "CVE-2026-86144",
+              "name": "CVE-2026-86144 in libxml2",
+              "shortDescription": {
+                "text": "CVE-2026-86144 in libxml2"
+              },
+              "fullDescription": {
+                "text": "In xinclude in libxml2 before 2.15.4, xmlXIncludeProcess and xmlXIncludeProcessTree do not propagate parseFlags. This has security relevance for, for example, the XML_PARSE_NONET flag, if (without it) a custom resource loader accesses the internet and triggers XML external entity injection, SSRF, or a denial of service (e.g., for an attacker-controlled internet resource that is intentionally slow)."
+              },
+              "properties": {
+                "security-severity": "7.8",
+                "tags": [
+                  "security",
+                  "vulnerability"
+                ]
+              },
+              "helpUri": "https://nvd.nist.gov/vuln/detail/CVE-2026-86144"
+            },
+            {
+              "id": "CVE-2026-93990",
+              "name": "CVE-2026-93990 in libexpat",
+              "shortDescription": {
+                "text": "CVE-2026-93990 in libexpat"
+              },
+              "fullDescription": {
+                "text": "Expat before 2.8.5 fails to validate that a high surrogate in UTF-16 input is followed by a low surrogate, allowing malformed UTF-16 sequences to be accepted. Attackers can supply UTF-16 encoded XML containing lone high surrogates that consume the following code unit, causing Expat to pass unpaired surrogates to applications built with XML_UNICODE and to silently replace input characters in other builds."
+              },
+              "properties": {
+                "security-severity": "8.7",
+                "tags": [
+                  "security",
+                  "vulnerability"
+                ]
+              },
+              "helpUri": "https://nvd.nist.gov/vuln/detail/CVE-2026-93990"
+            },
+            {
+              "id": "CVE-2026-95690",
+              "name": "CVE-2026-95690 in openssl",
+              "shortDescription": {
+                "text": "CVE-2026-95690 in openssl"
+              },
+              "fullDescription": {
+                "text": "Issue summary: Receiving crafted out-of-sequence DTLS handshake fragments may\ncause OpenSSL to allocate a full message-length reassembly buffer for each\nbuffered message, so a small amount of wire data consumes a large amount of\nmemory.\n\nImpact summary: A remote attacker can send a few small crafted DTLS handshake\nfragments to make a DTLS server or client allocate well over a megabyte of\nmemory per connection, which may lead to memory exhaustion and Denial of\nService if many connections are made.\n\nCWE: CWE-770: Allocation of Resources Without Limits or Throttling\n\nDescription: DTLS handshake messages can arrive out of order and fragmented,\nso OpenSSL buffers fragments of up to ten out-of-sequence messages until\nreassembly is possible. When the first fragment of a new message arrives,\nOpenSSL allocates a buffer sized to the full message length declared in the\nfragment header, plus a reassembly bitmap, instead of storing only the bytes\nactually received. The declared length is capped by the maximum certificate\nlist size, 128KB by default, and that cap applies to every handshake message\ntype rather than only to Certificate messages.\n\nOnly DTLS endpoints reach this code. TLS, QUIC and applications that do not\nuse DTLS are unaffected. An attacker sends fragments that declare a large\nmessage length but carry almost no data, using up to ten distinct message\nsequence numbers.\n\nA single connection can then hold roughly 1.4MB of buffers from about 156\nbytes on the wire. Because the number of buffered messages is capped, memory\nexhaustion requires many connections or many peers, which is why the severity\nis Low.\n\nFIPS impact: no\nThe affected code is outside the FIPS module boundary."
+              },
+              "properties": {
+                "security-severity": "5.3",
+                "tags": [
+                  "security",
+                  "vulnerability"
+                ]
+              },
+              "helpUri": "https://nvd.nist.gov/vuln/detail/CVE-2026-95690"
+            },
+            {
+              "id": "QSP-H001",
+              "name": "QNX IDE target agent (qconn) starts at boot",
+              "shortDescription": {
+                "text": "QNX IDE target agent (qconn) starts at boot"
+              },
+              "fullDescription": {
+                "text": "Remove qconn from the production image's startup."
+              },
+              "properties": {
+                "security-severity": "8.0",
+                "tags": [
+                  "security",
+                  "hardening"
+                ]
+              }
+            },
+            {
+              "id": "QSP-H002",
+              "name": "SSH allows root login",
+              "shortDescription": {
+                "text": "SSH allows root login"
+              },
+              "fullDescription": {
+                "text": "Set PermitRootLogin no, or prohibit-password if root access by key is required."
+              },
+              "properties": {
+                "security-severity": "8.0",
+                "tags": [
+                  "security",
+                  "hardening"
+                ]
+              }
+            },
+            {
+              "id": "QSP-H003",
+              "name": "SSH accepts passwords",
+              "shortDescription": {
+                "text": "SSH accepts passwords"
+              },
+              "fullDescription": {
+                "text": "Set PasswordAuthentication no and KbdInteractiveAuthentication no; use keys."
+              },
+              "properties": {
+                "security-severity": "5.5",
+                "tags": [
+                  "security",
+                  "hardening"
+                ]
+              }
+            },
+            {
+              "id": "QSP-H006",
+              "name": "6 standard setuid binaries",
+              "shortDescription": {
+                "text": "6 standard setuid binaries"
+              },
+              "fullDescription": {
+                "text": "Confirm each is needed on the device; remove those it does not use (ping, traceroute are often unnecessary in production)."
+              },
+              "properties": {
+                "security-severity": "3.0",
+                "tags": [
+                  "security",
+                  "hardening"
+                ]
+              }
+            },
+            {
+              "id": "QSP-S001",
+              "name": "Private key in image",
+              "shortDescription": {
+                "text": "Private key in image"
+              },
+              "fullDescription": {
+                "text": "A secret is shipped in the image, so everyone with the image (and every device built from it) has it."
+              },
+              "properties": {
+                "security-severity": "9.0",
+                "tags": [
+                  "security",
+                  "secret"
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "automationDetails": {
+        "id": "qnx-image/qemu-aarch64/"
+      },
+      "results": [
+        {
+          "ruleId": "CVE-2007-2768",
+          "level": "warning",
+          "message": {
+            "text": "openssh 10.4p1 is affected by CVE-2007-2768 (Medium); fixed in no fix listed. Matched by version: confirm it applies."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "image/bin/scp"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "qsp/v1": "9dd30d7e746ecc8c18560b1191c0aa74"
+          }
+        },
+        {
+          "ruleId": "CVE-2008-3844",
+          "level": "error",
+          "message": {
+            "text": "openssh 10.4p1 is affected by CVE-2008-3844 (High); fixed in no fix listed. Matched by version: confirm it applies."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "image/bin/scp"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "qsp/v1": "bd526a271dad763d073061176233cf82"
+          }
+        },
+        {
+          "ruleId": "CVE-2026-3497",
+          "level": "error",
+          "message": {
+            "text": "openssh 10.4p1 is affected by CVE-2026-3497 (High); fixed in no fix listed. Matched by version: confirm it applies."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "image/bin/scp"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "qsp/v1": "c5a032bf8a3154c16d771c1dff399389"
+          }
+        },
+        {
+          "ruleId": "CVE-2014-9278",
+          "level": "warning",
+          "message": {
+            "text": "openssh 10.4p1 is affected by CVE-2014-9278 (Medium); fixed in no fix listed. Matched by version: confirm it applies."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "image/bin/scp"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "qsp/v1": "263451355b04161ac4a1a5d32037ff1e"
+          }
+        },
+        {
+          "ruleId": "CVE-2026-66046",
+          "level": "error",
+          "message": {
+            "text": "libexpat 2.8.0 is affected by CVE-2026-66046 (High); fixed in no fix listed. Matched by version: confirm it applies."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "image/lib/libexpat.so.2"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "qsp/v1": "d25718cc04544db1b04c85fb3f8d1c24"
+          }
+        },
+        {
+          "ruleId": "CVE-2026-84782",
+          "level": "error",
+          "message": {
+            "text": "openssl 3.0.22 is affected by CVE-2026-84782 (High); fixed in 1.0.2zs, 1.1.1zj, 3.0.23, 3.4.8, 3.5.9, 3.6.5, 4.0.3. Matched by version: confirm it applies."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "image/bin/openssl"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "qsp/v1": "683800dccaa6433566a2ee32f692dd72"
+          }
+        },
+        {
+          "ruleId": "CVE-2026-75806",
+          "level": "warning",
+          "message": {
+            "text": "openssl 3.0.22 is affected by CVE-2026-75806 (Medium); fixed in 1.1.1zj, 3.0.23, 3.4.8, 3.5.9, 3.6.5, 4.0.3. Matched by version: confirm it applies."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "image/bin/openssl"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "qsp/v1": "b08c84cf48bdf339b76ef7ebe83a4455"
+          }
+        },
+        {
+          "ruleId": "CVE-2023-51767",
+          "level": "error",
+          "message": {
+            "text": "openssh 10.4p1 is affected by CVE-2023-51767 (High); fixed in no fix listed. Matched by version: confirm it applies."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "image/bin/scp"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "qsp/v1": "331517acd335bbf2613c9aa42a4adfb6"
+          }
+        },
+        {
+          "ruleId": "CVE-2026-137992",
+          "level": "error",
+          "message": {
+            "text": "libexpat 2.8.0 is affected by CVE-2026-137992 (High); fixed in no fix listed. Matched by version: confirm it applies."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "image/lib/libexpat.so.2"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "qsp/v1": "741803b6820c98d454c966e400db0ec8"
+          }
+        },
+        {
+          "ruleId": "CVE-2026-6732",
+          "level": "error",
+          "message": {
+            "text": "libxml2 2.15.2 is affected by CVE-2026-6732 (High); fixed in 2.15.3. Matched by version: confirm it applies."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "image/lib/libxml2.so.16"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "qsp/v1": "c78674e90bc4d94edf663e1af781efc1"
+          }
+        },
+        {
+          "ruleId": "CVE-2025-69720",
+          "level": "error",
+          "message": {
+            "text": "ncurses 6.4.20230506 is affected by CVE-2025-69720 (High); fixed in 6.5-20251213. Matched by version: confirm it applies."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "image/etc/terminfo/q/qansi"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "qsp/v1": "85996747b7066f0dc2388e33bb1db086"
+          }
+        },
+        {
+          "ruleId": "CVE-2026-117610",
+          "level": "error",
+          "message": {
+            "text": "libexpat 2.8.0 is affected by CVE-2026-117610 (High); fixed in 2.10.0. Matched by version: confirm it applies."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "image/lib/libexpat.so.2"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "qsp/v1": "ba2087bfc3a799c6c37a6307bafdf437"
+          }
+        },
+        {
+          "ruleId": "CVE-2026-118370",
+          "level": "error",
+          "message": {
+            "text": "libexpat 2.8.0 is affected by CVE-2026-118370 (High); fixed in 2.10.0. Matched by version: confirm it applies."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "image/lib/libexpat.so.2"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "qsp/v1": "57cce44d911c0ab467be74a753f085c2"
+          }
+        },
+        {
+          "ruleId": "CVE-2026-115506",
+          "level": "error",
+          "message": {
+            "text": "libexpat 2.8.0 is affected by CVE-2026-115506 (High); fixed in no fix listed. Matched by version: confirm it applies."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "image/lib/libexpat.so.2"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "qsp/v1": "011456eb0a6944c8089df51f0c16cbaf"
+          }
+        },
+        {
+          "ruleId": "CVE-2026-113351",
+          "level": "error",
+          "message": {
+            "text": "libexpat 2.8.0 is affected by CVE-2026-113351 (High); fixed in no fix listed. Matched by version: confirm it applies."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "image/lib/libexpat.so.2"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "qsp/v1": "5b64b27e3783e83845d8e9985e94e67a"
+          }
+        },
+        {
+          "ruleId": "CVE-2026-77214",
+          "level": "error",
+          "message": {
+            "text": "libexpat 2.8.0 is affected by CVE-2026-77214 (High); fixed in 2.9.0. Matched by version: confirm it applies."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "image/lib/libexpat.so.2"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "qsp/v1": "bc590055d0f15439bb7d764d268dfa30"
+          }
+        },
+        {
+          "ruleId": "CVE-2026-45186",
+          "level": "error",
+          "message": {
+            "text": "libexpat 2.8.0 is affected by CVE-2026-45186 (High); fixed in 2.8.1. Matched by version: confirm it applies."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "image/lib/libexpat.so.2"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "qsp/v1": "9ed271949b0a1d92c083cdc40f01b9c7"
+          }
+        },
+        {
+          "ruleId": "CVE-2026-93990",
+          "level": "error",
+          "message": {
+            "text": "libexpat 2.8.0 is affected by CVE-2026-93990 (High); fixed in 2.8.5. Matched by version: confirm it applies."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "image/lib/libexpat.so.2"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "qsp/v1": "fa9d00816ffe5fa175e02ce766343945"
+          }
+        },
+        {
+          "ruleId": "CVE-2026-107496",
+          "level": "error",
+          "message": {
+            "text": "openssl 3.0.22 is affected by CVE-2026-107496 (High); fixed in 1.0.2zt, 1.1.1zk, 3.0.24, 3.5.10, 4.0.4, 4.1.1. Matched by version: confirm it applies."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "image/bin/openssl"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "qsp/v1": "5f79010a00388c8077540eaeb21a8819"
+          }
+        },
+        {
+          "ruleId": "CVE-2026-137951",
+          "level": "warning",
+          "message": {
+            "text": "libexpat 2.8.0 is affected by CVE-2026-137951 (Medium); fixed in no fix listed. Matched by version: confirm it applies."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "image/lib/libexpat.so.2"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "qsp/v1": "a73085cf98fb7be00166e1295af46404"
+          }
+        },
+        {
+          "ruleId": "CVE-2026-55653",
+          "level": "warning",
+          "message": {
+            "text": "openssh 10.4p1 is affected by CVE-2026-55653 (Medium); fixed in no fix listed. Matched by version: confirm it applies."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "image/bin/scp"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "qsp/v1": "230da0c22511d65b67a2b99f4ef295d1"
+          }
+        },
+        {
+          "ruleId": "CVE-2026-76641",
+          "level": "error",
+          "message": {
+            "text": "libexpat 2.8.0 is affected by CVE-2026-76641 (High); fixed in 2.8.4. Matched by version: confirm it applies."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "image/lib/libexpat.so.2"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "qsp/v1": "0b71ae38298d46df101bcecde2b4c4ed"
+          }
+        },
+        {
+          "ruleId": "CVE-2026-134703",
+          "level": "warning",
+          "message": {
+            "text": "libexpat 2.8.0 is affected by CVE-2026-134703 (Medium); fixed in 2.11.0. Matched by version: confirm it applies."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "image/lib/libexpat.so.2"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "qsp/v1": "ea99a4d6ab0702b37db2505c7a451742"
+          }
+        },
+        {
+          "ruleId": "CVE-2026-84786",
+          "level": "error",
+          "message": {
+            "text": "openssl 3.0.22 is affected by CVE-2026-84786 (High); fixed in 1.1.1zk, 3.0.24, 3.5.10, 4.0.4, 4.1.1. Matched by version: confirm it applies."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "image/bin/openssl"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "qsp/v1": "d5507b77dbbed2efed154d9bd3619625"
+          }
+        },
+        {
+          "ruleId": "CVE-2026-139881",
+          "level": "warning",
+          "message": {
+            "text": "libexpat 2.8.0 is affected by CVE-2026-139881 (Medium); fixed in no fix listed. Matched by version: confirm it applies."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "image/lib/libexpat.so.2"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "qsp/v1": "560f420d489d06589eb6a0dc32058a61"
+          }
+        },
+        {
+          "ruleId": "CVE-2026-35189",
+          "level": "warning",
+          "message": {
+            "text": "openssl 3.0.22 is affected by CVE-2026-35189 (Medium); fixed in 1.0.2zs, 1.1.1zj, 3.0.23, 3.4.8, 3.5.9, 3.6.5, 4.0.3. Matched by version: confirm it applies."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "image/bin/openssl"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "qsp/v1": "dd3762bb08996df55750ca62aa4e2463"
+          }
+        },
+        {
+          "ruleId": "CVE-2026-75805",
+          "level": "warning",
+          "message": {
+            "text": "openssl 3.0.22 is affected by CVE-2026-75805 (Medium); fixed in 3.0.23, 3.4.8, 3.5.9, 3.6.5, 4.0.3. Matched by version: confirm it applies."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "image/bin/openssl"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "qsp/v1": "d4e7080b9af0be5f897dea9ec65d0d3f"
+          }
+        },
+        {
+          "ruleId": "CVE-2026-106552",
+          "level": "warning",
+          "message": {
+            "text": "openssh 10.4p1 is affected by CVE-2026-106552 (Medium); fixed in 10.6. Matched by version: confirm it applies."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "image/bin/scp"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "qsp/v1": "3cdf73826a68073b28bde5ab354fb25b"
+          }
+        },
+        {
+          "ruleId": "CVE-2026-124317",
+          "level": "warning",
+          "message": {
+            "text": "libexpat 2.8.0 is affected by CVE-2026-124317 (Medium); fixed in no fix listed. Matched by version: confirm it applies."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "image/lib/libexpat.so.2"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "qsp/v1": "5d004629f54d5e17fea2eaaeab1b3863"
+          }
+        },
+        {
+          "ruleId": "CVE-2026-55654",
+          "level": "note",
+          "message": {
+            "text": "openssh 10.4p1 is affected by CVE-2026-55654 (Low); fixed in no fix listed. Matched by version: confirm it applies."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "image/bin/scp"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "qsp/v1": "741ef5e15ae6b9964f85eeb682197777"
+          }
+        },
+        {
+          "ruleId": "CVE-2026-54872",
+          "level": "note",
+          "message": {
+            "text": "openssl 3.0.22 is affected by CVE-2026-54872 (Low); fixed in 1.0.2zs, 1.1.1zj, 3.0.23, 3.4.8, 3.5.9, 3.6.5, 4.0.3. Matched by version: confirm it applies."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "image/bin/openssl"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "qsp/v1": "cbe0aa720bf2ec0965ea5b140128326f"
+          }
+        },
+        {
+          "ruleId": "CVE-2026-86143",
+          "level": "error",
+          "message": {
+            "text": "libxml2 2.15.2 is affected by CVE-2026-86143 (High); fixed in 2.15.4. Matched by version: confirm it applies."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "image/lib/libxml2.so.16"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "qsp/v1": "fd1afd933ae7fd74fd040a3499642f49"
+          }
+        },
+        {
+          "ruleId": "CVE-2026-77696",
+          "level": "note",
+          "message": {
+            "text": "openssl 3.0.22 is affected by CVE-2026-77696 (Low); fixed in 1.1.1zj, 3.0.23, 3.4.8, 3.5.9, 3.6.5, 4.0.3. Matched by version: confirm it applies."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "image/bin/openssl"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "qsp/v1": "011e82aac4283795d1afde2d775e94aa"
+          }
+        },
+        {
+          "ruleId": "CVE-2026-137073",
+          "level": "warning",
+          "message": {
+            "text": "libxml2 2.15.2 is affected by CVE-2026-137073 (Medium); fixed in no fix listed. Matched by version: confirm it applies."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "image/lib/libxml2.so.16"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "qsp/v1": "8e6d4d71c87a0c5b0f7a0864919cb4b1"
+          }
+        },
+        {
+          "ruleId": "CVE-2026-95690",
+          "level": "warning",
+          "message": {
+            "text": "openssl 3.0.22 is affected by CVE-2026-95690 (Medium); fixed in 1.0.2zt, 1.1.1zk, 3.0.24, 3.5.10, 4.0.4, 4.1.1. Matched by version: confirm it applies."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "image/bin/openssl"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "qsp/v1": "12def3792f1e50c465a6b648e9164117"
+          }
+        },
+        {
+          "ruleId": "CVE-2026-137074",
+          "level": "warning",
+          "message": {
+            "text": "libxml2 2.15.2 is affected by CVE-2026-137074 (Medium); fixed in no fix listed. Matched by version: confirm it applies."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "image/lib/libxml2.so.16"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "qsp/v1": "bf8f426aec2a29555382a4157c41634c"
+          }
+        },
+        {
+          "ruleId": "CVE-2026-86144",
+          "level": "error",
+          "message": {
+            "text": "libxml2 2.15.2 is affected by CVE-2026-86144 (High); fixed in 2.15.4. Matched by version: confirm it applies."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "image/lib/libxml2.so.16"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "qsp/v1": "5c2ddcc9a815e8562c854c16b3507c74"
+          }
+        },
+        {
+          "ruleId": "CVE-2026-120666",
+          "level": "warning",
+          "message": {
+            "text": "openssl 3.0.22 is affected by CVE-2026-120666 (Unknown); fixed in 3.0.24, 3.5.10, 4.0.4, 4.1.1. Matched by version: confirm it applies."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "image/bin/openssl"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "qsp/v1": "2414aaca3a030182e35445e4fe63df7e"
+          }
+        },
+        {
+          "ruleId": "CVE-2026-86140",
+          "level": "error",
+          "message": {
+            "text": "libxml2 2.15.2 is affected by CVE-2026-86140 (High); fixed in 2.15.4. Matched by version: confirm it applies."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "image/lib/libxml2.so.16"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "qsp/v1": "492c94c5fcc9cb1c569ebf6c48a783f9"
+          }
+        },
+        {
+          "ruleId": "CVE-2026-107493",
+          "level": "error",
+          "message": {
+            "text": "openssl 3.0.22 is affected by CVE-2026-107493 (High); fixed in 1.0.2zt, 1.1.1zk, 3.0.24, 3.5.10, 4.0.4, 4.1.1. Matched by version: confirm it applies."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "image/bin/openssl"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "qsp/v1": "fc08b3414991d9d9b7be20baf42aaa2b"
+          }
+        },
+        {
+          "ruleId": "CVE-2026-86142",
+          "level": "error",
+          "message": {
+            "text": "libxml2 2.15.2 is affected by CVE-2026-86142 (High); fixed in 2.15.4. Matched by version: confirm it applies."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "image/lib/libxml2.so.16"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "qsp/v1": "1509814ac8d4779c90ae58feb767493f"
+          }
+        },
+        {
+          "ruleId": "CVE-2026-56404",
+          "level": "warning",
+          "message": {
+            "text": "libexpat 2.8.0 is affected by CVE-2026-56404 (Medium); fixed in 2.8.2. Matched by version: confirm it applies."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "image/lib/libexpat.so.2"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "qsp/v1": "0eb818d8992c42ff1256c91fa89d1166"
+          }
+        },
+        {
+          "ruleId": "CVE-2026-56406",
+          "level": "warning",
+          "message": {
+            "text": "libexpat 2.8.0 is affected by CVE-2026-56406 (Medium); fixed in 2.8.2. Matched by version: confirm it applies."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "image/lib/libexpat.so.2"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "qsp/v1": "16efca36e1f3541800516c2991153e4d"
+          }
+        },
+        {
+          "ruleId": "CVE-2026-56407",
+          "level": "warning",
+          "message": {
+            "text": "libexpat 2.8.0 is affected by CVE-2026-56407 (Medium); fixed in 2.8.2. Matched by version: confirm it applies."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "image/lib/libexpat.so.2"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "qsp/v1": "f10995d054e1878748dfcf283b57cc4d"
+          }
+        },
+        {
+          "ruleId": "CVE-2026-56410",
+          "level": "warning",
+          "message": {
+            "text": "libexpat 2.8.0 is affected by CVE-2026-56410 (Medium); fixed in 2.8.2. Matched by version: confirm it applies."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "image/lib/libexpat.so.2"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "qsp/v1": "a4214e93ac416ec4483d4b528789652d"
+          }
+        },
+        {
+          "ruleId": "CVE-2026-56411",
+          "level": "warning",
+          "message": {
+            "text": "libexpat 2.8.0 is affected by CVE-2026-56411 (Medium); fixed in 2.8.2. Matched by version: confirm it applies."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "image/lib/libexpat.so.2"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "qsp/v1": "a6801586502cfb3a8b0f2e6fbe512cb5"
+          }
+        },
+        {
+          "ruleId": "CVE-2026-106585",
+          "level": "warning",
+          "message": {
+            "text": "openssh 10.4p1 is affected by CVE-2026-106585 (Medium); fixed in 10.6. Matched by version: confirm it applies."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "image/bin/scp"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "qsp/v1": "bc8cac2ce2285ec7364bb54d009a7956"
+          }
+        },
+        {
+          "ruleId": "CVE-2026-137082",
+          "level": "warning",
+          "message": {
+            "text": "libxml2 2.15.2 is affected by CVE-2026-137082 (Medium); fixed in no fix listed. Matched by version: confirm it applies."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "image/lib/libxml2.so.16"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "qsp/v1": "f5b79f81cdcbda0c6e4c2aa1494c42ef"
+          }
+        },
+        {
+          "ruleId": "CVE-2026-56403",
+          "level": "warning",
+          "message": {
+            "text": "libexpat 2.8.0 is affected by CVE-2026-56403 (Medium); fixed in 2.8.2. Matched by version: confirm it applies."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "image/lib/libexpat.so.2"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "qsp/v1": "8ca3a76a01112724bee11135681e9eb7"
+          }
+        },
+        {
+          "ruleId": "CVE-2026-56405",
+          "level": "warning",
+          "message": {
+            "text": "libexpat 2.8.0 is affected by CVE-2026-56405 (Medium); fixed in 2.8.2. Matched by version: confirm it applies."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "image/lib/libexpat.so.2"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "qsp/v1": "32c08d0a4aa07ccec8a58be7ed7831f9"
+          }
+        },
+        {
+          "ruleId": "CVE-2026-56408",
+          "level": "warning",
+          "message": {
+            "text": "libexpat 2.8.0 is affected by CVE-2026-56408 (Medium); fixed in 2.8.2. Matched by version: confirm it applies."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "image/lib/libexpat.so.2"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "qsp/v1": "b440d404ad1ed4d994ae02ae1801bc29"
+          }
+        },
+        {
+          "ruleId": "CVE-2026-76957",
+          "level": "error",
+          "message": {
+            "text": "libexpat 2.8.0 is affected by CVE-2026-76957 (High); fixed in 2.8.4. Matched by version: confirm it applies."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "image/lib/libexpat.so.2"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "qsp/v1": "23d56124ab01c6f3a418e2c692f25305"
+          }
+        },
+        {
+          "ruleId": "CVE-2026-56412",
+          "level": "warning",
+          "message": {
+            "text": "libexpat 2.8.0 is affected by CVE-2026-56412 (Medium); fixed in 2.8.2. Matched by version: confirm it applies."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "image/lib/libexpat.so.2"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "qsp/v1": "de8c09e51c3bd1cd028ceec53eab2000"
+          }
+        },
+        {
+          "ruleId": "CVE-2026-56409",
+          "level": "warning",
+          "message": {
+            "text": "libexpat 2.8.0 is affected by CVE-2026-56409 (Medium); fixed in 2.8.2. Matched by version: confirm it applies."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "image/lib/libexpat.so.2"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "qsp/v1": "7beacc05103b9845bd15302e5573f16c"
+          }
+        },
+        {
+          "ruleId": "CVE-2026-50219",
+          "level": "warning",
+          "message": {
+            "text": "libexpat 2.8.0 is affected by CVE-2026-50219 (Medium); fixed in 2.8.2. Matched by version: confirm it applies."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "image/lib/libexpat.so.2"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "qsp/v1": "ac4fc5c8f6b025405ca2bba151164d17"
+          }
+        },
+        {
+          "ruleId": "CVE-2026-86138",
+          "level": "error",
+          "message": {
+            "text": "libxml2 2.15.2 is affected by CVE-2026-86138 (High); fixed in 2.15.4. Matched by version: confirm it applies."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "image/lib/libxml2.so.16"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "qsp/v1": "a96224f7527d6e4e2d7dfba1a08b772f"
+          }
+        },
+        {
+          "ruleId": "CVE-2026-106583",
+          "level": "error",
+          "message": {
+            "text": "openssh 10.4p1 is affected by CVE-2026-106583 (High); fixed in 10.6. Matched by version: confirm it applies."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "image/bin/scp"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "qsp/v1": "0dc45379de3b9e222da09a2b04ec6797"
+          }
+        },
+        {
+          "ruleId": "CVE-2026-56132",
+          "level": "warning",
+          "message": {
+            "text": "libexpat 2.8.0 is affected by CVE-2026-56132 (Medium); fixed in 2.8.2. Matched by version: confirm it applies."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "image/lib/libexpat.so.2"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "qsp/v1": "0e7aa8f5ebe541cee75022c304eec914"
+          }
+        },
+        {
+          "ruleId": "CVE-2026-86137",
+          "level": "warning",
+          "message": {
+            "text": "libxml2 2.15.2 is affected by CVE-2026-86137 (Medium); fixed in 2.15.4. Matched by version: confirm it applies."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "image/lib/libxml2.so.16"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "qsp/v1": "39ced39514878e17ea6e67a36be5b96c"
+          }
+        },
+        {
+          "ruleId": "CVE-2026-11979",
+          "level": "error",
+          "message": {
+            "text": "libxml2 2.15.2 is affected by CVE-2026-11979 (High); fixed in no fix listed. Matched by version: confirm it applies."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "image/lib/libxml2.so.16"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "qsp/v1": "9a7b2fa1e8e5f0bcda20b37cd59e4ed4"
+          }
+        },
+        {
+          "ruleId": "CVE-2026-56131",
+          "level": "warning",
+          "message": {
+            "text": "libexpat 2.8.0 is affected by CVE-2026-56131 (Medium); fixed in 2.8.2. Matched by version: confirm it applies."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "image/lib/libexpat.so.2"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "qsp/v1": "399de5e3f9eb07f9860e20cc88619f84"
+          }
+        },
+        {
+          "ruleId": "CVE-2026-86139",
+          "level": "error",
+          "message": {
+            "text": "libxml2 2.15.2 is affected by CVE-2026-86139 (High); fixed in 2.15.4. Matched by version: confirm it applies."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "image/lib/libxml2.so.16"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "qsp/v1": "cf0556672858b01f107d9721e21246d4"
+          }
+        },
+        {
+          "ruleId": "CVE-2026-106553",
+          "level": "error",
+          "message": {
+            "text": "openssh 10.4p1 is affected by CVE-2026-106553 (High); fixed in 10.6. Matched by version: confirm it applies."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "image/bin/scp"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "qsp/v1": "ec0daf05c4dadb8e73450fa358a9c997"
+          }
+        },
+        {
+          "ruleId": "CVE-2026-106555",
+          "level": "error",
+          "message": {
+            "text": "openssh 10.4p1 is affected by CVE-2026-106555 (High); fixed in 10.6. Matched by version: confirm it applies."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "image/bin/scp"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "qsp/v1": "57974f72cf7bee9c923b4977dc1ef4c8"
+          }
+        },
+        {
+          "ruleId": "CVE-2026-73282",
+          "level": "warning",
+          "message": {
+            "text": "openssh 10.4p1 is affected by CVE-2026-73282 (Medium); fixed in 10.5. Matched by version: confirm it applies."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "image/bin/scp"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "qsp/v1": "2660dbacceea92becd645356adde7e0b"
+          }
+        },
+        {
+          "ruleId": "CVE-2026-137075",
+          "level": "note",
+          "message": {
+            "text": "libxml2 2.15.2 is affected by CVE-2026-137075 (Low); fixed in no fix listed. Matched by version: confirm it applies."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "image/lib/libxml2.so.16"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "qsp/v1": "4c0bee4457aa46f9f2b63176e2aca112"
+          }
+        },
+        {
+          "ruleId": "CVE-2026-128241",
+          "level": "warning",
+          "message": {
+            "text": "libexpat 2.8.0 is affected by CVE-2026-128241 (Medium); fixed in 2.11.0. Matched by version: confirm it applies."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "image/lib/libexpat.so.2"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "qsp/v1": "a41e7b09e5352c203168beef1bef26b7"
+          }
+        },
+        {
+          "ruleId": "CVE-2026-55655",
+          "level": "warning",
+          "message": {
+            "text": "openssh 10.4p1 is affected by CVE-2026-55655 (Medium); fixed in no fix listed. Matched by version: confirm it applies."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "image/bin/scp"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "qsp/v1": "0fb14ea4f94210a6242d740297a1fc96"
+          }
+        },
+        {
+          "ruleId": "CVE-2026-106582",
+          "level": "note",
+          "message": {
+            "text": "openssh 10.4p1 is affected by CVE-2026-106582 (Low); fixed in 10.6. Matched by version: confirm it applies."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "image/bin/scp"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "qsp/v1": "d153f5d2698595c5a9ca806a514ff813"
+          }
+        },
+        {
+          "ruleId": "CVE-2026-106586",
+          "level": "warning",
+          "message": {
+            "text": "openssh 10.4p1 is affected by CVE-2026-106586 (Medium); fixed in 10.6. Matched by version: confirm it applies."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "image/bin/scp"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "qsp/v1": "f4c4af1ff5b1bf3e7d42c96eac49684f"
+          }
+        },
+        {
+          "ruleId": "CVE-2026-73281",
+          "level": "note",
+          "message": {
+            "text": "openssh 10.4p1 is affected by CVE-2026-73281 (Low); fixed in 10.5. Matched by version: confirm it applies."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "image/bin/scp"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "qsp/v1": "48699485d7611b6c3037ca6e379c9e23"
+          }
+        },
+        {
+          "ruleId": "CVE-2026-73283",
+          "level": "note",
+          "message": {
+            "text": "openssh 10.4p1 is affected by CVE-2026-73283 (Low); fixed in 10.5. Matched by version: confirm it applies."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "image/bin/scp"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "qsp/v1": "9173119162333ce78247849e04f3e6f9"
+          }
+        },
+        {
+          "ruleId": "CVE-2026-106588",
+          "level": "note",
+          "message": {
+            "text": "openssh 10.4p1 is affected by CVE-2026-106588 (Low); fixed in no fix listed. Matched by version: confirm it applies."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "image/bin/scp"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "qsp/v1": "39ae3083ffd0b0bb3e82f4a05cd2f299"
+          }
+        },
+        {
+          "ruleId": "CVE-2026-86141",
+          "level": "note",
+          "message": {
+            "text": "libxml2 2.15.2 is affected by CVE-2026-86141 (Low); fixed in 2.15.4. Matched by version: confirm it applies."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "image/lib/libxml2.so.16"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "qsp/v1": "b44aa9e1c61a0b7472ebecac8a79e32e"
+          }
+        },
+        {
+          "ruleId": "CVE-2026-106587",
+          "level": "note",
+          "message": {
+            "text": "openssh 10.4p1 is affected by CVE-2026-106587 (Low); fixed in 10.6. Matched by version: confirm it applies."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "image/bin/scp"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "qsp/v1": "f5609a3d622d7d4ba9ea78a243333089"
+          }
+        },
+        {
+          "ruleId": "CVE-2026-106589",
+          "level": "note",
+          "message": {
+            "text": "openssh 10.4p1 is affected by CVE-2026-106589 (Low); fixed in no fix listed. Matched by version: confirm it applies."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "image/bin/scp"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "qsp/v1": "353904e78f5f78485e179f56f31af8c2"
+          }
+        },
+        {
+          "ruleId": "CVE-2026-106584",
+          "level": "note",
+          "message": {
+            "text": "openssh 10.4p1 is affected by CVE-2026-106584 (Low); fixed in 10.6. Matched by version: confirm it applies."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "image/bin/scp"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "qsp/v1": "28e215b7eb1c8c01f0ab32351d9a10f7"
+          }
+        },
+        {
+          "ruleId": "CVE-2026-123158",
+          "level": "error",
+          "message": {
+            "text": "openssh 10.4p1: CVE-2026-123158 triaged as not_affected (requires configuration, The advisory affects sshd built with musl libc and without PAM. QNX does not use musl, and this image's sshd_config sets UsePAM yes. Reviewed against the image configuration; revisit if sshd or its PAM setup changes.)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "image/bin/scp"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "qsp/v1": "f001d1c3481c013e694b7ff00e417807"
+          },
+          "suppressions": [
+            {
+              "kind": "external",
+              "status": "accepted",
+              "justification": "requires configuration, The advisory affects sshd built with musl libc and without PAM. QNX does not use musl, and this image's sshd_config sets UsePAM yes. Reviewed against the image configuration; revisit if sshd or its PAM setup changes."
+            }
+          ]
+        },
+        {
+          "ruleId": "QSP-H001",
+          "level": "error",
+          "message": {
+            "text": "QNX IDE target agent (qconn) starts at boot. Started by \u201cqconn\u201d. qconn accepts network connections from the QNX IDE to launch, debug and profile processes and transfer files, with no authentication. Fix: Remove qconn from the production image's startup."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "image/startup.sh"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "qsp/v1": "abf29538d6d76c9e438b0006bdf2ac3f"
+          }
+        },
+        {
+          "ruleId": "QSP-H002",
+          "level": "error",
+          "message": {
+            "text": "SSH allows root login. PermitRootLogin yes Fix: Set PermitRootLogin no, or prohibit-password if root access by key is required."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "image/etc/ssh/sshd_config"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "qsp/v1": "35b2bf30319dc139e094dac821aeb955"
+          }
+        },
+        {
+          "ruleId": "QSP-H003",
+          "level": "warning",
+          "message": {
+            "text": "SSH accepts passwords. PasswordAuthentication no, but UsePAM yes with keyboard-interactive authentication enabled: PAM still accepts passwords Fix: Set PasswordAuthentication no and KbdInteractiveAuthentication no; use keys."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "image/etc/ssh/sshd_config"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "qsp/v1": "b43f2a85acbda4ce06fe42c64ef285c2"
+          }
+        },
+        {
+          "ruleId": "QSP-H006",
+          "level": "note",
+          "message": {
+            "text": "6 standard setuid binaries. Conventionally setuid: login, passwd, ping, su, traceroute, traceroute6 Fix: Confirm each is needed on the device; remove those it does not use (ping, traceroute are often unnecessary in production)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "image/bin/login, /bin/passwd, /bin/ping, /bin/su, /bin/traceroute, /bin/traceroute6"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "qsp/v1": "6014402771b85e4cf9fe7c4458910122"
+          }
+        },
+        {
+          "ruleId": "QSP-S001",
+          "level": "error",
+          "message": {
+            "text": "OPENSSH PRIVATE KEY shipped at /var/ssh/ssh_host_ed25519_key. Generate keys on first boot."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "image/var/ssh/ssh_host_ed25519_key"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "qsp/v1": "0da9c748eb5c909f50ea08e4fdf7d810"
+          }
+        },
+        {
+          "ruleId": "QSP-S001",
+          "level": "error",
+          "message": {
+            "text": "OPENSSH PRIVATE KEY shipped at /var/ssh/ssh_host_rsa_key. Generate keys on first boot."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "image/var/ssh/ssh_host_rsa_key"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "qsp/v1": "59c61c1f3c78649f552186050fdf4189"
+          }
+        }
+      ]
+    }
+  ]
+}

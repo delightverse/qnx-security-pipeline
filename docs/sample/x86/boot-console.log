@@ -1,0 +1,33 @@
+
+non UEFI or UEFI+CSM boot
+ACPI table not found (0x4746434d)
+System behaves poorly without PCID support.
+overriding mask for controller 2, vector_base 0
+---> Starting slogger2
+---> Starting PCI Services
+---> Starting fsevmgr
+---> Starting devb
+# ---> Mounting file systems
+Path=0 - Intel 82371SB
+ target=0 lun=0     Direct-Access(0) -          QEMU HARDDISK    Rev: 2.5+
+Path=1 - Intel 82371SB
+ target=0 lun=0            CD-ROM(5) - QEMU     QEMU DVD-ROM     Rev: 2.5+
+---> Mounting file systems
+---> Starting Networking
+if_up: tries exhausted
+ifconfig: interface vtnet0 does not exist
+no valid interfaces found
+---> Starting sshd
+Memory fault (core dumped) 
+---> Starting misc
+QSP-TESTS-BEGIN
+QSP-TEST-START /system/bin/qsp-test-msgpass_test
+1..3
+ok 1 - channel created (chid 1)
+ok 2 - connected to own channel (coid 1073741825)
+ok 3 - 1000 message round trips verified (mean 217679 ns)
+QSP-TEST-RESULT /system/bin/qsp-test-msgpass_test 0
+QSP-TESTS-END
+
+To exit QEMU, type <ctrl>a x
+
