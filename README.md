@@ -54,12 +54,18 @@ Audit of the default `mkqnximage` x86_64 QEMU image from QNX SDP 8.0.5:
 |---|---|
 | Host | Linux x86_64 (Ubuntu 24.04) |
 | QNX | QNX SDP 8.0.5 (`qnxsdp-env.sh` sourced), `mkqnximage` |
-| Target | x86_64, QNX 8.0 in QEMU (`mkqnximage --type=qemu --arch=x86_64`) |
-| Toolchain | `qcc` (GCC 12.2.0, `gcc_ntox86_64`) |
+| Target | QNX 8.0 in QEMU: x86_64 and aarch64le (`mkqnximage --type=qemu --arch=...`) |
+| Toolchain | `qcc` (GCC 12.2.0; `gcc_ntox86_64`, `gcc_ntoaarch64le`) |
 | Python | 3.11 or newer, standard library only |
-| Other | `openssl` (signature checks), `qemu-system-x86_64` 8.2 (boot test), [Grype](https://github.com/anchore/grype) (vulnerability scan) |
+| Other | `openssl` (signature checks), QEMU 8.2 (`qemu-system-x86_64`, or `qemu-system-aarch64` from Ubuntu's `qemu-system-arm`) for the boot test, [Grype](https://github.com/anchore/grype) (vulnerability scan) |
 
 QNX software is licensed separately and is **not** included in this repository.
+
+aarch64 images also need two SDP packages that a default install may lack:
+`com.qnx.qnx800.target.qemuvirt` (provides `startup-qemu-virt`) and
+`com.qnx.qnx800.target.driver.virtio.devb` (the disk driver `devb-virtio`). Without the
+second, mkqnximage builds an image that cannot mount its disk; the audit reports the
+driver as missing on the build host.
 
 ## Quick start
 
@@ -82,16 +88,22 @@ QSP_REPORT_ARGS="--fail-on kev --fail-on-secrets --fail-on-hardening high" \
 xdg-open out/report.html
 ```
 
-Outputs in `out/`: `sbom.cdx.json`, `files.json` (per-file integrity),
-`grype.json`, `report.html`, `report.json`, `boot-console.log`, `boot-test.json`.
+Outputs in `out/`: `sbom.cdx.json`, `files.json` (per-file integrity), `grype.json`,
+`report.html`, `report.json`, `qsp.sarif`, and from the boot test `boot-console.log`,
+`boot-test.json`, `boot-test.xml`. The target architecture is read from the image
+buildfile, so the same commands work for an aarch64 project. To remove the boot-test
+hooks from an image project: `scripts/boot-test.sh --clean <project>`.
 
 ### Exit codes
 
 | Command | 0 | 1 | 2 | 3 |
 |---|---|---|---|---|
-| `qsp sbom --strict` | verified | usage error | integrity or signature failure | |
+| `qsp sbom --strict` | verified | usage error | integrity, signature or architecture failure | |
 | `qsp report` | policy passed | usage error | | policy failed |
+| `qsp diff` | no new risk | usage error | | new risk at `--fail-on-new` level |
+| `qsp verify` | signatures valid | usage error | a signature does not match | |
 | `boot-test.sh` | tests passed | a test failed | setup or boot problem | |
+| `audit-image.sh` | as `qsp report` | setup error | integrity failure (SBOM stage) | policy failed |
 
 ## Use in CI
 
@@ -108,7 +120,7 @@ self-hosted runner is typical). After your image build:
   run: |
     source "$QNX_SDP/qnxsdp-env.sh"
     QSP_REPORT_ARGS="--fail-on kev --fail-on-secrets" scripts/audit-image.sh "$IMAGE_PROJECT" out
-- uses: actions/upload-artifact@v4
+- uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
   if: always()
   with: { name: qnx-audit, path: out/ }
 ```
@@ -214,10 +226,16 @@ file and compares it with the record. Symlinks are followed to the real file.
 
 **Trust in the signing key.** The key inside `package.sig` proves nothing alone, so
 the tool pins the key fingerprint
-`3c39cc91e5da80bef7b54543b6012da554e0b8a393a1b27b9d47d6a8bb976952`, which signed all
-87 records checked in SDP 8.0.5. This is trust on first use: we have not found a
+`3c39cc91e5da80bef7b54543b6012da554e0b8a393a1b27b9d47d6a8bb976952`, which signed every
+record checked in SDP 8.0.5 (87 at install, and the two aarch64 packages added later). This is trust on first use: we have not found a
 fingerprint published by QNX. Use `--trusted-key` to add keys and `--trust-any-key`
 to report without pinning.
+
+**Architecture.** Buildfiles name most SDP files without a path (`sbin/devb-virtio`),
+so the tool looks them up under the target architecture, and the wrong one would verify
+the wrong files. The architecture comes from the boot image's `[virtual=ARCH,...]`
+attribute; an explicit `--arch` that contradicts it, or the ELF headers of your own
+programs, fails the integrity check.
 
 **Upstream versions.** QNX numbers its packages its own way (Unbound is package
 `0.6.0`), and binaries carry a QNX stamp `name/package-version`, which is not the
