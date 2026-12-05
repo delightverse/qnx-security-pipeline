@@ -41,8 +41,9 @@ aarch64le.
   integrity check.
 - [Sample reports](https://delightverse.github.io/qnx-security-pipeline/) from real x86_64 and
   aarch64 images, published with GitHub Pages from `docs/`.
-- [Codelab](docs/codelab-boot-test-qnx-ci.md): boot-test QNX 8.0 in CI without SSH or
-  KVM.
+- [Codelab](https://delightverse.github.io/qnx-security-pipeline/codelab/): boot-test QNX 8.0
+  in CI without SSH or KVM, published as a web page generated from
+  `docs/codelab-boot-test-qnx-ci.md`.
 
 ### Security
 
