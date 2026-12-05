@@ -266,7 +266,7 @@ to confirm against the image and QNX's advisories.
 ## Learn more
 
 - [Sample reports](https://delightverse.github.io/qnx-security-pipeline/) from QNX's x86_64 and aarch64 demo images: HTML report, SBOM, SARIF, boot console
-- [Codelab: boot-test QNX 8.0 in CI without SSH or KVM](docs/codelab-boot-test-qnx-ci.md)
+- [Codelab: boot-test QNX 8.0 in CI without SSH or KVM](https://delightverse.github.io/qnx-security-pipeline/codelab/) ([Markdown source](docs/codelab-boot-test-qnx-ci.md))
 - [Threat model](docs/threat-model.md): what the tool protects against, and what it does not
 - [Security policy](SECURITY.md) and [changelog](CHANGELOG.md)
 
@@ -278,6 +278,9 @@ python3 -m ruff check qsp tests && python3 -m mypy qsp && python3 -m unittest
 ```
 
 Unit tests use a synthetic SDP and need no QNX installation.
+
+The codelab page (`docs/codelab/index.html`) is generated from its Markdown with
+`python3 scripts/build-codelab.py`; CI fails if the two are out of step.
 
 ## License
 

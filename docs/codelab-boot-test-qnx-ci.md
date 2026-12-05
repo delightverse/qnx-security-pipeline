@@ -1,5 +1,7 @@
 # Codelab: boot-test QNX 8.0 in CI without SSH or KVM
 
+**Level:** Intermediate · **Duration:** about 30 minutes · **Platforms:** QEMU (x86_64, aarch64), Ubuntu 24.04 · **QNX:** SDP 8.0 · **Author:** Ubah Delight Godson · **Updated:** 5 December 2026
+
 Run your own test programs on a real QNX 8.0 system on every push, on a build machine
 with no KVM and no network access to the guest. QEMU emulates the machine, the tests
 run at the end of boot, and the results come back over the serial console.
@@ -17,7 +19,8 @@ run at the end of boot, and the results come back over the serial console.
 **Time:** about 30 minutes. A boot test takes about a minute on x86_64 in our CI.
 
 **You need:** Linux x86_64 (we use Ubuntu 24.04), QNX SDP 8.0 with `mkqnximage`
-(we use 8.0.5), QEMU 8.2 (`sudo apt install qemu-system-x86`) and this repository.
+(we use 8.0.5; free for non-commercial use through
+[QNX Everywhere](https://qnx.software/en/developers/get-started/qnx-everywhere)), QEMU 8.2 (`sudo apt install qemu-system-x86`) and this repository.
 No KVM, no root inside the guest, no SSH keys.
 
 ## Why not SSH, and why not KVM?
