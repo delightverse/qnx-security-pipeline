@@ -234,7 +234,8 @@ to confirm against the image and QNX's advisories.
 
 - Vulnerability matching covers open-source components only; QNX's own components
   are listed in the SBOM but not in public vulnerability databases.
-- Tested on x86_64 QEMU images; aarch64 builds use the same metadata but are untested.
+- Tested on QEMU images for x86_64 and aarch64le (SDP 8.0.5): audit and boot test on both.
+  Real boards use the same package metadata; their boot tests need the board, not QEMU.
 - The boot test boots without networking, so tests needing a network are out of scope.
 
 ## Development
