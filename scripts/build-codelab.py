@@ -17,6 +17,8 @@ from pathlib import Path
 import markdown
 
 ROOT = Path(__file__).resolve().parent.parent
+# In QNX codelab format (https://github.com/qnx/codelabs), so the same file can be
+# contributed there: metadata block, then '## Step' sections with 'Duration:' lines.
 SOURCE = ROOT / "docs" / "codelab-boot-test-qnx-ci.md"
 OUTPUT = ROOT / "docs" / "codelab" / "index.html"
 REPO = "https://github.com/delightverse/qnx-security-pipeline"
@@ -40,29 +42,44 @@ def _repo_links(body: str) -> str:
     return re.sub(r'href="([^"]+)"', fix, body)
 
 
+def _front_matter(text: str) -> tuple[dict[str, str], str]:
+    """QNX codelab metadata: 'key: value' lines at the top, up to the first blank line."""
+    meta: dict[str, str] = {}
+    lines = text.split("\n")
+    i = 0
+    while i < len(lines) and lines[i].strip():
+        k, sep, v = lines[i].partition(":")
+        if not sep or k.startswith("#"):
+            break
+        meta[k.strip().lower()] = v.strip()
+        i += 1
+    return meta, "\n".join(lines[i:])
+
+
 def build() -> str:
-    text = SOURCE.read_text(encoding="utf-8")
-    title_m = re.match(r"# (.+)\n", text)
-    if not title_m:
-        sys.exit(f"{SOURCE}: expected a '# Title' first line")
-    title = title_m.group(1).removeprefix("Codelab: ").strip()
-    title = title[:1].upper() + title[1:]
-    text = text[title_m.end():]
-    meta_m = re.match(r"\s*(\*\*Level:\*\*.+)\n", text)
-    meta_items: list[tuple[str, str]] = []
-    if meta_m:
-        for item in meta_m.group(1).split(" · "):
-            k = re.match(r"\*\*(.+?):\*\*\s*(.+)", item.strip())
-            if k:
-                meta_items.append((k.group(1), k.group(2)))
-        text = text[meta_m.end():]
+    fm, text = _front_matter(SOURCE.read_text(encoding="utf-8"))
+    title = fm.get("title", "")
+    if not title:
+        sys.exit(f"{SOURCE}: expected QNX codelab metadata with a 'title:' line")
+    text = re.sub(r"^\s*# .+\n", "", text, count=1)  # the page header shows the title
+    minutes = 0
+    for mm, ss in re.findall(r"^Duration:\s*(\d+):(\d+)\s*$", text, flags=re.MULTILINE):
+        minutes += int(mm) + (1 if int(ss) else 0)
+    text = re.sub(r"^Duration:.*\n", "", text, flags=re.MULTILINE)
+    meta_items = [(label, value) for label, value in (
+        ("Level", fm.get("tags", "").capitalize()),
+        ("Duration", f"about {minutes} minutes" if minutes else ""),
+        ("Platforms", fm.get("platforms", "")),
+        ("Author", fm.get("authors", "")),
+        ("Published", fm.get("published", "")),
+    ) if value]
 
     md = markdown.Markdown(extensions=["tables", "fenced_code", "toc"],
                            extension_configs={"toc": {"toc_depth": "2-2"}})
     body = _repo_links(md.convert(text))
     steps = "".join(
         f'<li><a href="#{html.escape(t["id"])}">{html.escape(t["name"])}</a></li>'
-        for t in md.toc_tokens)  # type: ignore[attr-defined]
+        for t in md.toc_tokens)
     meta = "".join(f"<div><dt>{html.escape(k)}</dt><dd>{html.escape(v)}</dd></div>"
                    for k, v in meta_items)
     return TEMPLATE.format(title=html.escape(title), meta=meta, steps=steps, body=body,

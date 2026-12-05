@@ -1,69 +1,95 @@
-# Codelab: boot-test QNX 8.0 in CI without SSH or KVM
+id: boot-test-qnx-in-ci
+title: Boot-test QNX 8.0 in CI without SSH or KVM
+summary: Run your own test programs on QNX 8.0 in QEMU at the end of boot, read the results from the serial console, and get JUnit results in GitHub Actions. No SSH, no KVM, no network.
+categories: Testing & CI
+tags: intermediate
+platforms: QEMU, Ubuntu
+published: 2026-12-05
+featured: false
+status: published
+authors: Ubah Delight Godson
+feedback_link: https://github.com/qnx/codelabs/issues
 
-**Level:** Intermediate · **Duration:** about 30 minutes · **Platforms:** QEMU (x86_64, aarch64), Ubuntu 24.04 · **QNX:** SDP 8.0 · **Author:** Ubah Delight Godson · **Updated:** 5 December 2026
+# Boot-test QNX 8.0 in CI without SSH or KVM
 
-Run your own test programs on a real QNX 8.0 system on every push, on a build machine
-with no KVM and no network access to the guest. QEMU emulates the machine, the tests
-run at the end of boot, and the results come back over the serial console.
+## Overview
+Duration: 3:00
 
-**You will:**
+Run your own test programs on a real QNX 8.0 system on every push, on a build machine with no KVM and no network access to the guest. QEMU emulates the machine, the tests run at the end of boot, and the results come back over the serial console.
 
-1. Write a QNX test program that exercises the microkernel's message passing.
-2. Build it with `qcc`, with exploit mitigations on.
-3. Bake it into a `mkqnximage` image and run it at boot.
-4. Boot the image headless in QEMU and collect the results from the serial console.
-5. Get JUnit results that GitHub, GitLab and Jenkins display.
-6. Run it all in GitHub Actions on a self-hosted runner, safely.
-7. Do the same for an aarch64 image.
+### What you'll learn
 
-**Time:** about 30 minutes. A boot test takes about a minute on x86_64 in our CI.
+* How to write a QNX test program that exercises the microkernel's message passing
+* How to build it with `qcc` with exploit mitigations on, and check them from the host
+* How to bake test programs into a `mkqnximage` image and run them at boot
+* How to boot the image headless in QEMU and collect results from the serial console
+* How to get JUnit results that GitHub, GitLab and Jenkins display
+* How to run it in GitHub Actions on a self-hosted runner, safely
+* How to do the same for an aarch64 image
 
-**You need:** Linux x86_64 (we use Ubuntu 24.04), QNX SDP 8.0 with `mkqnximage`
-(we use 8.0.5; free for non-commercial use through
-[QNX Everywhere](https://qnx.software/en/developers/get-started/qnx-everywhere)), QEMU 8.2 (`sudo apt install qemu-system-x86`) and this repository.
-No KVM, no root inside the guest, no SSH keys.
+### What you'll need
 
-## Why not SSH, and why not KVM?
+* A Linux x86_64 host (this codelab uses Ubuntu 24.04)
+* QNX SDP 8.0 with `mkqnximage` (this codelab uses 8.0.5), free for non-commercial use through [QNX Everywhere](https://qnx.software/en/developers/get-started/qnx-everywhere)
+* QEMU 8.2
+* No KVM, no root inside the guest, no SSH keys
 
-The usual recipe is: boot the target, SSH in, copy the test, run it. In CI that needs a
-network bridge, host keys, a login and a target fast enough to answer in time. Our build
-machine is itself a virtual machine on an older Xeon without usable KVM for QNX 8, so
-QEMU emulates the CPU in software (TCG). In our first attempt the guest's `sshd` also
-crashed under emulation. It could be worked around, but every workaround added a moving
-part.
+### Why not SSH, and why not KVM?
 
-The serial console needs none of that. QNX writes to it from the first moment of boot,
-QEMU can send it to a file, and a shell script can read that file. The test runs as
-part of boot, prints markers, and the host waits for the end marker.
+The usual recipe is: boot the target, SSH in, copy the test, run it. In CI that needs a network bridge, host keys, a login and a target fast enough to answer in time. The build machine used for this codelab is itself a virtual machine on an older Xeon without usable KVM for QNX 8, so QEMU emulates the CPU in software (TCG). In a first attempt, the guest's `sshd` also crashed under emulation. It could be worked around, but every workaround added a moving part.
+
+The serial console needs none of that. QNX writes to it from the first moment of boot, QEMU can send it to a file, and a shell script can read that file. The test runs as part of boot, prints markers, and the host waits for the end marker.
 
 ```
  host                                     QNX guest (QEMU, no network)
- ────                                     ───────────────────────────
- qcc  ─▶ test binary
- mkqnximage ─▶ image with the test ──▶   boot ─▶ startup scripts
-                                                    └▶ run /system/bin/qsp-test-*
- boot-console.log  ◀── serial console ──   QSP-TEST-RESULT <test> <exit status>
- parse ─▶ boot-test.json, boot-test.xml
+ ----                                     ----------------------------
+ qcc  -> test binary
+ mkqnximage -> image with the test  -->   boot -> startup scripts
+                                                    -> run /system/bin/qsp-test-*
+ boot-console.log  <-- serial console --  QSP-TEST-RESULT <test> <exit status>
+ parse -> boot-test.json, boot-test.xml
 ```
 
-## 1. Create an image project
+The scripts used here come from [qnx-security-pipeline](https://github.com/delightverse/qnx-security-pipeline), an open-source (Apache-2.0) host tool. Each step shows what the script does, so you can apply the same technique in your own tooling.
+
+## Set up your host
+Duration: 4:00
+
+Install QEMU and get the scripts:
 
 ```bash
-source ~/qnx/qnx805/qnxsdp-env.sh            # your SDP path
+sudo apt install qemu-system-x86 git make
+git clone https://github.com/delightverse/qnx-security-pipeline ~/qnx-security-pipeline
+```
+
+Set up the QNX environment in every new terminal (adjust the path to your SDP):
+
+```bash
+source ~/qnx/qnx805/qnxsdp-env.sh
+```
+
+Check that the tools are found:
+
+```bash
+command -v qcc mkqnximage qemu-system-x86_64
+```
+
+## Create an image project
+Duration: 4:00
+
+```bash
 mkdir -p ~/qnx/vms/qemu-x86 && cd ~/qnx/vms/qemu-x86
 mkqnximage --type=qemu --arch=x86_64 --build
 ```
 
-This writes `output/ifs.bin` (the boot image) and `output/disk-qemu.vmdk` (the disk).
-The folder `local/snippets/` is where `mkqnximage` lets you add your own files and
-startup commands. We use it in step 3.
+This writes `output/ifs.bin` (the boot image) and `output/disk-qemu.vmdk` (the disk). The folder `local/snippets/` is where `mkqnximage` lets you add your own files and startup commands; the boot test uses it in a later step.
 
-## 2. Write a test that exercises QNX itself
+`mkqnximage` may print a note that root SSH needs an identity file (`--ssh-ident`). It is informational: this codelab does not use SSH.
 
-A useful QNX test checks something only QNX does. [`tests/qnx/msgpass_test.c`](../tests/qnx/msgpass_test.c)
-tests the microkernel's message passing, the mechanism every QNX driver and service
-is built on. A server thread receives on a channel. The main thread connects and sends
-1,000 messages, and checks that every reply is the message reversed:
+## Write a test that exercises QNX itself
+Duration: 4:00
+
+A useful QNX test checks something only QNX does. [`tests/qnx/msgpass_test.c`](https://github.com/delightverse/qnx-security-pipeline/blob/main/tests/qnx/msgpass_test.c) tests the microkernel's message passing, the mechanism every QNX driver and service is built on. A server thread receives on a channel. The main thread connects and sends 1,000 messages, and checks that every reply is the message reversed:
 
 ```c
 g_chid = ChannelCreate(0);                                     /* server side */
@@ -86,33 +112,35 @@ ok 3 - 1000 message round trips verified (mean 182502 ns)
 
 Timings under emulation are informational, so the test never fails on speed.
 
-## 3. Build it with mitigations on
+## Build it with mitigations on
+Duration: 3:00
 
 ```bash
-cd qnx-security-pipeline
+cd ~/qnx-security-pipeline
 make -C tests/qnx                    # writes out/qnx-tests/x86_64/msgpass_test
 ```
 
-The [Makefile](../tests/qnx/Makefile) compiles with:
+The [Makefile](https://github.com/delightverse/qnx-security-pipeline/blob/main/tests/qnx/Makefile) compiles with:
 
 ```
 qcc -Vgcc_ntox86_64 -fstack-protector-strong -D_FORTIFY_SOURCE=2 -fPIE \
     -pie -Wl,-z,relro,-z,now,-z,noexecstack ...
 ```
 
-`-z noexecstack` matters on QNX. Without it, `qcc`'s output has no `PT_GNU_STACK`
-entry, so the binary never says that its stack is not executable. You can check all
-five mitigations from the host without booting:
+`-z noexecstack` matters on QNX. Without it, `qcc`'s output has no `PT_GNU_STACK` entry, so the binary never says that its stack is not executable. Check all five mitigations from the host, without booting:
 
 ```bash
 python3 -c 'from qsp.elfcheck import inspect; from pathlib import Path; print(inspect(Path("out/qnx-tests/x86_64/msgpass_test")))'
-# ElfInfo(kind='executable', pie=True, nx=True, relro='full', canary=True, fortify=True)
 ```
 
-## 4. Bake the test into the image and run it at boot
+```
+ElfInfo(kind='executable', pie=True, nx=True, relro='full', canary=True, fortify=True)
+```
 
-[`scripts/boot-test.sh`](../scripts/boot-test.sh) adds two blocks to the project's
-snippet files, between marker comments so it can replace or remove them later:
+## Bake the test into the image
+Duration: 3:00
+
+[`scripts/boot-test.sh`](https://github.com/delightverse/qnx-security-pipeline/blob/main/scripts/boot-test.sh) adds two blocks to the project's snippet files, between marker comments so it can replace or remove them later.
 
 `local/snippets/system_files.custom` puts the binary into the image:
 
@@ -120,8 +148,7 @@ snippet files, between marker comments so it can replace or remove them later:
 [perms=755] bin/qsp-test-msgpass_test=/abs/path/out/qnx-tests/x86_64/msgpass_test
 ```
 
-`local/snippets/post_start.custom` runs every test at the end of boot and prints
-markers the host can find:
+`local/snippets/post_start.custom` runs every test at the end of boot and prints markers the host can find:
 
 ```sh
 echo "QSP-TESTS-BEGIN"
@@ -133,9 +160,10 @@ done
 echo "QSP-TESTS-END"
 ```
 
-Then it rebuilds with `mkqnximage --build`.
+Then it rebuilds the image with `mkqnximage --build`.
 
-## 5. Boot headless and read the serial console
+## Boot headless and read the serial console
+Duration: 4:00
 
 The essential QEMU arguments (x86_64):
 
@@ -153,14 +181,12 @@ qemu-system-x86_64 -machine pc,accel=tcg -cpu Haswell -smp 2 -m 1G \
 | `accel=tcg -cpu Haswell` | Software emulation, no KVM needed; QNX 8 boots on this CPU model |
 | `-nic none` | No network: the guest cannot reach anything, and nothing reaches it |
 | `snapshot=on` | Writes go to a temporary overlay, so every run starts from the same disk |
-| `-serial file:...` | The console, our only channel back, goes to a file |
+| `-serial file:...` | The console, the only channel back, goes to a file |
 | `-display none -monitor none` | Headless, nothing waiting for input |
 
-The script then waits until the log contains `QSP-TESTS-END`. It stops early if QEMU
-exits or a timeout passes (`QSP_BOOT_TIMEOUT`, default 300 seconds), then stops QEMU and
-reads the `QSP-TEST-RESULT` lines.
+The script waits until the log contains `QSP-TESTS-END`. It stops early if QEMU exits or a timeout passes (`QSP_BOOT_TIMEOUT`, default 300 seconds), then stops QEMU and reads the `QSP-TEST-RESULT` lines.
 
-Run the whole thing with one command:
+Run the whole thing with one command, from `~/qnx-security-pipeline`:
 
 ```bash
 scripts/boot-test.sh ~/qnx/vms/qemu-x86 out/qnx-tests/x86_64/*
@@ -172,14 +198,12 @@ PASS  msgpass_test
 Summary: 1 passed, 0 failed, 1 expected
 ```
 
-The exit status tells CI what happened: 0 means all tests passed, 1 means a test failed,
-and 2 means the image did not build or boot, or a test never reported.
+The exit status tells CI what happened: 0 means all tests passed, 1 means a test failed, and 2 means the image did not build or boot, or a test never reported. The warnings `TCG doesn't support requested feature: CPUID...` are harmless: the CPU model lists features that emulation leaves out.
 
-## 6. Results your CI understands
+## Results your CI understands
+Duration: 2:00
 
-Besides `boot-console.log`, the script writes `boot-test.json` and `boot-test.xml`
-(JUnit). Each test case carries its own console output, so a failure shows its TAP
-lines right in the CI test view:
+Besides `out/boot-console.log`, the script writes `out/boot-test.json` and `out/boot-test.xml` (JUnit). Each test case carries its own console output, so a failure shows its TAP lines right in the CI test view:
 
 ```xml
 <testsuite name="qnx-boot-test" tests="1" failures="0" errors="0">
@@ -191,20 +215,16 @@ ok 1 - channel created (chid 1)
 </testsuite>
 ```
 
-If QNX never finishes booting, the file still exists, with an error test case named
-`boot`. A broken image shows up as a failed test, not as a missing report.
+If QNX never finishes booting, the file still exists, with an error test case named `boot`. A broken image shows up as a failed test, not as a missing report.
 
-## 7. GitHub Actions on a self-hosted runner, safely
+## Run it in GitHub Actions, safely
+Duration: 4:00
 
-QNX is licensed per user, so the job runs on a machine that holds the SDP. A
-self-hosted runner executes whatever the workflow tells it to, so:
+The QNX SDP licence is per user, so the job runs on a machine that holds the SDP. A self-hosted runner executes whatever the workflow tells it to, so:
 
-- **Never run it for pull requests.** A fork's pull request could otherwise run its own
-  code on your machine: `if: github.event_name != 'pull_request'`.
-- **Use a dedicated account** for the runner, with read-only access to the SDP and
-  its own copy of the image project.
-- **Pin actions by commit SHA**, and in the repository settings require approval for
-  outside contributors and give the token read-only permissions.
+* **Never run it for pull requests.** A fork's pull request could otherwise run its own code on your machine: `if: github.event_name != 'pull_request'`.
+* **Use a dedicated account** for the runner, with read-only access to the SDP and its own copy of the image project.
+* **Pin actions by commit SHA**, and in the repository settings require approval for outside contributors and give the token read-only permissions.
 
 ```yaml
 qnx:
@@ -221,27 +241,22 @@ qnx:
       with: { name: qnx-boot-test, path: out/ }
 ```
 
-This repository's [workflow](../.github/workflows/ci.yml) is the full version: it also
-audits the image after the boot test.
+The project's [workflow](https://github.com/delightverse/qnx-security-pipeline/blob/main/.github/workflows/ci.yml) is the full version: it also audits the image after the boot test.
 
-## 8. The same on aarch64
+## The same on aarch64
+Duration: 5:00
 
-Most QNX products ship on 64-bit ARM. Build an ARM image and test program:
+Most QNX products ship on 64-bit ARM. aarch64 images need two SDP packages that a default install may lack: `com.qnx.qnx800.target.qemuvirt` (provides `startup-qemu-virt`) and `com.qnx.qnx800.target.driver.virtio.devb` (the disk driver `devb-virtio`). Install them with the QNX Software Center, then:
 
 ```bash
-mkdir -p ~/qnx/vms/qemu-aarch64 && cd ~/qnx/vms/qemu-aarch64
-mkqnximage --type=qemu --arch=aarch64le --build
-cd - && make -C tests/qnx ARCH=aarch64le
 sudo apt install qemu-system-arm
+mkdir -p ~/qnx/vms/qemu-aarch64 && (cd ~/qnx/vms/qemu-aarch64 && mkqnximage --type=qemu --arch=aarch64le --build)
+cd ~/qnx-security-pipeline && make -C tests/qnx ARCH=aarch64le
 QSP_QEMU_TARGET=aarch64 QSP_BOOT_TIMEOUT=900 \
   scripts/boot-test.sh ~/qnx/vms/qemu-aarch64 out/qnx-tests/aarch64le/*
 ```
 
-The ARM image's drivers expect QEMU's `virtio-mmio` devices at fixed addresses: the
-disk at `0xa003e00` and the random-number source at `0xa003a00`. The network slot sits
-between them. QEMU fills the slots in command-line order, so the preset adds a network
-device with nothing connected to keep that slot taken. The guest stays offline. The
-machine and CPU (`virt-4.2`, Cortex-A57) come from `mkqnximage`'s own launcher.
+The ARM image's drivers expect QEMU's `virtio-mmio` devices at fixed addresses: the disk at `0xa003e00` and the random-number source at `0xa003a00`, with the network slot between them. QEMU fills the slots in command-line order, so the preset adds a network device with nothing connected to keep that slot taken; the guest stays offline, and QEMU warns `nic virtio-net-device.0 has no peer`. The machine and CPU (`virt-4.2`, Cortex-A57) come from `mkqnximage`'s own launcher.
 
 ```
 QNX noname 8.0.0 ... QEMU_virt aarch64le
@@ -250,24 +265,28 @@ Summary: 1 passed, 0 failed, 1 expected
 ```
 
 ## Troubleshooting
+Duration: 1:00
 
 | Symptom | Cause and fix |
 |---|---|
-| `TCG doesn't support requested feature: CPUID...` warnings | Harmless: the CPU model lists features that emulation leaves out |
-| `mkqnximage` says root SSH needs an identity file (`--ssh-ident`) | Informational: the boot test does not use SSH |
 | `Host file 'startup-qemu-virt' not available` (aarch64) | Install SDP package `com.qnx.qnx800.target.qemuvirt` |
-| aarch64 boot stops at "Mounting file systems" | The disk driver is missing: install `com.qnx.qnx800.target.driver.virtio.devb` and rebuild. The pipeline's audit reports it as "missing on the build host" |
-| `nic virtio-net-device.0 has no peer` (aarch64) | Expected: the placeholder network device |
-| Timed out waiting for the tests | Look at the end of `boot-console.log` to see where boot stopped. Raise `QSP_BOOT_TIMEOUT` on slow machines |
+| aarch64 boot stops at "Mounting file systems" | The disk driver is missing: install `com.qnx.qnx800.target.driver.virtio.devb` and rebuild |
+| Timed out waiting for the tests | Look at the end of `out/boot-console.log` to see where boot stopped. Raise `QSP_BOOT_TIMEOUT` on slow machines |
 | Remove the test hooks from a project | `scripts/boot-test.sh --clean <project>`, then rebuild |
 
-## Next
+To check every step of this codelab on your machine in one go, run `scripts/quickstart-check.sh --arm` from the repository: it repeats them in a fresh folder and reports the first one that fails.
 
-The image you just tested can also be audited: a verified SBOM from QNX's signed package
-records, a vulnerability scan, hardening checks and a release gate.
+## Next steps
+Duration: 1:00
+
+You ran your own test on QNX 8.0 at boot, with no SSH, no KVM and no network, and got results your CI understands, on x86_64 and aarch64.
+
+The image you just tested can also be audited from the host: a verified SBOM from QNX's signed package records, a vulnerability scan, hardening checks and a release gate.
 
 ```bash
+cd ~/qnx-security-pipeline
 scripts/audit-image.sh ~/qnx/vms/qemu-x86 out && xdg-open out/report.html
 ```
 
-See the [README](../README.md).
+* [qnx-security-pipeline README](https://github.com/delightverse/qnx-security-pipeline#readme)
+* [Sample reports](https://delightverse.github.io/qnx-security-pipeline/) from QNX's x86_64 and aarch64 demo images
