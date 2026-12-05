@@ -134,5 +134,22 @@ class VexTests(unittest.TestCase):
             self.assertIn("Triaged out by VEX: 1", (root / "r.html").read_text())
 
 
+
+class MachineTest(unittest.TestCase):
+    def test_architecture_from_elf_header(self) -> None:
+        import struct
+        import tempfile
+
+        from qsp.elfcheck import machine
+        with tempfile.TemporaryDirectory() as d:
+            out = {}
+            for name, em in (("x86", 62), ("arm", 183), ("other", 40)):
+                p = Path(d) / name
+                p.write_bytes(b"\x7fELF\x02\x01\x01" + b"\0" * 9 + struct.pack("<HH", 3, em) + b"\0" * 40)
+                out[name] = machine(p)
+            (Path(d) / "text").write_text("#!/bin/sh\n")
+            out["text"] = machine(Path(d) / "text")
+        self.assertEqual(out, {"x86": "x86_64", "arm": "aarch64le", "other": None, "text": None})
+
 if __name__ == "__main__":
     unittest.main()

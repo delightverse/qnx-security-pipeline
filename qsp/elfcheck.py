@@ -59,6 +59,22 @@ def inspect(path: Path) -> ElfInfo | None:
         return None
 
 
+# e_machine -> QNX architecture name (QNX_TARGET subdirectory).
+_MACHINES = {62: "x86_64", 183: "aarch64le"}
+
+
+def machine(path: Path) -> str | None:
+    """QNX architecture of an ELF file, or None if not ELF or not a known machine."""
+    try:
+        with path.open("rb") as fh:
+            head = fh.read(20)
+    except OSError:
+        return None
+    if len(head) < 20 or head[:4] != b"\x7fELF" or head[5] not in (1, 2):
+        return None
+    return _MACHINES.get(int(struct.unpack_from("<H" if head[5] == 1 else ">H", head, 18)[0]))
+
+
 def _inspect(d: bytes) -> ElfInfo | None:
     if d[:4] != b"\x7fELF" or d[4] not in (1, 2) or d[5] not in (1, 2):
         return None

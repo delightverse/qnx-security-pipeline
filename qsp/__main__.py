@@ -6,11 +6,13 @@ import argparse
 import json
 import os
 import sys
+from collections import Counter
 from dataclasses import asdict
 from pathlib import Path
 from typing import Any
 
 from .buildfile import parse_build_dir
+from .elfcheck import machine
 from .hardening import SEVERITY_RANK, check_binaries, collect_texts, run_checks
 from .packages import PackageIndex
 from .policy import Policy, PolicyError
@@ -125,7 +127,19 @@ def _cmd_sbom(args: argparse.Namespace) -> int:
         for p in sig_summary["problems"]:
             print(f"  signature {p['status']}: {p['package']} {p['detail']}", file=sys.stderr)
 
+    missing = sorted(f.image_path for f in a.files if f.status == "missing")
+    if missing:
+        print(f"  missing on the build host: {', '.join(missing[:5])}"
+              + (" ..." if len(missing) > 5 else ""), file=sys.stderr)
+    seen_arch = Counter(m for f in a.files if f.status in ("verified", "first-party")
+                        for m in [machine(Path(f.host_path))] if m)
+    image_arch = seen_arch.most_common(1)[0][0] if seen_arch else None
+
     failed = []
+    if image_arch and image_arch != args.arch:
+        print(f"  error: the image's programs are {image_arch} ({seen_arch[image_arch]} of "
+              f"{sum(seen_arch.values())}), but --arch is {args.arch}", file=sys.stderr)
+        failed.append(f"--arch {args.arch} does not match the image ({image_arch})")
     if c.get("mismatch", 0):
         failed.append("files differ from the QNX package records")
     if sig_summary["problems"]:
