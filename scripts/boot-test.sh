@@ -15,8 +15,11 @@
 #   QSP_QEMU           QEMU binary (default: qemu-system-x86_64)
 #   QSP_QEMU_MACHINE   machine arguments (default: "-machine pc,accel=$QSP_QEMU_ACCEL -cpu $QSP_QEMU_CPU")
 #   QSP_QEMU_DISK_IF   disk interface (default: ide)
-#   Other targets, e.g. aarch64 (untested here; match your mkqnximage image):
-#     QSP_QEMU=qemu-system-aarch64 QSP_QEMU_MACHINE="-machine virt -cpu cortex-a57" QSP_QEMU_DISK_IF=virtio
+#   QSP_QEMU_TARGET    aarch64: QEMU "virt" settings matching mkqnximage --arch=aarch64le
+#                      (ARMv8 machine and CPU, virtio-mmio disk and random devices)
+#   QSP_QEMU_DISK_DEVICE  attach the disk as this device (e.g. virtio-blk-device)
+#   QSP_QEMU_RNG_DEVICE   random-number device (default: virtio-rng-pci)
+#   QSP_QEMU_EXTRA     extra QEMU arguments, placed between the disk and random devices
 #
 # Outputs in $QSP_OUT: boot-console.log, boot-test.json, boot-test.xml (JUnit).
 # Exit status: 0 all tests passed, 1 a test failed, 2 setup/boot problem.
@@ -47,6 +50,17 @@ project=$(cd "$1" && pwd) || die "project folder not found: $1"
 shift
 
 command -v mkqnximage >/dev/null || die "mkqnximage not found: source qnxsdp-env.sh (qnxenv) first"
+if [[ ${QSP_QEMU_TARGET:-} == aarch64 ]]; then
+  # From mkqnximage's qemu/runimage (ARMv8 preset). Its drivers expect virtio-mmio
+  # devices at fixed slots: disk 0xa003e00, network 0xa003c00, random 0xa003a00.
+  # QEMU fills slots in command-line order, so a NIC with no backend keeps the
+  # network slot taken and the guest stays offline.
+  : "${QSP_QEMU:=qemu-system-aarch64}" "${QSP_QEMU_MACHINE:=-machine virt-4.2 -cpu cortex-a57}"
+  : "${QSP_QEMU_DISK_DEVICE:=virtio-blk-device}" "${QSP_QEMU_RNG_DEVICE:=virtio-rng-device}"
+  : "${QSP_QEMU_EXTRA:=-device virtio-net-device}"
+elif [[ -n ${QSP_QEMU_TARGET:-} ]]; then
+  die "unknown QSP_QEMU_TARGET: $QSP_QEMU_TARGET (supported: aarch64)"
+fi
 qemu=${QSP_QEMU:-qemu-system-x86_64}
 command -v "$qemu" >/dev/null || die "$qemu not found"
 [[ -d $project/local/snippets ]] || die "$project is not a mkqnximage project (no local/snippets)"
@@ -57,6 +71,7 @@ cpu=${QSP_QEMU_CPU:-Haswell}
 accel=${QSP_QEMU_ACCEL:-tcg}
 read -r -a machine <<< "${QSP_QEMU_MACHINE:--machine pc,accel=$accel -cpu $cpu}"
 disk_if=${QSP_QEMU_DISK_IF:-ide}
+read -r -a extra <<< "${QSP_QEMU_EXTRA:-}"
 mkdir -p "$out"
 out=$(cd "$out" && pwd)
 
@@ -98,10 +113,15 @@ done
 log="$out/boot-console.log"
 : > "$log"
 echo "Booting QNX in QEMU ($qemu ${machine[*]}, timeout ${timeout_s}s) ..."
-"$qemu" "${machine[@]}" -smp 2 -m 1G \
-  -drive "file=$project/output/disk-qemu.vmdk,if=$disk_if,id=drv0,snapshot=on" \
-  -nic none \
-  -object rng-random,filename=/dev/urandom,id=rng0 -device virtio-rng-pci,rng=rng0 \
+disk="file=$project/output/disk-qemu.vmdk,id=drv0,snapshot=on"
+if [[ -n ${QSP_QEMU_DISK_DEVICE:-} ]]; then
+  disk_args=(-drive "$disk,if=none" -device "$QSP_QEMU_DISK_DEVICE,drive=drv0")
+else
+  disk_args=(-drive "$disk,if=$disk_if")
+fi
+"$qemu" "${machine[@]}" -smp 2 -m 1G -nic none \
+  "${disk_args[@]}" "${extra[@]}" \
+  -object rng-random,filename=/dev/urandom,id=rng0 -device "${QSP_QEMU_RNG_DEVICE:-virtio-rng-pci},rng=rng0" \
   -display none -monitor none -serial file:"$log" \
   -kernel "$project/output/ifs.bin" &
 qemu_pid=$!
