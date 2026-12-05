@@ -260,6 +260,12 @@ to confirm against the image and QNX's advisories.
   Real boards use the same package metadata; their boot tests need the board, not QEMU.
 - The boot test boots without networking, so tests needing a network are out of scope.
 
+## Learn more
+
+- [Codelab: boot-test QNX 8.0 in CI without SSH or KVM](docs/codelab-boot-test-qnx-ci.md)
+- [Threat model](docs/threat-model.md): what the tool protects against, and what it does not
+- [Security policy](SECURITY.md) and [changelog](CHANGELOG.md)
+
 ## Development
 
 ```sh

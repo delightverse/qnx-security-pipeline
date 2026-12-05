@@ -1,0 +1,49 @@
+# Changelog
+
+All notable changes to this project. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versions follow
+[Semantic Versioning](https://semver.org/).
+
+## [Unreleased]
+
+First release. Tested with QNX SDP 8.0.5 on Ubuntu 24.04, on QEMU images for x86_64 and
+aarch64le.
+
+### Added
+
+- **Boot test without SSH or KVM:** QNX test programs are baked into a `mkqnximage`
+  image, run at the end of boot in QEMU (software emulation, no network), and report
+  over the serial console. Results as JSON and JUnit XML. aarch64 preset
+  (`QSP_QEMU_TARGET=aarch64`).
+- **Verified SBOM:** CycloneDX 1.6 from the image buildfiles and the SDP's package
+  records. Every image file is hashed and checked against the SHA-512 in its QNX
+  package record, and the record's ECDSA P-521 signature is verified against a pinned
+  QNX signing key.
+- **Upstream versions:** QNX package numbers are not upstream versions. Versions come
+  from package descriptions, upstream strings in binaries, or verified rules, and
+  are never guessed. Unknown versions are reported as not scanned.
+- **Vulnerability scan** with Grype, ranked with known-exploited (CISA KEV) first, and
+  an upgrade plan. Offline mode with an imported database (`QSP_GRYPE_DB`).
+- **Hardening checks:** debug agents started at boot, SSH configuration, empty and
+  root passwords, risky permissions, unexpected setuid programs, QNX security policy,
+  exploit mitigations of your own binaries (PIE, NX, RELRO, stack protector,
+  FORTIFY), and programs started at boot, with network-facing ones marked.
+- **Secrets in the image:** private keys, cloud and API tokens, and credentials in
+  configuration files, always redacted in reports.
+- **Report:** HTML dashboard (light and dark), versioned JSON with a schema, and SARIF
+  2.1.0 for GitHub code scanning and IDEs.
+- **Release gate:** policy file (`qsp-policy.toml`), CycloneDX VEX triage with
+  required justifications, and documented exit codes.
+- **Integration:** `qsp diff` between builds (Markdown for pull requests, gate on new
+  risk only), detached SBOM signatures (`qsp sign` and `qsp verify`), a GitHub Action,
+  a GitLab CI template and a Dependency-Track upload script.
+- **Architecture** read from the boot image; a contradicting `--arch` fails the
+  integrity check.
+- [Codelab](docs/codelab-boot-test-qnx-ci.md): boot-test QNX 8.0 in CI without SSH or
+  KVM.
+
+### Security
+
+- CI runs the QNX job only on a self-hosted runner, never for pull requests. Actions
+  are pinned by commit SHA, and the token is read-only.
+- Secret scanning (gitleaks) and code scanning (Semgrep) on every push.
