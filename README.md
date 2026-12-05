@@ -141,7 +141,7 @@ runs it only on pushes and manual dispatch.
 | `QSP_POLICY` | Release policy file |
 | `QSP_REPORT_ARGS` | Extra `qsp report` arguments, e.g. `--vex qsp-vex.json --fail-on kev` |
 | `QSP_TRUSTED_KEYS` | Extra trusted QNX package-signing public keys |
-| `QSP_ARCH` | Target architecture (default `x86_64`, or `aarch64le`) |
+| `QSP_ARCH` | Target architecture; by default read from the image buildfile (`[virtual=...]`) |
 | `QSP_GRYPE_VERSION` | Fail unless this Grype version is installed (reproducible results) |
 | `QSP_GRYPE_DB` | Air-gapped: import this Grype database archive and never update online |
 | `QSP_SIGNING_KEY` | Sign `sbom.cdx.json`, `report.json` and `qsp.sarif` (`FILE.sig`) |

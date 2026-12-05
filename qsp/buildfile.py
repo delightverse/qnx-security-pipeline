@@ -122,3 +122,18 @@ def parse_build_dir(build_dir: Path) -> list[Entry]:
     for bf in sorted(build_dir.glob("*.build")):
         entries.extend(parse_file(bf))
     return entries
+
+
+_VIRTUAL = re.compile(r"\[[^\]]*?\bvirtual=([A-Za-z0-9_]+)")
+
+
+def declared_arch(build_dir: Path) -> str | None:
+    """Target architecture from the boot image's [virtual=ARCH,...] attribute."""
+    for bf in sorted(build_dir.glob("*.build")):
+        try:
+            m = _VIRTUAL.search(bf.read_text(encoding="utf-8", errors="replace"))
+        except OSError:
+            continue
+        if m:
+            return m.group(1)
+    return None

@@ -6,11 +6,13 @@ import argparse
 import json
 import os
 import sys
+from collections import Counter
 from dataclasses import asdict
 from pathlib import Path
 from typing import Any
 
-from .buildfile import parse_build_dir
+from .buildfile import declared_arch, parse_build_dir
+from .elfcheck import machine
 from .hardening import SEVERITY_RANK, check_binaries, collect_texts, run_checks
 from .packages import PackageIndex
 from .policy import Policy, PolicyError
@@ -53,7 +55,9 @@ def _cmd_sbom(args: argparse.Namespace) -> int:
         return EXIT_ERROR
     trusted = frozenset() if args.trust_any_key else frozenset(
         [*KNOWN_QNX_KEYS, *pol.trusted_keys, *(k.lower() for k in args.trusted_key)])
-    a = analyse(entries, index, build_dir, args.arch, project,
+    declared = declared_arch(build_dir)
+    arch = args.arch or declared or "x86_64"
+    a = analyse(entries, index, build_dir, arch, project,
                 verify_signatures=not args.no_signatures, trusted_keys=trusted)
     sig_summary = summarise_signatures(a.signatures)
     file_dicts = [vars(f) for f in a.files]
@@ -125,7 +129,27 @@ def _cmd_sbom(args: argparse.Namespace) -> int:
         for p in sig_summary["problems"]:
             print(f"  signature {p['status']}: {p['package']} {p['detail']}", file=sys.stderr)
 
+    missing = sorted(f.image_path for f in a.files if f.status == "missing")
+    if missing:
+        print(f"  missing on the build host: {', '.join(missing[:5])}"
+              + (" ..." if len(missing) > 5 else ""), file=sys.stderr)
+    # The boot image declares its architecture ([virtual=...]); the team's own
+    # programs are named by full path, so their ELF headers are a second witness.
+    # (Files from the SDP are looked up under the chosen architecture, so they
+    # cannot tell whether that choice was right.)
+    own = Counter(m for f in a.files if f.status == "first-party"
+                  for m in [machine(Path(f.host_path))] if m)
+    witnesses = [(declared, "the boot image declares")] if declared else []
+    if own:
+        top = own.most_common(1)[0][0]
+        witnesses.append((top, f"{own[top]} of your {sum(own.values())} programs are"))
+
     failed = []
+    for seen, how in witnesses:
+        if seen != arch:
+            print(f"  error: {how} {seen}, but the audit used {arch}", file=sys.stderr)
+            failed.append(f"architecture {arch} does not match the image ({seen})")
+            break
     if c.get("mismatch", 0):
         failed.append("files differ from the QNX package records")
     if sig_summary["problems"]:
@@ -302,7 +326,8 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--build-dir", required=True, help="mkqnximage output/build directory")
     s.add_argument("--project-dir", help="mkqnximage project folder (default: build dir's grandparent)")
     s.add_argument("--sdp", help="SDP root, e.g. ~/qnx/qnx805 (default: $QNX_SDP)")
-    s.add_argument("--arch", default="x86_64", help="target architecture (default: x86_64)")
+    s.add_argument("--arch", default=None,
+                   help="target architecture (default: from the buildfile's [virtual=...], else x86_64)")
     s.add_argument("--name", default="qnx-image", help="name of the image in the SBOM")
     s.add_argument("-o", "--output", default="sbom.cdx.json", help="SBOM output path")
     s.add_argument("--report", help="also write a per-file integrity report (JSON)")

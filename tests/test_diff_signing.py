@@ -83,3 +83,34 @@ class SigningTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ArchCheckTest(unittest.TestCase):
+    def test_wrong_arch_is_caught(self) -> None:
+        import struct
+
+        from tests import fake_sdp
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            sdp, build, fp = fake_sdp.make(root)
+            bf = build / "system.build"
+            bf.write_text(bf.read_text().replace("bin/tampered\n", ""))
+            fp.write_bytes(b"\x7fELF\x02\x01\x01" + b"\0" * 9 + struct.pack("<HH", 3, 183) + b"\0" * 40)
+            base = ["sbom", "--sdp", str(sdp), "--build-dir", str(build), "--project-dir", str(root),
+                    "-o", str(root / "s.json"), "--strict", "--no-signatures"]
+            cases = (("x86_64", EXIT_INTEGRITY, "your 1 programs"), ("aarch64le", EXIT_OK, None))
+            for arch, want, why in cases:
+                err = io.StringIO()
+                with self.subTest(arch=arch), contextlib.redirect_stderr(err):
+                    self.assertEqual(main(base + ["--arch", arch]), want)
+                self.assertEqual(why is not None and why in err.getvalue(), why is not None)
+            # The boot image's declaration picks the architecture when --arch is not given,
+            # and catches a wrong --arch even with no programs of your own in the image.
+            fp.write_bytes(b"not an ELF")
+            (build / "ifs.build").write_text("[image=0x80000]\n[virtual=aarch64le,raw] .bootstrap = {\n}\n")
+            with contextlib.redirect_stderr(io.StringIO()):
+                self.assertEqual(main(base), EXIT_OK)
+            err = io.StringIO()
+            with contextlib.redirect_stderr(err):
+                self.assertEqual(main(base + ["--arch", "x86_64"]), EXIT_INTEGRITY)
+            self.assertIn("boot image declares aarch64le", err.getvalue())
