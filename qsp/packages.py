@@ -113,7 +113,10 @@ class PackageIndex:
                 except (TypeError, ValueError):
                     size = -1
                 prev = self._by_path.get(name)
-                if prev is not None and prev[0].id != pkg.id:
+                # Host-tool packages for different build hosts (Linux, Windows) ship the
+                # same headers; that is not about the target image, so not worth a warning.
+                both_host = prev is not None and ".host." in prev[0].id and ".host." in pkg.id
+                if prev is not None and prev[0].id != pkg.id and not both_host:
                     self.warnings.append(f"{name} claimed by {prev[0].id} and {pkg.id}")
                 self._by_path[name] = (pkg, Asset(name, digest, size))
 

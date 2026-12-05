@@ -155,8 +155,12 @@ runs it only on pushes and manual dispatch.
 | `QSP_TRUSTED_KEYS` | Extra trusted QNX package-signing public keys |
 | `QSP_ARCH` | Target architecture; by default read from the image buildfile (`[virtual=...]`) |
 | `QSP_GRYPE_VERSION` | Fail unless this Grype version is installed (reproducible results) |
-| `QSP_GRYPE_DB` | Air-gapped: import this Grype database archive and never update online |
+| `QSP_GRYPE_DB` | Air-gapped: import this Grype database archive; no database update or Grype version check online (verified with the network blocked: same findings as online) |
 | `QSP_SIGNING_KEY` | Sign `sbom.cdx.json`, `report.json` and `qsp.sarif` (`FILE.sig`) |
+
+**Offline build machines.** On a connected machine, download the database archive that
+`grype db status` (or `grype db list`) names and check its SHA-256 (the `checksum` in
+the URL). Copy it across, then run the audit with `QSP_GRYPE_DB=/path/to/db.tar.zst`.
 
 For an aarch64 image (`mkqnximage --type=qemu --arch=aarch64le`), boot-test with
 `QSP_QEMU_TARGET=aarch64`: QEMU's ARM "virt" machine with the virtio devices the image
