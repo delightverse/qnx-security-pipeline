@@ -39,6 +39,8 @@ aarch64le.
   a GitLab CI template and a Dependency-Track upload script.
 - **Architecture** read from the boot image; a contradicting `--arch` fails the
   integrity check.
+- `scripts/quickstart-check.sh`: repeats the README quick start and the codelab in a fresh
+  folder from a fresh clone, and reports the first step that fails.
 - [Sample reports](https://delightverse.github.io/qnx-security-pipeline/) from real x86_64 and
   aarch64 images, published with GitHub Pages from `docs/`.
 - [Codelab](https://delightverse.github.io/qnx-security-pipeline/codelab/): boot-test QNX 8.0

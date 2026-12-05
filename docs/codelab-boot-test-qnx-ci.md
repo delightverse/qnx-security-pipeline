@@ -254,6 +254,7 @@ Summary: 1 passed, 0 failed, 1 expected
 | Symptom | Cause and fix |
 |---|---|
 | `TCG doesn't support requested feature: CPUID...` warnings | Harmless: the CPU model lists features that emulation leaves out |
+| `mkqnximage` says root SSH needs an identity file (`--ssh-ident`) | Informational: the boot test does not use SSH |
 | `Host file 'startup-qemu-virt' not available` (aarch64) | Install SDP package `com.qnx.qnx800.target.qemuvirt` |
 | aarch64 boot stops at "Mounting file systems" | The disk driver is missing: install `com.qnx.qnx800.target.driver.virtio.devb` and rebuild. The pipeline's audit reports it as "missing on the build host" |
 | `nic virtio-net-device.0 has no peer` (aarch64) | Expected: the placeholder network device |

@@ -59,3 +59,4 @@ __pycache__/
 *.cdx.json
 out/
 !docs/sample/**/*.cdx.json
+.venv/
