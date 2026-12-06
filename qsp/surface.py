@@ -1,6 +1,8 @@
 """What the image starts at boot, from its startup scripts (the attack surface).
 
-Lists every program the startup scripts launch, marking network-facing ones.
+Lists every program the startup scripts launch, marking network-facing ones: known
+QNX and open-source services by name, and any other program (such as a team's own
+daemon) whose binary calls listen() or accept().
 Heuristic: commands are read from script lines, ignoring shell built-ins, one-shot
 utilities, functions the scripts define, and comments, so the list is a starting point for review, not proof.
 """
@@ -82,9 +84,16 @@ def _first_command(line: str) -> str:
     return word.rsplit("/", 1)[-1]
 
 
-def boot_services(scripts: list[tuple[str, str]], helpers: set[str] | None = None) -> list[BootService]:
+# Role for a program found to accept connections from its own code (see elfcheck.listens).
+LISTENS_ROLE = "accepts network connections (from its code)"
+
+
+def boot_services(scripts: list[tuple[str, str]], helpers: set[str] | None = None,
+                  listeners: set[str] | None = None) -> list[BootService]:
     """scripts: (image path or origin, text); helpers: names of shell scripts in the
-    image, which are not services. Returns one entry per program, first occurrence."""
+    image, which are not services; listeners: programs whose binaries call listen()
+    or accept(). Returns one entry per program, first occurrence."""
+    listeners = listeners or set()
     skip = _NOT_SERVICES | (helpers or set())
     seen: dict[str, BootService] = {}
     functions = {a or b for _, text in scripts for a, b in _FUNC.findall(text)}
@@ -98,5 +107,6 @@ def boot_services(scripts: list[tuple[str, str]], helpers: set[str] | None = Non
                 if not name or name in skip or name in functions or name.endswith(".sh"):
                     continue
                 if name not in seen:
-                    seen[name] = BootService(name, NETWORK_ROLES.get(name, ""), where, n, part.strip()[:160])
+                    role = NETWORK_ROLES.get(name) or (LISTENS_ROLE if name in listeners else "")
+                    seen[name] = BootService(name, role, where, n, part.strip()[:160])
     return sorted(seen.values(), key=lambda s: (not s.network, s.name))
