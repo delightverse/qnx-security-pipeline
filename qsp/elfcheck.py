@@ -59,6 +59,29 @@ def inspect(path: Path) -> ElfInfo | None:
         return None
 
 
+def listens(path: Path) -> bool:
+    """True if an executable accepts network connections: it uses listen() or
+    accept(). Read from its symbol tables, so it works for any program, including
+    a team's own daemons whose names no list could know."""
+    try:
+        if path.stat().st_size > _MAX:
+            return False
+        d = path.read_bytes()
+        if d[:4] != b"\x7fELF" or d[5] not in (1, 2) or d[4] not in (1, 2):
+            return False
+        is64, end = d[4] == 2, "<" if d[5] == 1 else ">"
+
+        def get(fmt: str, off: int) -> int:
+            return int(struct.unpack_from(end + fmt, d, off)[0])
+
+        shoff = get("Q", 0x28) if is64 else get("I", 0x20)
+        shentsize, shnum = (get("H", 0x3A), get("H", 0x3C)) if is64 else (get("H", 0x2E), get("H", 0x30))
+        names = _symbol_names(d, get, is64, shoff, shentsize, shnum)
+    except (OSError, struct.error, IndexError, ValueError):
+        return False
+    return bool(names & {"listen", "accept", "accept4"})
+
+
 # e_machine -> QNX architecture name (QNX_TARGET subdirectory).
 _MACHINES = {62: "x86_64", 183: "aarch64le"}
 

@@ -69,6 +69,25 @@ class ElfTests(unittest.TestCase):
         self.assertEqual(summary["summary"]["Your code"]["binaries"], 1)
         self.assertNotIn("QNX", summary["summary"])                     # same file counted once
 
+    def test_listening_programs_are_detected_from_their_code(self) -> None:
+        from qsp.elfcheck import listens
+        from qsp.surface import LISTENS_ROLE, boot_services
+        (self.d / "srv.c").write_text(
+            "#include <sys/socket.h>\n#include <netinet/in.h>\n"
+            "int main(void){int s=socket(AF_INET,SOCK_STREAM,0);listen(s,1);return accept(s,0,0);}\n")
+        srv = self.d / "srv"
+        subprocess.run(["gcc", "-o", str(srv), str(self.d / "srv.c")], check=True, capture_output=True)
+        self.assertTrue(listens(srv))
+        self.assertFalse(listens(self._cc("plain", "-O2")))
+        self.assertFalse(listens(self.d / "t.c"))  # not ELF
+        svc = {s.name: s for s in boot_services(
+            [("post_start.custom", "/system/bin/gatewayd &\n/system/bin/sensord &\nsshd\n")],
+            listeners={"gatewayd"})}
+        self.assertEqual(svc["gatewayd"].role, LISTENS_ROLE)
+        self.assertTrue(svc["gatewayd"].network)
+        self.assertFalse(svc["sensord"].network)
+        self.assertEqual(svc["sshd"].role, "SSH server")  # known names keep their role
+
 
 class Elf32BigEndianTests(unittest.TestCase):
     def test_parses_32bit_big_endian(self) -> None:

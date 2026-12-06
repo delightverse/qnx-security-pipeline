@@ -12,7 +12,7 @@ from pathlib import Path
 from typing import Any
 
 from .buildfile import declared_arch, parse_build_dir
-from .elfcheck import machine
+from .elfcheck import listens, machine
 from .hardening import SEVERITY_RANK, check_binaries, collect_texts, run_checks
 from .packages import PackageIndex
 from .policy import Policy, PolicyError
@@ -66,7 +66,14 @@ def _cmd_sbom(args: argparse.Namespace) -> int:
     scripts = [(t.image_path, t.text) for t in texts
                if t.image_path.endswith(".sh") or "startup" in t.image_path.rsplit("/", 1)[-1]
                or t.image_path.endswith((".script", "/script"))]
-    services = boot_services(scripts)
+    # Programs started at boot that no name list knows: read their binaries for
+    # listen()/accept(), so a team's own network daemon is marked network-facing.
+    unnamed = {s.name for s in boot_services(scripts) if not s.network}
+    listeners = {Path(f.image_path).name for f in a.files
+                 if Path(f.image_path).name in unnamed
+                 and f.status in ("verified", "first-party", "generated", "mismatch")
+                 and listens(Path(f.host_path))}
+    services = boot_services(scripts, listeners=listeners)
     secrets = merge(scan_files(file_dicts), scan_texts([(t.image_path, t.text) for t in texts]))
     binaries, binary_findings = check_binaries(file_dicts)
     hardening = sorted(hardening + binary_findings,

@@ -75,7 +75,8 @@ results.
 - **Generated files** (written during the image build, such as `passwd`) have no
   package record, so they are classified, not verified.
 - **Heuristic checks:** the list of programs started at boot comes from reading
-  startup scripts, and the secret scan uses known formats. Both are starting points
+  startup scripts (network-facing ones are recognised by name or by calling `listen()`
+  or `accept()`; a program that only connects out is not marked), and the secret scan uses known formats. Both are starting points
   for review.
 - **Runtime behaviour:** the boot test runs your tests, and the tool does no fuzzing or
   dynamic analysis of the image.

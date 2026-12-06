@@ -6,6 +6,13 @@ All notable changes to this project. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Programs started at boot are marked network-facing when their binary calls `listen()` or
+  `accept()`, not only when their name is a known service. Found by auditing
+  [qnx-sensor-gateway](https://github.com/delightverse/qnx-sensor-gateway), whose own
+  `gatewayd` listens on port 8080 and was not marked.
+
 ## [0.1.0] - 2026-12-05
 
 First release. Tested with QNX SDP 8.0.5 on Ubuntu 24.04, on QEMU images for x86_64 and
