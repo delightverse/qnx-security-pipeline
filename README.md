@@ -206,6 +206,24 @@ Lists components added, removed and changed, and vulnerabilities introduced and
 fixed. `diff.md` is ready to post on a pull request; `--fail-on-new` gates only on
 risk the change introduced.
 
+### Keep watching released images
+
+A vulnerability published after a release is not seen until someone scans again. Every
+release keeps its SBOM, so re-scan it on a schedule; no QNX installation is needed, so a
+GitHub-hosted runner can do it:
+
+```bash
+grype sbom:sbom.cdx.json -o json > grype.json
+python3 -m qsp report --sbom sbom.cdx.json --grype grype.json --policy qsp-policy.toml \
+  -o rescan.html --json rescan.json
+```
+
+Without `--files`, the report covers vulnerabilities only: integrity, hardening and secrets
+were checked when the image was built. With the release policy, a newly known-exploited
+vulnerability fails the run, and GitHub notifies the maintainers.
+[qnx-sensor-gateway's `rescan.yml`](https://github.com/delightverse/qnx-sensor-gateway/blob/main/.github/workflows/rescan.yml)
+does this daily for its latest release, after checking the SBOM's signature.
+
 ### Sign the SBOM
 
 ```bash
