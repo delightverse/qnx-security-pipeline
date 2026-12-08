@@ -6,6 +6,13 @@ All notable changes to this project. The format follows
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-08
+
+From auditing a real product with the pipeline:
+[qnx-sensor-gateway](https://github.com/delightverse/qnx-sensor-gateway), a QNX resource
+manager and HTTP gateway whose CI boot-tests and audits every image, and whose releases
+ship signed SBOMs that are re-scanned daily.
+
 ### Added
 
 - `qsp report` without `--files`: re-scan a released SBOM for new vulnerabilities on a
@@ -17,6 +24,11 @@ All notable changes to this project. The format follows
   `accept()`, not only when their name is a known service. Found by auditing
   [qnx-sensor-gateway](https://github.com/delightverse/qnx-sensor-gateway), whose own
   `gatewayd` listens on port 8080 and was not marked.
+
+### Changed
+
+- The codelab follows the QNX codelab format, starts with setting up the host, and has a
+  troubleshooting row for image builds that regenerate their files.
 
 ## [0.1.0] - 2026-12-05
 
@@ -67,5 +79,6 @@ aarch64le.
   are pinned by commit SHA, and the token is read-only.
 - Secret scanning (gitleaks) and code scanning (Semgrep) on every push.
 
-[Unreleased]: https://github.com/delightverse/qnx-security-pipeline/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/delightverse/qnx-security-pipeline/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/delightverse/qnx-security-pipeline/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/delightverse/qnx-security-pipeline/releases/tag/v0.1.0
