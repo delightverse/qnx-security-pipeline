@@ -8,6 +8,9 @@ All notable changes to this project. The format follows
 
 ### Added
 
+- `QSP_BUILD_CMD` for `boot-test.sh`: build the image with your own command instead of
+  `mkqnximage --build`, so a hardened build is boot-tested exactly as it ships. Needed by
+  qnx-sensor-gateway, whose build hardens the files `mkqnximage` generates.
 - Programs started at boot are marked network-facing when their binary calls `listen()` or
   `accept()`, not only when their name is a known service. Found by auditing
   [qnx-sensor-gateway](https://github.com/delightverse/qnx-sensor-gateway), whose own
