@@ -8,6 +8,8 @@ All notable changes to this project. The format follows
 
 ### Added
 
+- `qsp report` without `--files`: re-scan a released SBOM for new vulnerabilities on a
+  schedule, on any runner, without the build or a QNX installation.
 - `QSP_BUILD_CMD` for `boot-test.sh`: build the image with your own command instead of
   `mkqnximage --build`, so a hardened build is boot-tested exactly as it ships. Needed by
   qnx-sensor-gateway, whose build hardens the files `mkqnximage` generates.

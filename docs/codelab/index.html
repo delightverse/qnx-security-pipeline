@@ -270,6 +270,10 @@ Summary: 1 passed, 0 failed, 1 expected
 <td>Remove the test hooks from a project</td>
 <td><code>scripts/boot-test.sh --clean &lt;project&gt;</code>, then rebuild</td>
 </tr>
+<tr>
+<td>Edits you made to files in <code>output/build</code> are gone after the boot test</td>
+<td>Adding the test hooks changes <code>local/snippets</code>, so <code>mkqnximage</code> regenerates <code>output/build</code> from the SDP's templates. Put the edits in your own build script and pass it as <code>QSP_BUILD_CMD</code>, so the booted image is built the same way as the one you ship</td>
+</tr>
 </tbody>
 </table>
 <p>To check every step of this codelab on your machine in one go, run <code>scripts/quickstart-check.sh --arm</code> from the repository: it repeats them in a fresh folder and reports the first one that fails.</p>

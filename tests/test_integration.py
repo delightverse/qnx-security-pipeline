@@ -37,6 +37,22 @@ class PolicyTests(unittest.TestCase):
             with self.subTest(text=text), self.assertRaises(PolicyError):
                 load(self._write(text))
 
+    def test_rescan_released_sbom_without_files_report(self) -> None:
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            for name, doc in (("sbom.json", SBOM), ("grype.json", GRYPE)):
+                (root / name).write_text(json.dumps(doc))
+            pol = root / "p.toml"
+            pol.write_text('[gate]\nfail_on = "kev"\nfail_on_secrets = true\nfail_on_hardening = "high"\n')
+            args = ["report", "--sbom", str(root / "sbom.json"), "--grype", str(root / "grype.json"),
+                    "-o", str(root / "r.html"), "--json", str(root / "r.json"), "--policy", str(pol)]
+            err = io.StringIO()
+            with contextlib.redirect_stderr(err):
+                self.assertEqual(main(args), EXIT_POLICY)  # the KEV in the data still blocks
+            self.assertIn("vulnerabilities only", err.getvalue())
+            r = json.loads((root / "r.json").read_text())
+            self.assertTrue(r["findings"])
+
     def test_cli_policy_and_override(self) -> None:
         with tempfile.TemporaryDirectory() as d:
             root = Path(d)

@@ -191,7 +191,7 @@ def _cmd_report(args: argparse.Namespace) -> int:
 
     try:
         sbom = json.loads(Path(args.sbom).read_text(encoding="utf-8"))
-        files = json.loads(Path(args.files).read_text(encoding="utf-8"))
+        files = json.loads(Path(args.files).read_text(encoding="utf-8")) if args.files else {}
         grype = json.loads(Path(args.grype).read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as exc:
         print(f"error: cannot read input: {exc}", file=sys.stderr)
@@ -208,6 +208,9 @@ def _cmd_report(args: argparse.Namespace) -> int:
     fail_on_hardening = (args.fail_on_hardening if args.fail_on_hardening is not None
                          else pol.fail_on_hardening)
 
+    if not args.files:
+        print("note: no --files report: vulnerabilities only (integrity, hardening and secrets "
+              "were checked when the image was built)", file=sys.stderr)
     # The SBOM stage scans for secrets (files and inline buildfile content); older
     # files.json without that list fall back to scanning the files for private keys.
     if "secrets" in files:
@@ -351,7 +354,8 @@ def main(argv: list[str] | None = None) -> int:
 
     r = sub.add_parser("report", help="build the security report from SBOM, file report and Grype JSON")
     r.add_argument("--sbom", required=True, help="CycloneDX SBOM from 'qsp sbom'")
-    r.add_argument("--files", required=True, help="per-file report from 'qsp sbom --report'")
+    r.add_argument("--files", help="per-file report from 'qsp sbom --report'; leave it out to "
+                   "re-scan a released SBOM for new vulnerabilities only")
     r.add_argument("--grype", required=True, help="Grype JSON output for the SBOM")
     r.add_argument("-o", "--output", default="report.html", help="HTML report path")
     r.add_argument("--json", help="also write the report as JSON")
