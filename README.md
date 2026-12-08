@@ -185,6 +185,10 @@ runs it only on pushes and manual dispatch.
 `grype db status` (or `grype db list`) names and check its SHA-256 (the `checksum` in
 the URL). Copy it across, then run the audit with `QSP_GRYPE_DB=/path/to/db.tar.zst`.
 
+If your image build does more than `mkqnximage --build` (for example, hardening the files
+`mkqnximage` generates), give the boot test that command with `QSP_BUILD_CMD`, so the image
+it boots is built exactly like the one you ship.
+
 For an aarch64 image (`mkqnximage --type=qemu --arch=aarch64le`), boot-test with
 `QSP_QEMU_TARGET=aarch64`: QEMU's ARM "virt" machine with the virtio devices the image
 expects. Other targets take `QSP_QEMU`, `QSP_QEMU_MACHINE`, `QSP_QEMU_DISK_DEVICE` and

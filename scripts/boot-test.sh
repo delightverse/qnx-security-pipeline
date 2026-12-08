@@ -20,6 +20,10 @@
 #   QSP_QEMU_DISK_DEVICE  attach the disk as this device (e.g. virtio-blk-device)
 #   QSP_QEMU_RNG_DEVICE   random-number device (default: virtio-rng-pci)
 #   QSP_QEMU_EXTRA     extra QEMU arguments, placed between the disk and random devices
+#   QSP_BUILD_CMD      command that builds the image, run in the project directory
+#                      (default: mkqnximage --build). Use it when your build changes
+#                      mkqnximage's generated files, e.g. to harden them, so the image
+#                      that is booted is built exactly like the one you ship.
 #
 # Outputs in $QSP_OUT: boot-console.log, boot-test.json, boot-test.xml (JUnit).
 # Exit status: 0 all tests passed, 1 a test failed, 2 setup/boot problem.
@@ -101,9 +105,10 @@ EOF
 
 # 2. Build the image.
 echo "Building image in $project ..."
-if ! (cd "$project" && mkqnximage --build) > "$out/boot-build.log" 2>&1; then
+read -r -a build_cmd <<< "${QSP_BUILD_CMD:-mkqnximage --build}"
+if ! (cd "$project" && "${build_cmd[@]}") > "$out/boot-build.log" 2>&1; then
   tail -20 "$out/boot-build.log" >&2
-  die "mkqnximage --build failed (full log: $out/boot-build.log)"
+  die "image build failed: ${build_cmd[*]} (full log: $out/boot-build.log)"
 fi
 for f in output/ifs.bin output/disk-qemu.vmdk; do
   [[ -f $project/$f ]] || die "expected build output missing: $project/$f"
