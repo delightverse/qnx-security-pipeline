@@ -5,8 +5,10 @@ everything in the image, the **known vulnerabilities** in it, the **secrets** th
 should not be in it, and **tests that run on QNX itself**, ending in one release
 gate.
 
-**[See sample reports](https://delightverse.github.io/qnx-security-pipeline/)** from
-QNX's own x86_64 and aarch64 demo images.
+**[See it on a real product](https://delightverse.github.io/qnx-security-pipeline/)**:
+[qnx-sensor-gateway](https://github.com/delightverse/qnx-sensor-gateway)'s first image
+blocked, its hardened release passing, and planted problems caught, on x86_64 and aarch64,
+with the reports from its CI.
 
 ## Why
 
@@ -307,7 +309,7 @@ to confirm against the image and QNX's advisories.
 
 ## Learn more
 
-- [Sample reports](https://delightverse.github.io/qnx-security-pipeline/) from QNX's x86_64 and aarch64 demo images: HTML report, SBOM, SARIF, boot console
+- [Reports from a real product](https://delightverse.github.io/qnx-security-pipeline/): qnx-sensor-gateway from blocked to released, a branch with planted problems, and QNX's own demo images as a baseline: HTML report, SBOM, SARIF, boot console
 - [Codelab: boot-test QNX 8.0 in CI without SSH or KVM](https://delightverse.github.io/qnx-security-pipeline/codelab/) ([Markdown source](docs/codelab-boot-test-qnx-ci.md))
 - [Threat model](docs/threat-model.md): what the tool protects against, and what it does not
 - [Security policy](SECURITY.md) and [changelog](CHANGELOG.md)

@@ -6,6 +6,13 @@ All notable changes to this project. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- The [site](https://delightverse.github.io/qnx-security-pipeline/) shows qnx-sensor-gateway's
+  real CI reports: its first image blocked, its hardened v1.0.0 release passing, and a
+  branch with planted problems blocked, on x86_64 and aarch64, with the `qsp diff` between
+  the first image and the release. QNX's demo images stay as the baseline.
+
 ## [0.2.0] - 2026-12-08
 
 From auditing a real product with the pipeline:

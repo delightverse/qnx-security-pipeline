@@ -1,0 +1,4490 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "serialNumber": "urn:uuid:cac43e1c-b397-506e-a3f0-26f3e7aaeb8b",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-08T14:31:39Z",
+    "tools": {
+      "components": [
+        {
+          "type": "application",
+          "name": "qnx-security-pipeline",
+          "version": "0.1.0"
+        }
+      ]
+    },
+    "component": {
+      "type": "firmware",
+      "bom-ref": "image",
+      "name": "image-aarch64le",
+      "properties": [
+        {
+          "name": "qsp:sdp",
+          "value": "qnx805"
+        }
+      ]
+    }
+  },
+  "components": [
+    {
+      "type": "application",
+      "bom-ref": "file:bin/diagd",
+      "name": "diagd",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "cee0839b33627a2abf74ec175fc75d9a104c91250092888ec16dc58f0d05048b"
+        }
+      ],
+      "properties": [
+        {
+          "name": "qsp:origin",
+          "value": "first-party"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "bin/diagd"
+          }
+        ]
+      }
+    },
+    {
+      "type": "application",
+      "bom-ref": "file:bin/gatewayd",
+      "name": "gatewayd",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "0727ecd12718216fbb3c01780bf687c2292f143eef458420186a0e30912b8cdd"
+        }
+      ],
+      "properties": [
+        {
+          "name": "qsp:origin",
+          "value": "first-party"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "bin/gatewayd"
+          }
+        ]
+      }
+    },
+    {
+      "type": "application",
+      "bom-ref": "file:bin/sensord",
+      "name": "sensord",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "a0b55c63f42ec2726c05dab4792c88cdd82ee250af2e53f17f606f90a2b51065"
+        }
+      ],
+      "properties": [
+        {
+          "name": "qsp:origin",
+          "value": "first-party"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "bin/sensord"
+          }
+        ]
+      }
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:com.qnx.qnx800.host.mkqnximage",
+      "supplier": {
+        "name": "BlackBerry Limited"
+      },
+      "name": "com.qnx.qnx800.host.mkqnximage",
+      "version": "0.6.0.06031T202610011839L",
+      "description": "QNX\u00ae SDP 8.0 Tools - QNX Image Builder",
+      "purl": "pkg:generic/qnx/com.qnx.qnx800.host.mkqnximage@0.6.0.06031T202610011839L",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "git@gitlab.rim.net:qnx/products/qnxcore.git",
+          "comment": "commit 22e6ac10b2985b1c465a04b6d5a007bca0bdba4c"
+        }
+      ],
+      "properties": [
+        {
+          "name": "qsp:package-id",
+          "value": "com.qnx.qnx800.host.mkqnximage"
+        },
+        {
+          "name": "qsp:package-version",
+          "value": "0.6.0.06031T202610011839L"
+        },
+        {
+          "name": "qsp:integrity",
+          "value": "verified"
+        },
+        {
+          "name": "qsp:file-count",
+          "value": "2"
+        },
+        {
+          "name": "qsp:signature",
+          "value": "valid"
+        },
+        {
+          "name": "qsp:signer-key-sha256",
+          "value": "3c39cc91e5da80bef7b54543b6012da554e0b8a393a1b27b9d47d6a8bb976952"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "bin/cleanup_tmp"
+          },
+          {
+            "location": "bin/copy_settings.sh"
+          }
+        ]
+      }
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:com.qnx.qnx800.osr.bsdtar",
+      "supplier": {
+        "name": "BlackBerry Limited"
+      },
+      "name": "libarchive",
+      "description": "QNX\u00ae SDP 8.0 BSD tar -- libarchive",
+      "version": "3.8.8",
+      "purl": "pkg:generic/libarchive@3.8.8",
+      "cpe": "cpe:2.3:a:libarchive:libarchive:3.8.8:*:*:*:*:*:*:*",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "git@gitlab.rim.net:qnx/osr/libarchive.git",
+          "comment": "commit 9523b81ae6ab8f716575fe3c0a34b892edcf8049"
+        }
+      ],
+      "properties": [
+        {
+          "name": "qsp:package-id",
+          "value": "com.qnx.qnx800.osr.bsdtar"
+        },
+        {
+          "name": "qsp:package-version",
+          "value": "3.8.8.00091T202607141410L"
+        },
+        {
+          "name": "qsp:integrity",
+          "value": "verified"
+        },
+        {
+          "name": "qsp:file-count",
+          "value": "1"
+        },
+        {
+          "name": "qsp:signature",
+          "value": "valid"
+        },
+        {
+          "name": "qsp:signer-key-sha256",
+          "value": "3c39cc91e5da80bef7b54543b6012da554e0b8a393a1b27b9d47d6a8bb976952"
+        },
+        {
+          "name": "qsp:version-source",
+          "value": "binary-string"
+        },
+        {
+          "name": "qsp:version-evidence",
+          "value": "bsdtar: libarchive 3.8.8"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "bin/bsdtar"
+          }
+        ]
+      }
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:com.qnx.qnx800.osr.less",
+      "supplier": {
+        "name": "BlackBerry Limited"
+      },
+      "name": "less",
+      "description": "QNX\u00ae SDP 8.0 GNU Less Utility",
+      "version": "670",
+      "purl": "pkg:generic/less@670",
+      "cpe": "cpe:2.3:a:gnu:less:670:*:*:*:*:*:*:*",
+      "properties": [
+        {
+          "name": "qsp:package-id",
+          "value": "com.qnx.qnx800.osr.less"
+        },
+        {
+          "name": "qsp:package-version",
+          "value": "0.0.670.00040T202501111907L"
+        },
+        {
+          "name": "qsp:integrity",
+          "value": "verified"
+        },
+        {
+          "name": "qsp:file-count",
+          "value": "1"
+        },
+        {
+          "name": "qsp:signature",
+          "value": "valid"
+        },
+        {
+          "name": "qsp:signer-key-sha256",
+          "value": "3c39cc91e5da80bef7b54543b6012da554e0b8a393a1b27b9d47d6a8bb976952"
+        },
+        {
+          "name": "qsp:version-source",
+          "value": "package-version"
+        },
+        {
+          "name": "qsp:version-evidence",
+          "value": "QNX package version 0.0.670.00040T202501111907L"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "bin/less"
+          }
+        ]
+      }
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:com.qnx.qnx800.osr.sqlite3",
+      "supplier": {
+        "name": "BlackBerry Limited"
+      },
+      "name": "com.qnx.qnx800.osr.sqlite3",
+      "version": "0.0.1.03082T202512161159L",
+      "description": "QNX\u00ae SDP 8.0 SQLite Database",
+      "purl": "pkg:generic/qnx/com.qnx.qnx800.osr.sqlite3@0.0.1.03082T202512161159L",
+      "properties": [
+        {
+          "name": "qsp:package-id",
+          "value": "com.qnx.qnx800.osr.sqlite3"
+        },
+        {
+          "name": "qsp:package-version",
+          "value": "0.0.1.03082T202512161159L"
+        },
+        {
+          "name": "qsp:integrity",
+          "value": "verified"
+        },
+        {
+          "name": "qsp:file-count",
+          "value": "1"
+        },
+        {
+          "name": "qsp:signature",
+          "value": "valid"
+        },
+        {
+          "name": "qsp:signer-key-sha256",
+          "value": "3c39cc91e5da80bef7b54543b6012da554e0b8a393a1b27b9d47d6a8bb976952"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "bin/sqlite3"
+          }
+        ]
+      }
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:com.qnx.qnx800.osr.toybox",
+      "supplier": {
+        "name": "BlackBerry Limited"
+      },
+      "name": "toybox",
+      "description": "QNX\u00ae SDP 8.0 Toybox Command-line Utility (0.8.11)",
+      "version": "0.8.11",
+      "purl": "pkg:generic/toybox@0.8.11",
+      "cpe": "cpe:2.3:a:landley:toybox:0.8.11:*:*:*:*:*:*:*",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "git@gitlab.rim.net:qnx/osr/toybox.git",
+          "comment": "commit 02f6463f050312fc2d65506deb244373c21a2874"
+        }
+      ],
+      "properties": [
+        {
+          "name": "qsp:package-id",
+          "value": "com.qnx.qnx800.osr.toybox"
+        },
+        {
+          "name": "qsp:package-version",
+          "value": "0.8.11.00051T202603161435L"
+        },
+        {
+          "name": "qsp:integrity",
+          "value": "verified"
+        },
+        {
+          "name": "qsp:file-count",
+          "value": "2"
+        },
+        {
+          "name": "qsp:signature",
+          "value": "valid"
+        },
+        {
+          "name": "qsp:signer-key-sha256",
+          "value": "3c39cc91e5da80bef7b54543b6012da554e0b8a393a1b27b9d47d6a8bb976952"
+        },
+        {
+          "name": "qsp:version-source",
+          "value": "package-version"
+        },
+        {
+          "name": "qsp:version-evidence",
+          "value": "QNX package version 0.8.11.00051T202603161435L"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "bin/toybox"
+          },
+          {
+            "location": "toybox"
+          }
+        ]
+      }
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:com.qnx.qnx800.target.base",
+      "supplier": {
+        "name": "BlackBerry Limited"
+      },
+      "name": "com.qnx.qnx800.target.base",
+      "version": "0.0.1.00135T202311191043L",
+      "description": "QNX\u00ae SDP 8.0 OS Services - Core",
+      "purl": "pkg:generic/qnx/com.qnx.qnx800.target.base@0.0.1.00135T202311191043L",
+      "properties": [
+        {
+          "name": "qsp:package-id",
+          "value": "com.qnx.qnx800.target.base"
+        },
+        {
+          "name": "qsp:package-version",
+          "value": "0.0.1.00135T202311191043L"
+        },
+        {
+          "name": "qsp:integrity",
+          "value": "verified"
+        },
+        {
+          "name": "qsp:file-count",
+          "value": "2"
+        },
+        {
+          "name": "qsp:signature",
+          "value": "valid"
+        },
+        {
+          "name": "qsp:signer-key-sha256",
+          "value": "3c39cc91e5da80bef7b54543b6012da554e0b8a393a1b27b9d47d6a8bb976952"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "lib/libedit.so.0"
+          },
+          {
+            "location": "lib/libintl.so.1"
+          }
+        ]
+      }
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:com.qnx.qnx800.target.base.compression.bz2",
+      "supplier": {
+        "name": "BlackBerry Limited"
+      },
+      "name": "com.qnx.qnx800.target.base.compression.bz2",
+      "version": "0.4.0.00132T202605281115L",
+      "description": "QNX\u00ae SDP 8.0 OS Services - Bzip2 Compression Library and Utilities",
+      "purl": "pkg:generic/qnx/com.qnx.qnx800.target.base.compression.bz2@0.4.0.00132T202605281115L",
+      "properties": [
+        {
+          "name": "qsp:package-id",
+          "value": "com.qnx.qnx800.target.base.compression.bz2"
+        },
+        {
+          "name": "qsp:package-version",
+          "value": "0.4.0.00132T202605281115L"
+        },
+        {
+          "name": "qsp:integrity",
+          "value": "verified"
+        },
+        {
+          "name": "qsp:file-count",
+          "value": "1"
+        },
+        {
+          "name": "qsp:signature",
+          "value": "valid"
+        },
+        {
+          "name": "qsp:signer-key-sha256",
+          "value": "3c39cc91e5da80bef7b54543b6012da554e0b8a393a1b27b9d47d6a8bb976952"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "lib/libbz2.so.1"
+          }
+        ]
+      }
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:com.qnx.qnx800.target.base.compression.libz",
+      "supplier": {
+        "name": "BlackBerry Limited"
+      },
+      "name": "com.qnx.qnx800.target.base.compression.libz",
+      "version": "0.4.0.00132T202605281115L",
+      "description": "QNX\u00ae SDP 8.0 OS Services - Zlib Compression Library",
+      "purl": "pkg:generic/qnx/com.qnx.qnx800.target.base.compression.libz@0.4.0.00132T202605281115L",
+      "properties": [
+        {
+          "name": "qsp:package-id",
+          "value": "com.qnx.qnx800.target.base.compression.libz"
+        },
+        {
+          "name": "qsp:package-version",
+          "value": "0.4.0.00132T202605281115L"
+        },
+        {
+          "name": "qsp:integrity",
+          "value": "verified"
+        },
+        {
+          "name": "qsp:file-count",
+          "value": "1"
+        },
+        {
+          "name": "qsp:signature",
+          "value": "valid"
+        },
+        {
+          "name": "qsp:signer-key-sha256",
+          "value": "3c39cc91e5da80bef7b54543b6012da554e0b8a393a1b27b9d47d6a8bb976952"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "usr/lib/libz.so.2"
+          }
+        ]
+      }
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:com.qnx.qnx800.target.base.compression.lzma",
+      "supplier": {
+        "name": "BlackBerry Limited"
+      },
+      "name": "com.qnx.qnx800.target.base.compression.lzma",
+      "version": "0.4.0.00132T202605281115L",
+      "description": "QNX\u00ae SDP 8.0 OS Services - LZMA Compression Library and Utilities",
+      "purl": "pkg:generic/qnx/com.qnx.qnx800.target.base.compression.lzma@0.4.0.00132T202605281115L",
+      "properties": [
+        {
+          "name": "qsp:package-id",
+          "value": "com.qnx.qnx800.target.base.compression.lzma"
+        },
+        {
+          "name": "qsp:package-version",
+          "value": "0.4.0.00132T202605281115L"
+        },
+        {
+          "name": "qsp:integrity",
+          "value": "verified"
+        },
+        {
+          "name": "qsp:file-count",
+          "value": "1"
+        },
+        {
+          "name": "qsp:signature",
+          "value": "valid"
+        },
+        {
+          "name": "qsp:signer-key-sha256",
+          "value": "3c39cc91e5da80bef7b54543b6012da554e0b8a393a1b27b9d47d6a8bb976952"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "lib/liblzma.so.5"
+          }
+        ]
+      }
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:com.qnx.qnx800.target.base.cpp",
+      "supplier": {
+        "name": "BlackBerry Limited"
+      },
+      "name": "com.qnx.qnx800.target.base.cpp",
+      "version": "18.0.0.01506T202610011617L",
+      "description": "QNX\u00ae SDP 8.0 OS Services - C++ Standard Library",
+      "purl": "pkg:generic/qnx/com.qnx.qnx800.target.base.cpp@18.0.0.01506T202610011617L",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "git@gitlab.rim.net:qnx/products/tools/llvm.git",
+          "comment": "commit 45c48e824b8213b1b39f08107bc39584a57ebef9"
+        }
+      ],
+      "properties": [
+        {
+          "name": "qsp:package-id",
+          "value": "com.qnx.qnx800.target.base.cpp"
+        },
+        {
+          "name": "qsp:package-version",
+          "value": "18.0.0.01506T202610011617L"
+        },
+        {
+          "name": "qsp:integrity",
+          "value": "verified"
+        },
+        {
+          "name": "qsp:file-count",
+          "value": "1"
+        },
+        {
+          "name": "qsp:signature",
+          "value": "valid"
+        },
+        {
+          "name": "qsp:signer-key-sha256",
+          "value": "3c39cc91e5da80bef7b54543b6012da554e0b8a393a1b27b9d47d6a8bb976952"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "lib/libc++.so.2"
+          }
+        ]
+      }
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:com.qnx.qnx800.target.base.libcatalog",
+      "supplier": {
+        "name": "BlackBerry Limited"
+      },
+      "name": "com.qnx.qnx800.target.base.libcatalog",
+      "version": "1.1.0.00132T202605281115L",
+      "description": "QNX\u00ae SDP 8.0 OS Services - libcatalog",
+      "purl": "pkg:generic/qnx/com.qnx.qnx800.target.base.libcatalog@1.1.0.00132T202605281115L",
+      "properties": [
+        {
+          "name": "qsp:package-id",
+          "value": "com.qnx.qnx800.target.base.libcatalog"
+        },
+        {
+          "name": "qsp:package-version",
+          "value": "1.1.0.00132T202605281115L"
+        },
+        {
+          "name": "qsp:integrity",
+          "value": "verified"
+        },
+        {
+          "name": "qsp:file-count",
+          "value": "1"
+        },
+        {
+          "name": "qsp:signature",
+          "value": "valid"
+        },
+        {
+          "name": "qsp:signer-key-sha256",
+          "value": "3c39cc91e5da80bef7b54543b6012da554e0b8a393a1b27b9d47d6a8bb976952"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "lib/libcatalog.so.1"
+          }
+        ]
+      }
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:com.qnx.qnx800.target.base.libexpat",
+      "supplier": {
+        "name": "BlackBerry Limited"
+      },
+      "name": "libexpat",
+      "description": "QNX\u00ae SDP 8.0 OS Services - Expat library",
+      "version": "2.8.0",
+      "purl": "pkg:generic/libexpat@2.8.0",
+      "cpe": "cpe:2.3:a:libexpat_project:libexpat:2.8.0:*:*:*:*:*:*:*",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "git@gitlab.rim.net:qnx/osr/libexpat.git",
+          "comment": "commit 69d932a105d19da2576e8641db9c1014bf532843"
+        }
+      ],
+      "properties": [
+        {
+          "name": "qsp:package-id",
+          "value": "com.qnx.qnx800.target.base.libexpat"
+        },
+        {
+          "name": "qsp:package-version",
+          "value": "2.8.0.00382T202605041557L"
+        },
+        {
+          "name": "qsp:integrity",
+          "value": "verified"
+        },
+        {
+          "name": "qsp:file-count",
+          "value": "1"
+        },
+        {
+          "name": "qsp:signature",
+          "value": "valid"
+        },
+        {
+          "name": "qsp:signer-key-sha256",
+          "value": "3c39cc91e5da80bef7b54543b6012da554e0b8a393a1b27b9d47d6a8bb976952"
+        },
+        {
+          "name": "qsp:version-source",
+          "value": "binary-string"
+        },
+        {
+          "name": "qsp:version-evidence",
+          "value": "libexpat.so.2: expat_2.8.0"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "lib/libexpat.so.2"
+          }
+        ]
+      }
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:com.qnx.qnx800.target.base.libm",
+      "supplier": {
+        "name": "BlackBerry Limited"
+      },
+      "name": "com.qnx.qnx800.target.base.libm",
+      "version": "0.0.2.02005T202411230033L",
+      "description": "QNX\u00ae SDP 8.0 OS Services - Math Library",
+      "purl": "pkg:generic/qnx/com.qnx.qnx800.target.base.libm@0.0.2.02005T202411230033L",
+      "properties": [
+        {
+          "name": "qsp:package-id",
+          "value": "com.qnx.qnx800.target.base.libm"
+        },
+        {
+          "name": "qsp:package-version",
+          "value": "0.0.2.02005T202411230033L"
+        },
+        {
+          "name": "qsp:integrity",
+          "value": "verified"
+        },
+        {
+          "name": "qsp:file-count",
+          "value": "1"
+        },
+        {
+          "name": "qsp:signature",
+          "value": "valid"
+        },
+        {
+          "name": "qsp:signer-key-sha256",
+          "value": "3c39cc91e5da80bef7b54543b6012da554e0b8a393a1b27b9d47d6a8bb976952"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "lib/libm.so.3"
+          }
+        ]
+      }
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:com.qnx.qnx800.target.base.libregex",
+      "supplier": {
+        "name": "BlackBerry Limited"
+      },
+      "name": "com.qnx.qnx800.target.base.libregex",
+      "version": "1.0.0.00600T202507302003L",
+      "description": "QNX\u00ae SDP 8.0 OS Services - libregex",
+      "purl": "pkg:generic/qnx/com.qnx.qnx800.target.base.libregex@1.0.0.00600T202507302003L",
+      "properties": [
+        {
+          "name": "qsp:package-id",
+          "value": "com.qnx.qnx800.target.base.libregex"
+        },
+        {
+          "name": "qsp:package-version",
+          "value": "1.0.0.00600T202507302003L"
+        },
+        {
+          "name": "qsp:integrity",
+          "value": "verified"
+        },
+        {
+          "name": "qsp:file-count",
+          "value": "1"
+        },
+        {
+          "name": "qsp:signature",
+          "value": "valid"
+        },
+        {
+          "name": "qsp:signer-key-sha256",
+          "value": "3c39cc91e5da80bef7b54543b6012da554e0b8a393a1b27b9d47d6a8bb976952"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "lib/libregex.so.1"
+          }
+        ]
+      }
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:com.qnx.qnx800.target.base.libxml2",
+      "supplier": {
+        "name": "BlackBerry Limited"
+      },
+      "name": "libxml2",
+      "description": "QNX\u00ae SDP 8.0 XML Document Support: libxml2 SDK 2.15.2",
+      "version": "2.15.2",
+      "purl": "pkg:generic/libxml2@2.15.2",
+      "cpe": "cpe:2.3:a:xmlsoft:libxml2:2.15.2:*:*:*:*:*:*:*",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "git@gitlab.rim.net:qnx/osr/libxml2.git",
+          "comment": "commit 14e7b6518eb1204c57f59acbe4fe8949f55260bd"
+        }
+      ],
+      "properties": [
+        {
+          "name": "qsp:package-id",
+          "value": "com.qnx.qnx800.target.base.libxml2"
+        },
+        {
+          "name": "qsp:package-version",
+          "value": "2.15.2.00014T202604201444L"
+        },
+        {
+          "name": "qsp:integrity",
+          "value": "verified"
+        },
+        {
+          "name": "qsp:file-count",
+          "value": "1"
+        },
+        {
+          "name": "qsp:signature",
+          "value": "valid"
+        },
+        {
+          "name": "qsp:signer-key-sha256",
+          "value": "3c39cc91e5da80bef7b54543b6012da554e0b8a393a1b27b9d47d6a8bb976952"
+        },
+        {
+          "name": "qsp:version-source",
+          "value": "package-version"
+        },
+        {
+          "name": "qsp:version-evidence",
+          "value": "QNX package version 2.15.2.00014T202604201444L"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "lib/libxml2.so.16"
+          }
+        ]
+      }
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:com.qnx.qnx800.target.base.shutdown",
+      "supplier": {
+        "name": "BlackBerry Limited"
+      },
+      "name": "com.qnx.qnx800.target.base.shutdown",
+      "version": "0.0.1.00135T202311191043L",
+      "description": "QNX\u00ae SDP 8.0 OS Services - Shutdown",
+      "purl": "pkg:generic/qnx/com.qnx.qnx800.target.base.shutdown@0.0.1.00135T202311191043L",
+      "properties": [
+        {
+          "name": "qsp:package-id",
+          "value": "com.qnx.qnx800.target.base.shutdown"
+        },
+        {
+          "name": "qsp:package-version",
+          "value": "0.0.1.00135T202311191043L"
+        },
+        {
+          "name": "qsp:integrity",
+          "value": "verified"
+        },
+        {
+          "name": "qsp:file-count",
+          "value": "1"
+        },
+        {
+          "name": "qsp:signature",
+          "value": "valid"
+        },
+        {
+          "name": "qsp:signer-key-sha256",
+          "value": "3c39cc91e5da80bef7b54543b6012da554e0b8a393a1b27b9d47d6a8bb976952"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "bin/shutdown"
+          }
+        ]
+      }
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:com.qnx.qnx800.target.base.text.ncurses",
+      "supplier": {
+        "name": "BlackBerry Limited"
+      },
+      "name": "ncurses",
+      "description": "QNX\u00ae SDP 8.0 Utilities - Ncurses Library and Utilities",
+      "version": "6.4.20230506",
+      "purl": "pkg:generic/ncurses@6.4.20230506",
+      "cpe": "cpe:2.3:a:gnu:ncurses:6.4:20230506:*:*:*:*:*:*",
+      "properties": [
+        {
+          "name": "qsp:package-id",
+          "value": "com.qnx.qnx800.target.base.text.ncurses"
+        },
+        {
+          "name": "qsp:package-version",
+          "value": "0.0.2.00012T202411230232L"
+        },
+        {
+          "name": "qsp:integrity",
+          "value": "verified"
+        },
+        {
+          "name": "qsp:file-count",
+          "value": "3"
+        },
+        {
+          "name": "qsp:signature",
+          "value": "valid"
+        },
+        {
+          "name": "qsp:signer-key-sha256",
+          "value": "3c39cc91e5da80bef7b54543b6012da554e0b8a393a1b27b9d47d6a8bb976952"
+        },
+        {
+          "name": "qsp:version-source",
+          "value": "binary-string"
+        },
+        {
+          "name": "qsp:version-evidence",
+          "value": "libncursesw.so.1: ncurses 6.4.20230506"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "etc/terminfo/q/qansi"
+          },
+          {
+            "location": "lib/libncursesw.so.1"
+          },
+          {
+            "location": "lib/libpanelw.so.1"
+          }
+        ]
+      }
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:com.qnx.qnx800.target.connectivity.devc",
+      "supplier": {
+        "name": "BlackBerry Limited"
+      },
+      "name": "com.qnx.qnx800.target.connectivity.devc",
+      "version": "0.2.1.00052T202606191407L",
+      "description": "QNX\u00ae SDP 8.0 Connectivity - Serial",
+      "purl": "pkg:generic/qnx/com.qnx.qnx800.target.connectivity.devc@0.2.1.00052T202606191407L",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "git@gitlab.rim.net:qnx/products/bsp/char.git",
+          "comment": "commit fb387221660dce9879b8f115a24607864f2769d7"
+        }
+      ],
+      "properties": [
+        {
+          "name": "qsp:package-id",
+          "value": "com.qnx.qnx800.target.connectivity.devc"
+        },
+        {
+          "name": "qsp:package-version",
+          "value": "0.2.1.00052T202606191407L"
+        },
+        {
+          "name": "qsp:integrity",
+          "value": "verified"
+        },
+        {
+          "name": "qsp:file-count",
+          "value": "2"
+        },
+        {
+          "name": "qsp:signature",
+          "value": "valid"
+        },
+        {
+          "name": "qsp:signer-key-sha256",
+          "value": "3c39cc91e5da80bef7b54543b6012da554e0b8a393a1b27b9d47d6a8bb976952"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "bin/devc-pty"
+          },
+          {
+            "location": "sbin/devc-serpl011"
+          }
+        ]
+      }
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:com.qnx.qnx800.target.driver.virtio.devb",
+      "supplier": {
+        "name": "BlackBerry Limited"
+      },
+      "name": "com.qnx.qnx800.target.driver.virtio.devb",
+      "version": "0.1.0.00011T202411230104L",
+      "description": "QNX\u00ae SDP 8.0 Virtualization Drivers (Block)",
+      "purl": "pkg:generic/qnx/com.qnx.qnx800.target.driver.virtio.devb@0.1.0.00011T202411230104L",
+      "properties": [
+        {
+          "name": "qsp:package-id",
+          "value": "com.qnx.qnx800.target.driver.virtio.devb"
+        },
+        {
+          "name": "qsp:package-version",
+          "value": "0.1.0.00011T202411230104L"
+        },
+        {
+          "name": "qsp:integrity",
+          "value": "verified"
+        },
+        {
+          "name": "qsp:file-count",
+          "value": "1"
+        },
+        {
+          "name": "qsp:signature",
+          "value": "valid"
+        },
+        {
+          "name": "qsp:signer-key-sha256",
+          "value": "3c39cc91e5da80bef7b54543b6012da554e0b8a393a1b27b9d47d6a8bb976952"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "sbin/devb-virtio"
+          }
+        ]
+      }
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:com.qnx.qnx800.target.drivers.libfdt",
+      "supplier": {
+        "name": "BlackBerry Limited"
+      },
+      "name": "com.qnx.qnx800.target.drivers.libfdt",
+      "version": "0.1.0.00392T202406181101L",
+      "description": "QNX\u00ae SDP 8.0 Drivers - libfdt",
+      "purl": "pkg:generic/qnx/com.qnx.qnx800.target.drivers.libfdt@0.1.0.00392T202406181101L",
+      "properties": [
+        {
+          "name": "qsp:package-id",
+          "value": "com.qnx.qnx800.target.drivers.libfdt"
+        },
+        {
+          "name": "qsp:package-version",
+          "value": "0.1.0.00392T202406181101L"
+        },
+        {
+          "name": "qsp:integrity",
+          "value": "verified"
+        },
+        {
+          "name": "qsp:file-count",
+          "value": "1"
+        },
+        {
+          "name": "qsp:signature",
+          "value": "valid"
+        },
+        {
+          "name": "qsp:signer-key-sha256",
+          "value": "3c39cc91e5da80bef7b54543b6012da554e0b8a393a1b27b9d47d6a8bb976952"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "lib/libfdt.so.1"
+          }
+        ]
+      }
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:com.qnx.qnx800.target.fs.base",
+      "supplier": {
+        "name": "BlackBerry Limited"
+      },
+      "name": "com.qnx.qnx800.target.fs.base",
+      "version": "0.3.6.00021T202610201726L",
+      "description": "QNX\u00ae SDP 8.0 Filesystems - Core",
+      "purl": "pkg:generic/qnx/com.qnx.qnx800.target.fs.base@0.3.6.00021T202610201726L",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://gitlab.rim.net/qnx/products/blkfsys.git",
+          "comment": "commit 30edd623664c8fbb7d86216bff160443478c59a0"
+        }
+      ],
+      "properties": [
+        {
+          "name": "qsp:package-id",
+          "value": "com.qnx.qnx800.target.fs.base"
+        },
+        {
+          "name": "qsp:package-version",
+          "value": "0.3.6.00021T202610201726L"
+        },
+        {
+          "name": "qsp:integrity",
+          "value": "verified"
+        },
+        {
+          "name": "qsp:file-count",
+          "value": "1"
+        },
+        {
+          "name": "qsp:signature",
+          "value": "valid"
+        },
+        {
+          "name": "qsp:signer-key-sha256",
+          "value": "3c39cc91e5da80bef7b54543b6012da554e0b8a393a1b27b9d47d6a8bb976952"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "lib/dll/io-blk.so"
+          }
+        ]
+      }
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:com.qnx.qnx800.target.fs.cam",
+      "supplier": {
+        "name": "BlackBerry Limited"
+      },
+      "name": "com.qnx.qnx800.target.fs.cam",
+      "version": "0.0.1.00443T202311201012L",
+      "description": "QNX\u00ae SDP 8.0 Filesystems - CAM Layer",
+      "purl": "pkg:generic/qnx/com.qnx.qnx800.target.fs.cam@0.0.1.00443T202311201012L",
+      "properties": [
+        {
+          "name": "qsp:package-id",
+          "value": "com.qnx.qnx800.target.fs.cam"
+        },
+        {
+          "name": "qsp:package-version",
+          "value": "0.0.1.00443T202311201012L"
+        },
+        {
+          "name": "qsp:integrity",
+          "value": "verified"
+        },
+        {
+          "name": "qsp:file-count",
+          "value": "4"
+        },
+        {
+          "name": "qsp:signature",
+          "value": "valid"
+        },
+        {
+          "name": "qsp:signer-key-sha256",
+          "value": "3c39cc91e5da80bef7b54543b6012da554e0b8a393a1b27b9d47d6a8bb976952"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "bin/devb-loopback"
+          },
+          {
+            "location": "bin/devb-umass"
+          },
+          {
+            "location": "lib/dll/cam-disk.so"
+          },
+          {
+            "location": "lib/libcam.so.2"
+          }
+        ]
+      }
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:com.qnx.qnx800.target.fs.dosfs",
+      "supplier": {
+        "name": "BlackBerry Limited"
+      },
+      "name": "com.qnx.qnx800.target.fs.dosfs",
+      "version": "0.3.0.00020T202610012324L",
+      "description": "QNX\u00ae SDP 8.0 Filesystems - DOS (FAT32/16/12) Filesystem and Utilities",
+      "purl": "pkg:generic/qnx/com.qnx.qnx800.target.fs.dosfs@0.3.0.00020T202610012324L",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "git@gitlab.rim.net:qnx/products/blkfsys.git",
+          "comment": "commit 9ab2e99212e223368ac0834929202ad201d70a83"
+        }
+      ],
+      "properties": [
+        {
+          "name": "qsp:package-id",
+          "value": "com.qnx.qnx800.target.fs.dosfs"
+        },
+        {
+          "name": "qsp:package-version",
+          "value": "0.3.0.00020T202610012324L"
+        },
+        {
+          "name": "qsp:integrity",
+          "value": "verified"
+        },
+        {
+          "name": "qsp:file-count",
+          "value": "3"
+        },
+        {
+          "name": "qsp:signature",
+          "value": "valid"
+        },
+        {
+          "name": "qsp:signer-key-sha256",
+          "value": "3c39cc91e5da80bef7b54543b6012da554e0b8a393a1b27b9d47d6a8bb976952"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "bin/mkdosfs"
+          },
+          {
+            "location": "lib/dll/fs-dos.so"
+          },
+          {
+            "location": "lib/dll/fs-dos.so"
+          }
+        ]
+      }
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:com.qnx.qnx800.target.fs.notify",
+      "supplier": {
+        "name": "BlackBerry Limited"
+      },
+      "name": "com.qnx.qnx800.target.fs.notify",
+      "version": "0.3.2.00013T202610012323L",
+      "description": "QNX\u00ae SDP 8.0 Filesystem Notifications (inotify) Support",
+      "purl": "pkg:generic/qnx/com.qnx.qnx800.target.fs.notify@0.3.2.00013T202610012323L",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "git@gitlab.rim.net:qnx/products/fsnotify",
+          "comment": "commit 102e1290a57d5fb79bda9b5c1defcf7158c15d26"
+        }
+      ],
+      "properties": [
+        {
+          "name": "qsp:package-id",
+          "value": "com.qnx.qnx800.target.fs.notify"
+        },
+        {
+          "name": "qsp:package-version",
+          "value": "0.3.2.00013T202610012323L"
+        },
+        {
+          "name": "qsp:integrity",
+          "value": "verified"
+        },
+        {
+          "name": "qsp:file-count",
+          "value": "2"
+        },
+        {
+          "name": "qsp:signature",
+          "value": "valid"
+        },
+        {
+          "name": "qsp:signer-key-sha256",
+          "value": "3c39cc91e5da80bef7b54543b6012da554e0b8a393a1b27b9d47d6a8bb976952"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "lib/libfsnotify.so.1"
+          },
+          {
+            "location": "sbin/fsevmgr"
+          }
+        ]
+      }
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:com.qnx.qnx800.target.fs.qnx6fs",
+      "supplier": {
+        "name": "BlackBerry Limited"
+      },
+      "name": "com.qnx.qnx800.target.fs.qnx6fs",
+      "version": "0.3.2.00020T202610012324L",
+      "description": "QNX\u00ae SDP 8.0 Filesystems - Power Safe Filesystem and Utilities",
+      "purl": "pkg:generic/qnx/com.qnx.qnx800.target.fs.qnx6fs@0.3.2.00020T202610012324L",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "git@gitlab.rim.net:qnx/products/blkfsys.git",
+          "comment": "commit 9ab2e99212e223368ac0834929202ad201d70a83"
+        }
+      ],
+      "properties": [
+        {
+          "name": "qsp:package-id",
+          "value": "com.qnx.qnx800.target.fs.qnx6fs"
+        },
+        {
+          "name": "qsp:package-version",
+          "value": "0.3.2.00020T202610012324L"
+        },
+        {
+          "name": "qsp:integrity",
+          "value": "verified"
+        },
+        {
+          "name": "qsp:file-count",
+          "value": "2"
+        },
+        {
+          "name": "qsp:signature",
+          "value": "valid"
+        },
+        {
+          "name": "qsp:signer-key-sha256",
+          "value": "3c39cc91e5da80bef7b54543b6012da554e0b8a393a1b27b9d47d6a8bb976952"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "bin/chkqnx6fs"
+          },
+          {
+            "location": "lib/dll/fs-qnx6.so"
+          }
+        ]
+      }
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:com.qnx.qnx800.target.fs.qtdfs",
+      "supplier": {
+        "name": "BlackBerry Limited"
+      },
+      "name": "com.qnx.qnx800.target.fs.qtdfs",
+      "version": "0.6.0.06031T202610011839L",
+      "description": "QNX\u00ae SDP 8.0 Filesystems - QNX Trusted Disk and Utilities",
+      "purl": "pkg:generic/qnx/com.qnx.qnx800.target.fs.qtdfs@0.6.0.06031T202610011839L",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "git@gitlab.rim.net:qnx/products/qnxcore.git",
+          "comment": "commit 22e6ac10b2985b1c465a04b6d5a007bca0bdba4c"
+        }
+      ],
+      "properties": [
+        {
+          "name": "qsp:package-id",
+          "value": "com.qnx.qnx800.target.fs.qtdfs"
+        },
+        {
+          "name": "qsp:package-version",
+          "value": "0.6.0.06031T202610011839L"
+        },
+        {
+          "name": "qsp:integrity",
+          "value": "verified"
+        },
+        {
+          "name": "qsp:file-count",
+          "value": "1"
+        },
+        {
+          "name": "qsp:signature",
+          "value": "valid"
+        },
+        {
+          "name": "qsp:signer-key-sha256",
+          "value": "3c39cc91e5da80bef7b54543b6012da554e0b8a393a1b27b9d47d6a8bb976952"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "fs-qtd.so"
+          }
+        ]
+      }
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:com.qnx.qnx800.target.fs.utils",
+      "supplier": {
+        "name": "BlackBerry Limited"
+      },
+      "name": "com.qnx.qnx800.target.fs.utils",
+      "version": "0.2.0.06031T202610011839L",
+      "description": "QNX\u00ae SDP 8.0 Filesystems - Utilities",
+      "purl": "pkg:generic/qnx/com.qnx.qnx800.target.fs.utils@0.2.0.06031T202610011839L",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "git@gitlab.rim.net:qnx/products/qnxcore.git",
+          "comment": "commit 22e6ac10b2985b1c465a04b6d5a007bca0bdba4c"
+        }
+      ],
+      "properties": [
+        {
+          "name": "qsp:package-id",
+          "value": "com.qnx.qnx800.target.fs.utils"
+        },
+        {
+          "name": "qsp:package-version",
+          "value": "0.2.0.06031T202610011839L"
+        },
+        {
+          "name": "qsp:integrity",
+          "value": "verified"
+        },
+        {
+          "name": "qsp:file-count",
+          "value": "1"
+        },
+        {
+          "name": "qsp:signature",
+          "value": "valid"
+        },
+        {
+          "name": "qsp:signer-key-sha256",
+          "value": "3c39cc91e5da80bef7b54543b6012da554e0b8a393a1b27b9d47d6a8bb976952"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "bin/fdisk"
+          }
+        ]
+      }
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:com.qnx.qnx800.target.microkernel.core",
+      "supplier": {
+        "name": "BlackBerry Limited"
+      },
+      "name": "com.qnx.qnx800.target.microkernel.core",
+      "version": "2.8.0.00047T202610300907L",
+      "description": "QNX\u00ae SDP 8.0 Kernel and libc",
+      "purl": "pkg:generic/qnx/com.qnx.qnx800.target.microkernel.core@2.8.0.00047T202610300907L",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://gitlab.rim.net/qnx/products/qnxos.git",
+          "comment": "commit 0572da46a99c860654fb65ebab5b46ffc40b6a79"
+        }
+      ],
+      "properties": [
+        {
+          "name": "qsp:package-id",
+          "value": "com.qnx.qnx800.target.microkernel.core"
+        },
+        {
+          "name": "qsp:package-version",
+          "value": "2.8.0.00047T202610300907L"
+        },
+        {
+          "name": "qsp:integrity",
+          "value": "verified"
+        },
+        {
+          "name": "qsp:file-count",
+          "value": "2"
+        },
+        {
+          "name": "qsp:signature",
+          "value": "valid"
+        },
+        {
+          "name": "qsp:signer-key-sha256",
+          "value": "3c39cc91e5da80bef7b54543b6012da554e0b8a393a1b27b9d47d6a8bb976952"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "lib/libc.so.6"
+          },
+          {
+            "location": "usr/lib/ldqnx-64.so.2"
+          }
+        ]
+      }
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:com.qnx.qnx800.target.microkernel.libslog2",
+      "supplier": {
+        "name": "BlackBerry Limited"
+      },
+      "name": "com.qnx.qnx800.target.microkernel.libslog2",
+      "version": "0.2.2.00600T202507302003L",
+      "description": "QNX\u00ae SDP 8.0 Microkernel - System Logger Library",
+      "purl": "pkg:generic/qnx/com.qnx.qnx800.target.microkernel.libslog2@0.2.2.00600T202507302003L",
+      "properties": [
+        {
+          "name": "qsp:package-id",
+          "value": "com.qnx.qnx800.target.microkernel.libslog2"
+        },
+        {
+          "name": "qsp:package-version",
+          "value": "0.2.2.00600T202507302003L"
+        },
+        {
+          "name": "qsp:integrity",
+          "value": "verified"
+        },
+        {
+          "name": "qsp:file-count",
+          "value": "1"
+        },
+        {
+          "name": "qsp:signature",
+          "value": "valid"
+        },
+        {
+          "name": "qsp:signer-key-sha256",
+          "value": "3c39cc91e5da80bef7b54543b6012da554e0b8a393a1b27b9d47d6a8bb976952"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "lib/libslog2.so.1"
+          }
+        ]
+      }
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:com.qnx.qnx800.target.microkernel.slogger2",
+      "supplier": {
+        "name": "BlackBerry Limited"
+      },
+      "name": "com.qnx.qnx800.target.microkernel.slogger2",
+      "version": "0.6.0.06031T202610011839L",
+      "description": "QNX\u00ae SDP 8.0 Microkernel - System Logger (slogger2)",
+      "purl": "pkg:generic/qnx/com.qnx.qnx800.target.microkernel.slogger2@0.6.0.06031T202610011839L",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "git@gitlab.rim.net:qnx/products/qnxcore.git",
+          "comment": "commit 22e6ac10b2985b1c465a04b6d5a007bca0bdba4c"
+        }
+      ],
+      "properties": [
+        {
+          "name": "qsp:package-id",
+          "value": "com.qnx.qnx800.target.microkernel.slogger2"
+        },
+        {
+          "name": "qsp:package-version",
+          "value": "0.6.0.06031T202610011839L"
+        },
+        {
+          "name": "qsp:integrity",
+          "value": "verified"
+        },
+        {
+          "name": "qsp:file-count",
+          "value": "5"
+        },
+        {
+          "name": "qsp:signature",
+          "value": "valid"
+        },
+        {
+          "name": "qsp:signer-key-sha256",
+          "value": "3c39cc91e5da80bef7b54543b6012da554e0b8a393a1b27b9d47d6a8bb976952"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "bin/slog2info"
+          },
+          {
+            "location": "bin/slog2info"
+          },
+          {
+            "location": "bin/slogger2"
+          },
+          {
+            "location": "lib/libslog2parse.so.1"
+          },
+          {
+            "location": "lib/libslog2shim.so.1"
+          }
+        ]
+      }
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:com.qnx.qnx800.target.microkernel.tools",
+      "supplier": {
+        "name": "BlackBerry Limited"
+      },
+      "name": "com.qnx.qnx800.target.microkernel.tools",
+      "version": "0.2.0.06031T202610011839L",
+      "description": "QNX\u00ae SDP 8.0 Microkernel - Tools",
+      "purl": "pkg:generic/qnx/com.qnx.qnx800.target.microkernel.tools@0.2.0.06031T202610011839L",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "git@gitlab.rim.net:qnx/products/qnxcore.git",
+          "comment": "commit 22e6ac10b2985b1c465a04b6d5a007bca0bdba4c"
+        }
+      ],
+      "properties": [
+        {
+          "name": "qsp:package-id",
+          "value": "com.qnx.qnx800.target.microkernel.tools"
+        },
+        {
+          "name": "qsp:package-version",
+          "value": "0.2.0.06031T202610011839L"
+        },
+        {
+          "name": "qsp:integrity",
+          "value": "verified"
+        },
+        {
+          "name": "qsp:file-count",
+          "value": "3"
+        },
+        {
+          "name": "qsp:signature",
+          "value": "valid"
+        },
+        {
+          "name": "qsp:signer-key-sha256",
+          "value": "3c39cc91e5da80bef7b54543b6012da554e0b8a393a1b27b9d47d6a8bb976952"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "bin/dumper"
+          },
+          {
+            "location": "bin/tracelogger"
+          },
+          {
+            "location": "lib/libtracelog.so.1"
+          }
+        ]
+      }
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:com.qnx.qnx800.target.net.curl",
+      "supplier": {
+        "name": "BlackBerry Limited"
+      },
+      "name": "com.qnx.qnx800.target.net.curl",
+      "version": "0.0.2.00446T202407261305L",
+      "description": "QNX\u00ae SDP 8.0 Networking - curl",
+      "purl": "pkg:generic/qnx/com.qnx.qnx800.target.net.curl@0.0.2.00446T202407261305L",
+      "properties": [
+        {
+          "name": "qsp:package-id",
+          "value": "com.qnx.qnx800.target.net.curl"
+        },
+        {
+          "name": "qsp:package-version",
+          "value": "0.0.2.00446T202407261305L"
+        },
+        {
+          "name": "qsp:integrity",
+          "value": "verified"
+        },
+        {
+          "name": "qsp:file-count",
+          "value": "3"
+        },
+        {
+          "name": "qsp:signature",
+          "value": "valid"
+        },
+        {
+          "name": "qsp:signer-key-sha256",
+          "value": "3c39cc91e5da80bef7b54543b6012da554e0b8a393a1b27b9d47d6a8bb976952"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "bin/curl"
+          },
+          {
+            "location": "lib/libcares.so.8"
+          },
+          {
+            "location": "lib/libcurl.so.12"
+          }
+        ]
+      }
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:com.qnx.qnx800.target.net.devsfdt",
+      "supplier": {
+        "name": "BlackBerry Limited"
+      },
+      "name": "com.qnx.qnx800.target.net.devsfdt",
+      "version": "0.6.0.00011T202610012146L",
+      "description": "QNX\u00ae SDP 8.0 Networking - io-sock FDT Drivers",
+      "purl": "pkg:generic/qnx/com.qnx.qnx800.target.net.devsfdt@0.6.0.00011T202610012146L",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "git@gitlab.rim.net:qnx/products/networking/io-sock.git",
+          "comment": "commit c0e5c6a6c2c85c0423a8b177c25e7f132213042d"
+        }
+      ],
+      "properties": [
+        {
+          "name": "qsp:package-id",
+          "value": "com.qnx.qnx800.target.net.devsfdt"
+        },
+        {
+          "name": "qsp:package-version",
+          "value": "0.6.0.00011T202610012146L"
+        },
+        {
+          "name": "qsp:integrity",
+          "value": "verified"
+        },
+        {
+          "name": "qsp:file-count",
+          "value": "1"
+        },
+        {
+          "name": "qsp:signature",
+          "value": "valid"
+        },
+        {
+          "name": "qsp:signer-key-sha256",
+          "value": "3c39cc91e5da80bef7b54543b6012da554e0b8a393a1b27b9d47d6a8bb976952"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "lib/dll/mods-fdt.so"
+          }
+        ]
+      }
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:com.qnx.qnx800.target.net.devspci",
+      "supplier": {
+        "name": "BlackBerry Limited"
+      },
+      "name": "com.qnx.qnx800.target.net.devspci",
+      "version": "0.6.0.00011T202610012146L",
+      "description": "QNX\u00ae SDP 8.0 Networking - io-sock PCI Drivers",
+      "purl": "pkg:generic/qnx/com.qnx.qnx800.target.net.devspci@0.6.0.00011T202610012146L",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "git@gitlab.rim.net:qnx/products/networking/io-sock.git",
+          "comment": "commit c0e5c6a6c2c85c0423a8b177c25e7f132213042d"
+        }
+      ],
+      "properties": [
+        {
+          "name": "qsp:package-id",
+          "value": "com.qnx.qnx800.target.net.devspci"
+        },
+        {
+          "name": "qsp:package-version",
+          "value": "0.6.0.00011T202610012146L"
+        },
+        {
+          "name": "qsp:integrity",
+          "value": "verified"
+        },
+        {
+          "name": "qsp:file-count",
+          "value": "1"
+        },
+        {
+          "name": "qsp:signature",
+          "value": "valid"
+        },
+        {
+          "name": "qsp:signer-key-sha256",
+          "value": "3c39cc91e5da80bef7b54543b6012da554e0b8a393a1b27b9d47d6a8bb976952"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "lib/dll/mods-pci.so"
+          }
+        ]
+      }
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:com.qnx.qnx800.target.net.devsusb",
+      "supplier": {
+        "name": "BlackBerry Limited"
+      },
+      "name": "com.qnx.qnx800.target.net.devsusb",
+      "version": "0.6.0.00011T202610012146L",
+      "description": "QNX\u00ae SDP 8.0 Networking - io-sock USB Drivers",
+      "purl": "pkg:generic/qnx/com.qnx.qnx800.target.net.devsusb@0.6.0.00011T202610012146L",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "git@gitlab.rim.net:qnx/products/networking/io-sock.git",
+          "comment": "commit c0e5c6a6c2c85c0423a8b177c25e7f132213042d"
+        }
+      ],
+      "properties": [
+        {
+          "name": "qsp:package-id",
+          "value": "com.qnx.qnx800.target.net.devsusb"
+        },
+        {
+          "name": "qsp:package-version",
+          "value": "0.6.0.00011T202610012146L"
+        },
+        {
+          "name": "qsp:integrity",
+          "value": "verified"
+        },
+        {
+          "name": "qsp:file-count",
+          "value": "1"
+        },
+        {
+          "name": "qsp:signature",
+          "value": "valid"
+        },
+        {
+          "name": "qsp:signer-key-sha256",
+          "value": "3c39cc91e5da80bef7b54543b6012da554e0b8a393a1b27b9d47d6a8bb976952"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "lib/dll/mods-usb.so"
+          }
+        ]
+      }
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:com.qnx.qnx800.target.net.devsvirtio",
+      "supplier": {
+        "name": "BlackBerry Limited"
+      },
+      "name": "com.qnx.qnx800.target.net.devsvirtio",
+      "version": "0.6.0.00014T202610210541L",
+      "description": "QNX\u00ae SDP 8.0 Networking - io-sock Virtio Drivers",
+      "purl": "pkg:generic/qnx/com.qnx.qnx800.target.net.devsvirtio@0.6.0.00014T202610210541L",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "git@gitlab.rim.net:qnx/products/networking/io-sock.git",
+          "comment": "commit 5c0167202048ec922ba58b8987f87bcae12708b7"
+        }
+      ],
+      "properties": [
+        {
+          "name": "qsp:package-id",
+          "value": "com.qnx.qnx800.target.net.devsvirtio"
+        },
+        {
+          "name": "qsp:package-version",
+          "value": "0.6.0.00014T202610210541L"
+        },
+        {
+          "name": "qsp:integrity",
+          "value": "verified"
+        },
+        {
+          "name": "qsp:file-count",
+          "value": "1"
+        },
+        {
+          "name": "qsp:signature",
+          "value": "valid"
+        },
+        {
+          "name": "qsp:signer-key-sha256",
+          "value": "3c39cc91e5da80bef7b54543b6012da554e0b8a393a1b27b9d47d6a8bb976952"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "lib/dll/devs-vtnet_mmio.so"
+          }
+        ]
+      }
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:com.qnx.qnx800.target.net.devutils",
+      "supplier": {
+        "name": "BlackBerry Limited"
+      },
+      "name": "com.qnx.qnx800.target.net.devutils",
+      "version": "0.6.0.00011T202610012146L",
+      "description": "QNX\u00ae SDP 8.0 Networking - Development Utilities",
+      "purl": "pkg:generic/qnx/com.qnx.qnx800.target.net.devutils@0.6.0.00011T202610012146L",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "git@gitlab.rim.net:qnx/products/networking/io-sock.git",
+          "comment": "commit c0e5c6a6c2c85c0423a8b177c25e7f132213042d"
+        }
+      ],
+      "properties": [
+        {
+          "name": "qsp:package-id",
+          "value": "com.qnx.qnx800.target.net.devutils"
+        },
+        {
+          "name": "qsp:package-version",
+          "value": "0.6.0.00011T202610012146L"
+        },
+        {
+          "name": "qsp:integrity",
+          "value": "verified"
+        },
+        {
+          "name": "qsp:file-count",
+          "value": "8"
+        },
+        {
+          "name": "qsp:signature",
+          "value": "valid"
+        },
+        {
+          "name": "qsp:signer-key-sha256",
+          "value": "3c39cc91e5da80bef7b54543b6012da554e0b8a393a1b27b9d47d6a8bb976952"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "/bin/setkey"
+          },
+          {
+            "location": "bin/ifmcstat"
+          },
+          {
+            "location": "bin/ndp"
+          },
+          {
+            "location": "bin/netstat"
+          },
+          {
+            "location": "bin/ping"
+          },
+          {
+            "location": "bin/sockstat"
+          },
+          {
+            "location": "bin/traceroute"
+          },
+          {
+            "location": "bin/traceroute6"
+          }
+        ]
+      }
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:com.qnx.qnx800.target.net.dhcp",
+      "supplier": {
+        "name": "BlackBerry Limited"
+      },
+      "name": "dhcpcd",
+      "description": "QNX\u00ae SDP 8.0 Networking - DHCP",
+      "version": "10.0.1",
+      "purl": "pkg:generic/dhcpcd@10.0.1",
+      "cpe": "cpe:2.3:a:roy_marples:dhcpcd:10.0.1:*:*:*:*:*:*:*",
+      "properties": [
+        {
+          "name": "qsp:package-id",
+          "value": "com.qnx.qnx800.target.net.dhcp"
+        },
+        {
+          "name": "qsp:package-version",
+          "value": "0.3.0.00017T202507311313L"
+        },
+        {
+          "name": "qsp:integrity",
+          "value": "verified"
+        },
+        {
+          "name": "qsp:file-count",
+          "value": "2"
+        },
+        {
+          "name": "qsp:signature",
+          "value": "valid"
+        },
+        {
+          "name": "qsp:signer-key-sha256",
+          "value": "3c39cc91e5da80bef7b54543b6012da554e0b8a393a1b27b9d47d6a8bb976952"
+        },
+        {
+          "name": "qsp:version-source",
+          "value": "binary-string"
+        },
+        {
+          "name": "qsp:version-evidence",
+          "value": "dhcpcd: dhcpcd 10.0.1"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "bin/dhcpcd"
+          },
+          {
+            "location": "etc/dhcpcd/dhcpcd.conf"
+          }
+        ]
+      }
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:com.qnx.qnx800.target.net.iosock",
+      "supplier": {
+        "name": "BlackBerry Limited"
+      },
+      "name": "com.qnx.qnx800.target.net.iosock",
+      "version": "0.6.0.00011T202610012146L",
+      "description": "QNX\u00ae SDP 8.0 Networking - io-sock",
+      "purl": "pkg:generic/qnx/com.qnx.qnx800.target.net.iosock@0.6.0.00011T202610012146L",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "git@gitlab.rim.net:qnx/products/networking/io-sock.git",
+          "comment": "commit c0e5c6a6c2c85c0423a8b177c25e7f132213042d"
+        }
+      ],
+      "properties": [
+        {
+          "name": "qsp:package-id",
+          "value": "com.qnx.qnx800.target.net.iosock"
+        },
+        {
+          "name": "qsp:package-version",
+          "value": "0.6.0.00011T202610012146L"
+        },
+        {
+          "name": "qsp:integrity",
+          "value": "verified"
+        },
+        {
+          "name": "qsp:file-count",
+          "value": "5"
+        },
+        {
+          "name": "qsp:signature",
+          "value": "valid"
+        },
+        {
+          "name": "qsp:signer-key-sha256",
+          "value": "3c39cc91e5da80bef7b54543b6012da554e0b8a393a1b27b9d47d6a8bb976952"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "bin/io-sock"
+          },
+          {
+            "location": "lib/libsocket.so.4"
+          },
+          {
+            "location": "var/etc/hosts"
+          },
+          {
+            "location": "var/etc/protocols"
+          },
+          {
+            "location": "var/etc/services"
+          }
+        ]
+      }
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:com.qnx.qnx800.target.net.iperf2",
+      "supplier": {
+        "name": "BlackBerry Limited"
+      },
+      "name": "com.qnx.qnx800.target.net.iperf2",
+      "version": "0.0.2.00417T202407041502L",
+      "description": "QNX\u00ae SDP 8.0 Networking - iperf2",
+      "purl": "pkg:generic/qnx/com.qnx.qnx800.target.net.iperf2@0.0.2.00417T202407041502L",
+      "properties": [
+        {
+          "name": "qsp:package-id",
+          "value": "com.qnx.qnx800.target.net.iperf2"
+        },
+        {
+          "name": "qsp:package-version",
+          "value": "0.0.2.00417T202407041502L"
+        },
+        {
+          "name": "qsp:integrity",
+          "value": "verified"
+        },
+        {
+          "name": "qsp:file-count",
+          "value": "1"
+        },
+        {
+          "name": "qsp:signature",
+          "value": "valid"
+        },
+        {
+          "name": "qsp:signer-key-sha256",
+          "value": "3c39cc91e5da80bef7b54543b6012da554e0b8a393a1b27b9d47d6a8bb976952"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "bin/iperf2"
+          }
+        ]
+      }
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:com.qnx.qnx800.target.net.iperf3",
+      "supplier": {
+        "name": "BlackBerry Limited"
+      },
+      "name": "iperf3",
+      "description": "QNX\u00ae SDP 8.0 Networking - iperf3",
+      "version": "3.19.1",
+      "purl": "pkg:generic/iperf3@3.19.1",
+      "cpe": "cpe:2.3:a:es.net:iperf3:3.19.1:*:*:*:*:*:*:*",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "git@gitlab.rim.net:qnx/osr/iperf3.git",
+          "comment": "commit 7eddec2c8205c53f5a864316e9aeb1af0359cc76"
+        }
+      ],
+      "properties": [
+        {
+          "name": "qsp:package-id",
+          "value": "com.qnx.qnx800.target.net.iperf3"
+        },
+        {
+          "name": "qsp:package-version",
+          "value": "0.5.0.00005T202601190904L"
+        },
+        {
+          "name": "qsp:integrity",
+          "value": "verified"
+        },
+        {
+          "name": "qsp:file-count",
+          "value": "2"
+        },
+        {
+          "name": "qsp:signature",
+          "value": "valid"
+        },
+        {
+          "name": "qsp:signer-key-sha256",
+          "value": "3c39cc91e5da80bef7b54543b6012da554e0b8a393a1b27b9d47d6a8bb976952"
+        },
+        {
+          "name": "qsp:version-source",
+          "value": "binary-string"
+        },
+        {
+          "name": "qsp:version-evidence",
+          "value": "libiperf.so.0: iperf 3.19.1"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "bin/iperf3"
+          },
+          {
+            "location": "lib/libiperf.so.0"
+          }
+        ]
+      }
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:com.qnx.qnx800.target.net.modsphy",
+      "supplier": {
+        "name": "BlackBerry Limited"
+      },
+      "name": "com.qnx.qnx800.target.net.modsphy",
+      "version": "0.6.0.00011T202610012146L",
+      "description": "QNX\u00ae SDP 8.0 Networking - io-sock PHY Drivers",
+      "purl": "pkg:generic/qnx/com.qnx.qnx800.target.net.modsphy@0.6.0.00011T202610012146L",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "git@gitlab.rim.net:qnx/products/networking/io-sock.git",
+          "comment": "commit c0e5c6a6c2c85c0423a8b177c25e7f132213042d"
+        }
+      ],
+      "properties": [
+        {
+          "name": "qsp:package-id",
+          "value": "com.qnx.qnx800.target.net.modsphy"
+        },
+        {
+          "name": "qsp:package-version",
+          "value": "0.6.0.00011T202610012146L"
+        },
+        {
+          "name": "qsp:integrity",
+          "value": "verified"
+        },
+        {
+          "name": "qsp:file-count",
+          "value": "2"
+        },
+        {
+          "name": "qsp:signature",
+          "value": "valid"
+        },
+        {
+          "name": "qsp:signer-key-sha256",
+          "value": "3c39cc91e5da80bef7b54543b6012da554e0b8a393a1b27b9d47d6a8bb976952"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "lib/dll/mods-phy.so"
+          },
+          {
+            "location": "lib/dll/mods-phy_fdt.so"
+          }
+        ]
+      }
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:com.qnx.qnx800.target.net.nfs",
+      "supplier": {
+        "name": "BlackBerry Limited"
+      },
+      "name": "com.qnx.qnx800.target.net.nfs",
+      "version": "0.6.0.00012T202610210714L",
+      "description": "QNX\u00ae SDP 8.0 Networking - Networking File System",
+      "purl": "pkg:generic/qnx/com.qnx.qnx800.target.net.nfs@0.6.0.00012T202610210714L",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "git@gitlab.rim.net:qnx/products/networking/services.git",
+          "comment": "commit 3eb4bbbcd1733c016d0c7224a1e75ddb0b323bff"
+        }
+      ],
+      "properties": [
+        {
+          "name": "qsp:package-id",
+          "value": "com.qnx.qnx800.target.net.nfs"
+        },
+        {
+          "name": "qsp:package-version",
+          "value": "0.6.0.00012T202610210714L"
+        },
+        {
+          "name": "qsp:integrity",
+          "value": "verified"
+        },
+        {
+          "name": "qsp:file-count",
+          "value": "3"
+        },
+        {
+          "name": "qsp:signature",
+          "value": "valid"
+        },
+        {
+          "name": "qsp:signer-key-sha256",
+          "value": "3c39cc91e5da80bef7b54543b6012da554e0b8a393a1b27b9d47d6a8bb976952"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "bin/fs-nfs3"
+          },
+          {
+            "location": "bin/showmount"
+          },
+          {
+            "location": "lib/librpc.so.2"
+          }
+        ]
+      }
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:com.qnx.qnx800.target.net.ntp",
+      "supplier": {
+        "name": "BlackBerry Limited"
+      },
+      "name": "com.qnx.qnx800.target.net.ntp",
+      "version": "0.0.2.00417T202407041502L",
+      "description": "QNX\u00ae SDP 8.0 Networking - NTP",
+      "purl": "pkg:generic/qnx/com.qnx.qnx800.target.net.ntp@0.0.2.00417T202407041502L",
+      "properties": [
+        {
+          "name": "qsp:package-id",
+          "value": "com.qnx.qnx800.target.net.ntp"
+        },
+        {
+          "name": "qsp:package-version",
+          "value": "0.0.2.00417T202407041502L"
+        },
+        {
+          "name": "qsp:integrity",
+          "value": "verified"
+        },
+        {
+          "name": "qsp:file-count",
+          "value": "5"
+        },
+        {
+          "name": "qsp:signature",
+          "value": "valid"
+        },
+        {
+          "name": "qsp:signer-key-sha256",
+          "value": "3c39cc91e5da80bef7b54543b6012da554e0b8a393a1b27b9d47d6a8bb976952"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "bin/ntp-keygen"
+          },
+          {
+            "location": "bin/ntpd"
+          },
+          {
+            "location": "bin/ntpdate"
+          },
+          {
+            "location": "bin/ntpq"
+          },
+          {
+            "location": "bin/sntp"
+          }
+        ]
+      }
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:com.qnx.qnx800.target.net.openSSH",
+      "supplier": {
+        "name": "BlackBerry Limited"
+      },
+      "name": "openssh",
+      "description": "QNX\u00ae SDP 8.0 Networking - OpenSSH",
+      "version": "10.4p1",
+      "purl": "pkg:generic/openssh@10.4p1",
+      "cpe": "cpe:2.3:a:openbsd:openssh:10.4:p1:*:*:*:*:*:*",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "git@gitlab.rim.net:qnx/osr/openssh.git",
+          "comment": "commit 6669562333a37ff6e1518835ca164954465f7839"
+        }
+      ],
+      "properties": [
+        {
+          "name": "qsp:package-id",
+          "value": "com.qnx.qnx800.target.net.openSSH"
+        },
+        {
+          "name": "qsp:package-version",
+          "value": "0.5.1.00009T202608101640L"
+        },
+        {
+          "name": "qsp:integrity",
+          "value": "verified"
+        },
+        {
+          "name": "qsp:file-count",
+          "value": "7"
+        },
+        {
+          "name": "qsp:signature",
+          "value": "valid"
+        },
+        {
+          "name": "qsp:signer-key-sha256",
+          "value": "3c39cc91e5da80bef7b54543b6012da554e0b8a393a1b27b9d47d6a8bb976952"
+        },
+        {
+          "name": "qsp:version-source",
+          "value": "binary-string"
+        },
+        {
+          "name": "qsp:version-evidence",
+          "value": "ssh: OpenSSH_10.4p1"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "bin/scp"
+          },
+          {
+            "location": "bin/sftp-server"
+          },
+          {
+            "location": "bin/ssh"
+          },
+          {
+            "location": "bin/ssh-keygen"
+          },
+          {
+            "location": "bin/sshd"
+          },
+          {
+            "location": "bin/sshd-auth"
+          },
+          {
+            "location": "bin/sshd-session"
+          }
+        ]
+      }
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:com.qnx.qnx800.target.net.tcpdump",
+      "supplier": {
+        "name": "BlackBerry Limited"
+      },
+      "name": "com.qnx.qnx800.target.net.tcpdump",
+      "version": "0.2.0.02504T202504081900L",
+      "description": "QNX\u00ae SDP 8.0 Networking - tcpdump",
+      "purl": "pkg:generic/qnx/com.qnx.qnx800.target.net.tcpdump@0.2.0.02504T202504081900L",
+      "properties": [
+        {
+          "name": "qsp:package-id",
+          "value": "com.qnx.qnx800.target.net.tcpdump"
+        },
+        {
+          "name": "qsp:package-version",
+          "value": "0.2.0.02504T202504081900L"
+        },
+        {
+          "name": "qsp:integrity",
+          "value": "verified"
+        },
+        {
+          "name": "qsp:file-count",
+          "value": "1"
+        },
+        {
+          "name": "qsp:signature",
+          "value": "valid"
+        },
+        {
+          "name": "qsp:signer-key-sha256",
+          "value": "3c39cc91e5da80bef7b54543b6012da554e0b8a393a1b27b9d47d6a8bb976952"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "bin/tcpdump"
+          }
+        ]
+      }
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:com.qnx.qnx800.target.net.utils",
+      "supplier": {
+        "name": "BlackBerry Limited"
+      },
+      "name": "com.qnx.qnx800.target.net.utils",
+      "version": "0.6.0.00011T202610012146L",
+      "description": "QNX\u00ae SDP 8.0 Networking - Utilities",
+      "purl": "pkg:generic/qnx/com.qnx.qnx800.target.net.utils@0.6.0.00011T202610012146L",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "git@gitlab.rim.net:qnx/products/networking/io-sock.git",
+          "comment": "commit c0e5c6a6c2c85c0423a8b177c25e7f132213042d"
+        }
+      ],
+      "properties": [
+        {
+          "name": "qsp:package-id",
+          "value": "com.qnx.qnx800.target.net.utils"
+        },
+        {
+          "name": "qsp:package-version",
+          "value": "0.6.0.00011T202610012146L"
+        },
+        {
+          "name": "qsp:integrity",
+          "value": "verified"
+        },
+        {
+          "name": "qsp:file-count",
+          "value": "7"
+        },
+        {
+          "name": "qsp:signature",
+          "value": "valid"
+        },
+        {
+          "name": "qsp:signer-key-sha256",
+          "value": "3c39cc91e5da80bef7b54543b6012da554e0b8a393a1b27b9d47d6a8bb976952"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "bin/arp"
+          },
+          {
+            "location": "bin/ifconfig"
+          },
+          {
+            "location": "bin/pfctl"
+          },
+          {
+            "location": "bin/route"
+          },
+          {
+            "location": "bin/sysctl"
+          },
+          {
+            "location": "lib/libjail.so.1"
+          },
+          {
+            "location": "lib/libxo.so.0"
+          }
+        ]
+      }
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:com.qnx.qnx800.target.net.utils.if_up",
+      "supplier": {
+        "name": "BlackBerry Limited"
+      },
+      "name": "com.qnx.qnx800.target.net.utils.if_up",
+      "version": "0.3.0.00103T202507311314L",
+      "description": "QNX\u00ae SDP 8.0 Networking - if_up",
+      "purl": "pkg:generic/qnx/com.qnx.qnx800.target.net.utils.if_up@0.3.0.00103T202507311314L",
+      "properties": [
+        {
+          "name": "qsp:package-id",
+          "value": "com.qnx.qnx800.target.net.utils.if_up"
+        },
+        {
+          "name": "qsp:package-version",
+          "value": "0.3.0.00103T202507311314L"
+        },
+        {
+          "name": "qsp:integrity",
+          "value": "verified"
+        },
+        {
+          "name": "qsp:file-count",
+          "value": "1"
+        },
+        {
+          "name": "qsp:signature",
+          "value": "valid"
+        },
+        {
+          "name": "qsp:signer-key-sha256",
+          "value": "3c39cc91e5da80bef7b54543b6012da554e0b8a393a1b27b9d47d6a8bb976952"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "bin/if_up"
+          }
+        ]
+      }
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:com.qnx.qnx800.target.net.utils.ifwatchd",
+      "supplier": {
+        "name": "BlackBerry Limited"
+      },
+      "name": "com.qnx.qnx800.target.net.utils.ifwatchd",
+      "version": "0.3.0.00103T202507311314L",
+      "description": "QNX\u00ae SDP 8.0 Networking - ifwatchd",
+      "purl": "pkg:generic/qnx/com.qnx.qnx800.target.net.utils.ifwatchd@0.3.0.00103T202507311314L",
+      "properties": [
+        {
+          "name": "qsp:package-id",
+          "value": "com.qnx.qnx800.target.net.utils.ifwatchd"
+        },
+        {
+          "name": "qsp:package-version",
+          "value": "0.3.0.00103T202507311314L"
+        },
+        {
+          "name": "qsp:integrity",
+          "value": "verified"
+        },
+        {
+          "name": "qsp:file-count",
+          "value": "1"
+        },
+        {
+          "name": "qsp:signature",
+          "value": "valid"
+        },
+        {
+          "name": "qsp:signer-key-sha256",
+          "value": "3c39cc91e5da80bef7b54543b6012da554e0b8a393a1b27b9d47d6a8bb976952"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "bin/ifwatchd"
+          }
+        ]
+      }
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:com.qnx.qnx800.target.os_services.base",
+      "supplier": {
+        "name": "BlackBerry Limited"
+      },
+      "name": "com.qnx.qnx800.target.os_services.base",
+      "version": "1.0.0.03063T202511271306L",
+      "description": "QNX\u00ae SDP 8.0 OS services - OS Services Base",
+      "purl": "pkg:generic/qnx/com.qnx.qnx800.target.os_services.base@1.0.0.03063T202511271306L",
+      "properties": [
+        {
+          "name": "qsp:package-id",
+          "value": "com.qnx.qnx800.target.os_services.base"
+        },
+        {
+          "name": "qsp:package-version",
+          "value": "1.0.0.03063T202511271306L"
+        },
+        {
+          "name": "qsp:integrity",
+          "value": "verified"
+        },
+        {
+          "name": "qsp:file-count",
+          "value": "1"
+        },
+        {
+          "name": "qsp:signature",
+          "value": "valid"
+        },
+        {
+          "name": "qsp:signer-key-sha256",
+          "value": "3c39cc91e5da80bef7b54543b6012da554e0b8a393a1b27b9d47d6a8bb976952"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "bin/pipe"
+          }
+        ]
+      }
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:com.qnx.qnx800.target.os_services.libjson",
+      "supplier": {
+        "name": "BlackBerry Limited"
+      },
+      "name": "com.qnx.qnx800.target.os_services.libjson",
+      "version": "0.6.0.06031T202610011839L",
+      "description": "QNX\u00ae SDP 8.0 OS Services - JSON Library",
+      "purl": "pkg:generic/qnx/com.qnx.qnx800.target.os_services.libjson@0.6.0.06031T202610011839L",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "git@gitlab.rim.net:qnx/products/qnxcore.git",
+          "comment": "commit 22e6ac10b2985b1c465a04b6d5a007bca0bdba4c"
+        }
+      ],
+      "properties": [
+        {
+          "name": "qsp:package-id",
+          "value": "com.qnx.qnx800.target.os_services.libjson"
+        },
+        {
+          "name": "qsp:package-version",
+          "value": "0.6.0.06031T202610011839L"
+        },
+        {
+          "name": "qsp:integrity",
+          "value": "verified"
+        },
+        {
+          "name": "qsp:file-count",
+          "value": "1"
+        },
+        {
+          "name": "qsp:signature",
+          "value": "valid"
+        },
+        {
+          "name": "qsp:signer-key-sha256",
+          "value": "3c39cc91e5da80bef7b54543b6012da554e0b8a393a1b27b9d47d6a8bb976952"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "lib/libjson.so.1"
+          }
+        ]
+      }
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:com.qnx.qnx800.target.os_services.libqh",
+      "supplier": {
+        "name": "BlackBerry Limited"
+      },
+      "name": "com.qnx.qnx800.target.os_services.libqh",
+      "version": "0.0.1.00135T202311191043L",
+      "description": "QNX\u00ae SDP 8.0 OS Services - QNX Helper Library",
+      "purl": "pkg:generic/qnx/com.qnx.qnx800.target.os_services.libqh@0.0.1.00135T202311191043L",
+      "properties": [
+        {
+          "name": "qsp:package-id",
+          "value": "com.qnx.qnx800.target.os_services.libqh"
+        },
+        {
+          "name": "qsp:package-version",
+          "value": "0.0.1.00135T202311191043L"
+        },
+        {
+          "name": "qsp:integrity",
+          "value": "verified"
+        },
+        {
+          "name": "qsp:file-count",
+          "value": "1"
+        },
+        {
+          "name": "qsp:signature",
+          "value": "valid"
+        },
+        {
+          "name": "qsp:signer-key-sha256",
+          "value": "3c39cc91e5da80bef7b54543b6012da554e0b8a393a1b27b9d47d6a8bb976952"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "lib/libqh.so.1"
+          }
+        ]
+      }
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:com.qnx.qnx800.target.os_services.mqueue",
+      "supplier": {
+        "name": "BlackBerry Limited"
+      },
+      "name": "com.qnx.qnx800.target.os_services.mqueue",
+      "version": "1.2.0.00132T202605281115L",
+      "description": "QNX\u00ae SDP 8.0 OS services - mqueue",
+      "purl": "pkg:generic/qnx/com.qnx.qnx800.target.os_services.mqueue@1.2.0.00132T202605281115L",
+      "properties": [
+        {
+          "name": "qsp:package-id",
+          "value": "com.qnx.qnx800.target.os_services.mqueue"
+        },
+        {
+          "name": "qsp:package-version",
+          "value": "1.2.0.00132T202605281115L"
+        },
+        {
+          "name": "qsp:integrity",
+          "value": "verified"
+        },
+        {
+          "name": "qsp:file-count",
+          "value": "1"
+        },
+        {
+          "name": "qsp:signature",
+          "value": "valid"
+        },
+        {
+          "name": "qsp:signer-key-sha256",
+          "value": "3c39cc91e5da80bef7b54543b6012da554e0b8a393a1b27b9d47d6a8bb976952"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "bin/mqueue"
+          }
+        ]
+      }
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:com.qnx.qnx800.target.pci.lib",
+      "supplier": {
+        "name": "BlackBerry Limited"
+      },
+      "name": "com.qnx.qnx800.target.pci.lib",
+      "version": "3.0.4.03075T202605211339L",
+      "description": "QNX\u00ae SDP 8.0 Connectivity - PCI Library",
+      "purl": "pkg:generic/qnx/com.qnx.qnx800.target.pci.lib@3.0.4.03075T202605211339L",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "git@gitlab.rim.net:qnx/products/bsp/pci",
+          "comment": "commit c97199536742f9228774699f49a0be897dd6b526"
+        }
+      ],
+      "properties": [
+        {
+          "name": "qsp:package-id",
+          "value": "com.qnx.qnx800.target.pci.lib"
+        },
+        {
+          "name": "qsp:package-version",
+          "value": "3.0.4.03075T202605211339L"
+        },
+        {
+          "name": "qsp:integrity",
+          "value": "verified"
+        },
+        {
+          "name": "qsp:file-count",
+          "value": "1"
+        },
+        {
+          "name": "qsp:signature",
+          "value": "valid"
+        },
+        {
+          "name": "qsp:signer-key-sha256",
+          "value": "3c39cc91e5da80bef7b54543b6012da554e0b8a393a1b27b9d47d6a8bb976952"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "lib/libpci.so.3.0"
+          }
+        ]
+      }
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:com.qnx.qnx800.target.pci.uisupport",
+      "supplier": {
+        "name": "BlackBerry Limited"
+      },
+      "name": "com.qnx.qnx800.target.pci.uisupport",
+      "version": "3.0.1.03075T202605211339L",
+      "description": "QNX\u00ae SDP 8.0 Connectivity - PCI UI Support",
+      "purl": "pkg:generic/qnx/com.qnx.qnx800.target.pci.uisupport@3.0.1.03075T202605211339L",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "git@gitlab.rim.net:qnx/products/bsp/pci",
+          "comment": "commit c97199536742f9228774699f49a0be897dd6b526"
+        }
+      ],
+      "properties": [
+        {
+          "name": "qsp:package-id",
+          "value": "com.qnx.qnx800.target.pci.uisupport"
+        },
+        {
+          "name": "qsp:package-version",
+          "value": "3.0.1.03075T202605211339L"
+        },
+        {
+          "name": "qsp:integrity",
+          "value": "verified"
+        },
+        {
+          "name": "qsp:file-count",
+          "value": "1"
+        },
+        {
+          "name": "qsp:signature",
+          "value": "valid"
+        },
+        {
+          "name": "qsp:signer-key-sha256",
+          "value": "3c39cc91e5da80bef7b54543b6012da554e0b8a393a1b27b9d47d6a8bb976952"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "var/etc/system/config/pci/pcidatabase.com-tab_delimited.txt"
+          }
+        ]
+      }
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:com.qnx.qnx800.target.pci.utils",
+      "supplier": {
+        "name": "BlackBerry Limited"
+      },
+      "name": "com.qnx.qnx800.target.pci.utils",
+      "version": "3.0.0.02005T202411230033L",
+      "description": "QNX\u00ae SDP 8.0 Connectivity - PCI Utils",
+      "purl": "pkg:generic/qnx/com.qnx.qnx800.target.pci.utils@3.0.0.02005T202411230033L",
+      "properties": [
+        {
+          "name": "qsp:package-id",
+          "value": "com.qnx.qnx800.target.pci.utils"
+        },
+        {
+          "name": "qsp:package-version",
+          "value": "3.0.0.02005T202411230033L"
+        },
+        {
+          "name": "qsp:integrity",
+          "value": "verified"
+        },
+        {
+          "name": "qsp:file-count",
+          "value": "1"
+        },
+        {
+          "name": "qsp:signature",
+          "value": "valid"
+        },
+        {
+          "name": "qsp:signer-key-sha256",
+          "value": "3c39cc91e5da80bef7b54543b6012da554e0b8a393a1b27b9d47d6a8bb976952"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "bin/pci-tool"
+          }
+        ]
+      }
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:com.qnx.qnx800.target.security.authentication",
+      "supplier": {
+        "name": "BlackBerry Limited"
+      },
+      "name": "com.qnx.qnx800.target.security.authentication",
+      "version": "0.0.1.00135T202311191043L",
+      "description": "QNX\u00ae SDP 8.0 Security - Authentication",
+      "purl": "pkg:generic/qnx/com.qnx.qnx800.target.security.authentication@0.0.1.00135T202311191043L",
+      "properties": [
+        {
+          "name": "qsp:package-id",
+          "value": "com.qnx.qnx800.target.security.authentication"
+        },
+        {
+          "name": "qsp:package-version",
+          "value": "0.0.1.00135T202311191043L"
+        },
+        {
+          "name": "qsp:integrity",
+          "value": "verified"
+        },
+        {
+          "name": "qsp:file-count",
+          "value": "3"
+        },
+        {
+          "name": "qsp:signature",
+          "value": "valid"
+        },
+        {
+          "name": "qsp:signer-key-sha256",
+          "value": "3c39cc91e5da80bef7b54543b6012da554e0b8a393a1b27b9d47d6a8bb976952"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "bin/login"
+          },
+          {
+            "location": "bin/passwd"
+          },
+          {
+            "location": "bin/su"
+          }
+        ]
+      }
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:com.qnx.qnx800.target.security.crypto.openssl3",
+      "supplier": {
+        "name": "BlackBerry Limited"
+      },
+      "name": "openssl",
+      "description": "QNX\u00ae SDP 8.0 Security - Crypto - OpenSSL 3.0.22 Library",
+      "version": "3.0.22",
+      "purl": "pkg:generic/openssl@3.0.22",
+      "cpe": "cpe:2.3:a:openssl:openssl:3.0.22:*:*:*:*:*:*:*",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "git@gitlab.rim.net:qnx/osr/openssl.git",
+          "comment": "commit d3461b739dca1e56b284af6255a4b28ad58940fc"
+        }
+      ],
+      "properties": [
+        {
+          "name": "qsp:package-id",
+          "value": "com.qnx.qnx800.target.security.crypto.openssl3"
+        },
+        {
+          "name": "qsp:package-version",
+          "value": "3.0.22.00012T202610012115L"
+        },
+        {
+          "name": "qsp:integrity",
+          "value": "verified"
+        },
+        {
+          "name": "qsp:file-count",
+          "value": "3"
+        },
+        {
+          "name": "qsp:signature",
+          "value": "valid"
+        },
+        {
+          "name": "qsp:signer-key-sha256",
+          "value": "3c39cc91e5da80bef7b54543b6012da554e0b8a393a1b27b9d47d6a8bb976952"
+        },
+        {
+          "name": "qsp:version-source",
+          "value": "package-description"
+        },
+        {
+          "name": "qsp:version-evidence",
+          "value": "OpenSSL Library, Engine and Modules (3.0.22)"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "bin/openssl"
+          },
+          {
+            "location": "lib/libssl.so.3"
+          },
+          {
+            "location": "usr/lib/libcrypto.so.3"
+          }
+        ]
+      }
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:com.qnx.qnx800.target.security.crypto.qcrypto.core",
+      "supplier": {
+        "name": "BlackBerry Limited"
+      },
+      "name": "com.qnx.qnx800.target.security.crypto.qcrypto.core",
+      "version": "0.5.0.00132T202605281115L",
+      "description": "QNX\u00ae SDP 8.0 Security - Crypto - QNX Cryptography Library",
+      "purl": "pkg:generic/qnx/com.qnx.qnx800.target.security.crypto.qcrypto.core@0.5.0.00132T202605281115L",
+      "properties": [
+        {
+          "name": "qsp:package-id",
+          "value": "com.qnx.qnx800.target.security.crypto.qcrypto.core"
+        },
+        {
+          "name": "qsp:package-version",
+          "value": "0.5.0.00132T202605281115L"
+        },
+        {
+          "name": "qsp:integrity",
+          "value": "verified"
+        },
+        {
+          "name": "qsp:file-count",
+          "value": "1"
+        },
+        {
+          "name": "qsp:signature",
+          "value": "valid"
+        },
+        {
+          "name": "qsp:signer-key-sha256",
+          "value": "3c39cc91e5da80bef7b54543b6012da554e0b8a393a1b27b9d47d6a8bb976952"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "usr/lib/libqcrypto.so.1.0"
+          }
+        ]
+      }
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:com.qnx.qnx800.target.security.crypto.qcrypto.openssl3",
+      "supplier": {
+        "name": "BlackBerry Limited"
+      },
+      "name": "com.qnx.qnx800.target.security.crypto.qcrypto.openssl3",
+      "version": "0.0.2.02029T202501171702L",
+      "description": "QNX\u00ae SDP 8.0 Security - Crypto - OpenSSL 3 Qcrypto Plugin",
+      "purl": "pkg:generic/qnx/com.qnx.qnx800.target.security.crypto.qcrypto.openssl3@0.0.2.02029T202501171702L",
+      "properties": [
+        {
+          "name": "qsp:package-id",
+          "value": "com.qnx.qnx800.target.security.crypto.qcrypto.openssl3"
+        },
+        {
+          "name": "qsp:package-version",
+          "value": "0.0.2.02029T202501171702L"
+        },
+        {
+          "name": "qsp:integrity",
+          "value": "verified"
+        },
+        {
+          "name": "qsp:file-count",
+          "value": "1"
+        },
+        {
+          "name": "qsp:signature",
+          "value": "valid"
+        },
+        {
+          "name": "qsp:signer-key-sha256",
+          "value": "3c39cc91e5da80bef7b54543b6012da554e0b8a393a1b27b9d47d6a8bb976952"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "lib/dll/qcrypto-openssl-3.so"
+          }
+        ]
+      }
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:com.qnx.qnx800.target.security.pam",
+      "supplier": {
+        "name": "BlackBerry Limited"
+      },
+      "name": "com.qnx.qnx800.target.security.pam",
+      "version": "0.0.1.00135T202311191043L",
+      "description": "QNX\u00ae SDP 8.0 Security - Pluggable Authentication Module (PAM) Support",
+      "purl": "pkg:generic/qnx/com.qnx.qnx800.target.security.pam@0.0.1.00135T202311191043L",
+      "properties": [
+        {
+          "name": "qsp:package-id",
+          "value": "com.qnx.qnx800.target.security.pam"
+        },
+        {
+          "name": "qsp:package-version",
+          "value": "0.0.1.00135T202311191043L"
+        },
+        {
+          "name": "qsp:integrity",
+          "value": "verified"
+        },
+        {
+          "name": "qsp:file-count",
+          "value": "9"
+        },
+        {
+          "name": "qsp:signature",
+          "value": "valid"
+        },
+        {
+          "name": "qsp:signer-key-sha256",
+          "value": "3c39cc91e5da80bef7b54543b6012da554e0b8a393a1b27b9d47d6a8bb976952"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "lib/dll/pam/pam_deny.so"
+          },
+          {
+            "location": "lib/dll/pam/pam_echo.so"
+          },
+          {
+            "location": "lib/dll/pam/pam_exec.so"
+          },
+          {
+            "location": "lib/dll/pam/pam_group.so"
+          },
+          {
+            "location": "lib/dll/pam/pam_permit.so"
+          },
+          {
+            "location": "lib/dll/pam/pam_qnx.so"
+          },
+          {
+            "location": "lib/dll/pam/pam_rootok.so"
+          },
+          {
+            "location": "lib/dll/pam/pam_self.so"
+          },
+          {
+            "location": "lib/libpam.so.2"
+          }
+        ]
+      }
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:com.qnx.qnx800.target.security.random",
+      "supplier": {
+        "name": "BlackBerry Limited"
+      },
+      "name": "com.qnx.qnx800.target.security.random",
+      "version": "0.0.1.00135T202311191043L",
+      "description": "QNX\u00ae SDP 8.0 Security - Random Service and Entropy Libraries",
+      "purl": "pkg:generic/qnx/com.qnx.qnx800.target.security.random@0.0.1.00135T202311191043L",
+      "properties": [
+        {
+          "name": "qsp:package-id",
+          "value": "com.qnx.qnx800.target.security.random"
+        },
+        {
+          "name": "qsp:package-version",
+          "value": "0.0.1.00135T202311191043L"
+        },
+        {
+          "name": "qsp:integrity",
+          "value": "verified"
+        },
+        {
+          "name": "qsp:file-count",
+          "value": "2"
+        },
+        {
+          "name": "qsp:signature",
+          "value": "valid"
+        },
+        {
+          "name": "qsp:signer-key-sha256",
+          "value": "3c39cc91e5da80bef7b54543b6012da554e0b8a393a1b27b9d47d6a8bb976952"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "bin/random"
+          },
+          {
+            "location": "lib/dll/devr-virtio.so"
+          }
+        ]
+      }
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:com.qnx.qnx800.target.security.secpol",
+      "supplier": {
+        "name": "BlackBerry Limited"
+      },
+      "name": "com.qnx.qnx800.target.security.secpol",
+      "version": "0.6.0.06031T202610011839L",
+      "description": "QNX\u00ae SDP 8.0 Security - Security Policy - Core",
+      "purl": "pkg:generic/qnx/com.qnx.qnx800.target.security.secpol@0.6.0.06031T202610011839L",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "git@gitlab.rim.net:qnx/products/qnxcore.git",
+          "comment": "commit 22e6ac10b2985b1c465a04b6d5a007bca0bdba4c"
+        }
+      ],
+      "properties": [
+        {
+          "name": "qsp:package-id",
+          "value": "com.qnx.qnx800.target.security.secpol"
+        },
+        {
+          "name": "qsp:package-version",
+          "value": "0.6.0.06031T202610011839L"
+        },
+        {
+          "name": "qsp:integrity",
+          "value": "verified"
+        },
+        {
+          "name": "qsp:file-count",
+          "value": "1"
+        },
+        {
+          "name": "qsp:signature",
+          "value": "valid"
+        },
+        {
+          "name": "qsp:signer-key-sha256",
+          "value": "3c39cc91e5da80bef7b54543b6012da554e0b8a393a1b27b9d47d6a8bb976952"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "lib/libsecpol.so.1"
+          }
+        ]
+      }
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:com.qnx.qnx800.target.security.secpol.support",
+      "supplier": {
+        "name": "BlackBerry Limited"
+      },
+      "name": "com.qnx.qnx800.target.security.secpol.support",
+      "version": "0.6.0.06031T202610011839L",
+      "description": "QNX\u00ae SDP 8.0 Security - Security Policy - Support",
+      "purl": "pkg:generic/qnx/com.qnx.qnx800.target.security.secpol.support@0.6.0.06031T202610011839L",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "git@gitlab.rim.net:qnx/products/qnxcore.git",
+          "comment": "commit 22e6ac10b2985b1c465a04b6d5a007bca0bdba4c"
+        }
+      ],
+      "properties": [
+        {
+          "name": "qsp:package-id",
+          "value": "com.qnx.qnx800.target.security.secpol.support"
+        },
+        {
+          "name": "qsp:package-version",
+          "value": "0.6.0.06031T202610011839L"
+        },
+        {
+          "name": "qsp:integrity",
+          "value": "verified"
+        },
+        {
+          "name": "qsp:file-count",
+          "value": "2"
+        },
+        {
+          "name": "qsp:signature",
+          "value": "valid"
+        },
+        {
+          "name": "qsp:signer-key-sha256",
+          "value": "3c39cc91e5da80bef7b54543b6012da554e0b8a393a1b27b9d47d6a8bb976952"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "bin/secpol"
+          },
+          {
+            "location": "bin/secpolmonitor"
+          }
+        ]
+      }
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:com.qnx.qnx800.target.text.charconv",
+      "supplier": {
+        "name": "BlackBerry Limited"
+      },
+      "name": "com.qnx.qnx800.target.text.charconv",
+      "version": "0.0.1.00135T202311191043L",
+      "description": "QNX\u00ae SDP 8.0 Character-set Conversion Package",
+      "purl": "pkg:generic/qnx/com.qnx.qnx800.target.text.charconv@0.0.1.00135T202311191043L",
+      "properties": [
+        {
+          "name": "qsp:package-id",
+          "value": "com.qnx.qnx800.target.text.charconv"
+        },
+        {
+          "name": "qsp:package-version",
+          "value": "0.0.1.00135T202311191043L"
+        },
+        {
+          "name": "qsp:integrity",
+          "value": "verified"
+        },
+        {
+          "name": "qsp:file-count",
+          "value": "1"
+        },
+        {
+          "name": "qsp:signature",
+          "value": "valid"
+        },
+        {
+          "name": "qsp:signer-key-sha256",
+          "value": "3c39cc91e5da80bef7b54543b6012da554e0b8a393a1b27b9d47d6a8bb976952"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "lib/libiconv.so.1"
+          }
+        ]
+      }
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:com.qnx.qnx800.target.tools.cpp",
+      "supplier": {
+        "name": "BlackBerry Limited"
+      },
+      "name": "com.qnx.qnx800.target.tools.cpp",
+      "version": "12.2.0.01008T202610011452L",
+      "description": "QNX\u00ae SDP 8.0 OS Services - GCC target contents",
+      "purl": "pkg:generic/qnx/com.qnx.qnx800.target.tools.cpp@12.2.0.01008T202610011452L",
+      "properties": [
+        {
+          "name": "qsp:package-id",
+          "value": "com.qnx.qnx800.target.tools.cpp"
+        },
+        {
+          "name": "qsp:package-version",
+          "value": "12.2.0.01008T202610011452L"
+        },
+        {
+          "name": "qsp:integrity",
+          "value": "verified"
+        },
+        {
+          "name": "qsp:file-count",
+          "value": "2"
+        },
+        {
+          "name": "qsp:signature",
+          "value": "valid"
+        },
+        {
+          "name": "qsp:signer-key-sha256",
+          "value": "3c39cc91e5da80bef7b54543b6012da554e0b8a393a1b27b9d47d6a8bb976952"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "lib/libgcc_s.so.1"
+          },
+          {
+            "location": "lib/libstdc++.so.6"
+          }
+        ]
+      }
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:com.qnx.qnx800.target.usb.base",
+      "supplier": {
+        "name": "BlackBerry Limited"
+      },
+      "name": "com.qnx.qnx800.target.usb.base",
+      "version": "0.2.0.00070T202609111428L",
+      "description": "QNX\u00ae SDP 8.0 USB - Base",
+      "purl": "pkg:generic/qnx/com.qnx.qnx800.target.usb.base@0.2.0.00070T202609111428L",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "git@gitlab.rim.net:qnx/products/bsp/usb.git",
+          "comment": "commit e4134b8a987e740d4fe65fbd557372c1a28754bd"
+        }
+      ],
+      "properties": [
+        {
+          "name": "qsp:package-id",
+          "value": "com.qnx.qnx800.target.usb.base"
+        },
+        {
+          "name": "qsp:package-version",
+          "value": "0.2.0.00070T202609111428L"
+        },
+        {
+          "name": "qsp:integrity",
+          "value": "verified"
+        },
+        {
+          "name": "qsp:file-count",
+          "value": "6"
+        },
+        {
+          "name": "qsp:signature",
+          "value": "valid"
+        },
+        {
+          "name": "qsp:signer-key-sha256",
+          "value": "3c39cc91e5da80bef7b54543b6012da554e0b8a393a1b27b9d47d6a8bb976952"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "bin/io-usb-otg"
+          },
+          {
+            "location": "bin/usb"
+          },
+          {
+            "location": "lib/dll/devu-hcd-ehci.so"
+          },
+          {
+            "location": "lib/dll/devu-hcd-uhci.so"
+          },
+          {
+            "location": "lib/dll/devu-hcd-xhci.so"
+          },
+          {
+            "location": "lib/libusbdi.so.2"
+          }
+        ]
+      }
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:com.qnx.qnx800.target.usb.dcd",
+      "supplier": {
+        "name": "BlackBerry Limited"
+      },
+      "name": "com.qnx.qnx800.target.usb.dcd",
+      "version": "0.1.0.00060T202605201516L",
+      "description": "QNX\u00ae SDP 8.0 USB - DCD",
+      "purl": "pkg:generic/qnx/com.qnx.qnx800.target.usb.dcd@0.1.0.00060T202605201516L",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "git@gitlab.rim.net:qnx/products/bsp/usb.git",
+          "comment": "commit 435c0526403fbd9ee021905b1b716a4868de5a84"
+        }
+      ],
+      "properties": [
+        {
+          "name": "qsp:package-id",
+          "value": "com.qnx.qnx800.target.usb.dcd"
+        },
+        {
+          "name": "qsp:package-version",
+          "value": "0.1.0.00060T202605201516L"
+        },
+        {
+          "name": "qsp:integrity",
+          "value": "verified"
+        },
+        {
+          "name": "qsp:file-count",
+          "value": "1"
+        },
+        {
+          "name": "qsp:signature",
+          "value": "valid"
+        },
+        {
+          "name": "qsp:signer-key-sha256",
+          "value": "3c39cc91e5da80bef7b54543b6012da554e0b8a393a1b27b9d47d6a8bb976952"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "lib/libusbdci.so.2"
+          }
+        ]
+      }
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:com.qnx.qnx800.target.utils.base.d",
+      "supplier": {
+        "name": "BlackBerry Limited"
+      },
+      "name": "com.qnx.qnx800.target.utils.base.d",
+      "version": "0.0.1.00135T202311191043L",
+      "description": "QNX\u00ae SDP 8.0 Utilities - D",
+      "purl": "pkg:generic/qnx/com.qnx.qnx800.target.utils.base.d@0.0.1.00135T202311191043L",
+      "properties": [
+        {
+          "name": "qsp:package-id",
+          "value": "com.qnx.qnx800.target.utils.base.d"
+        },
+        {
+          "name": "qsp:package-version",
+          "value": "0.0.1.00135T202311191043L"
+        },
+        {
+          "name": "qsp:integrity",
+          "value": "verified"
+        },
+        {
+          "name": "qsp:file-count",
+          "value": "1"
+        },
+        {
+          "name": "qsp:signature",
+          "value": "valid"
+        },
+        {
+          "name": "qsp:signer-key-sha256",
+          "value": "3c39cc91e5da80bef7b54543b6012da554e0b8a393a1b27b9d47d6a8bb976952"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "bin/df"
+          }
+        ]
+      }
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:com.qnx.qnx800.target.utils.base.e",
+      "supplier": {
+        "name": "BlackBerry Limited"
+      },
+      "name": "com.qnx.qnx800.target.utils.base.e",
+      "version": "0.0.1.00135T202311191043L",
+      "description": "QNX\u00ae SDP 8.0 Utilities - E",
+      "purl": "pkg:generic/qnx/com.qnx.qnx800.target.utils.base.e@0.0.1.00135T202311191043L",
+      "properties": [
+        {
+          "name": "qsp:package-id",
+          "value": "com.qnx.qnx800.target.utils.base.e"
+        },
+        {
+          "name": "qsp:package-version",
+          "value": "0.0.1.00135T202311191043L"
+        },
+        {
+          "name": "qsp:integrity",
+          "value": "verified"
+        },
+        {
+          "name": "qsp:file-count",
+          "value": "1"
+        },
+        {
+          "name": "qsp:signature",
+          "value": "valid"
+        },
+        {
+          "name": "qsp:signer-key-sha256",
+          "value": "3c39cc91e5da80bef7b54543b6012da554e0b8a393a1b27b9d47d6a8bb976952"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "bin/vi"
+          }
+        ]
+      }
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:com.qnx.qnx800.target.utils.base.f",
+      "supplier": {
+        "name": "BlackBerry Limited"
+      },
+      "name": "com.qnx.qnx800.target.utils.base.f",
+      "version": "0.0.1.00135T202311191043L",
+      "description": "QNX\u00ae SDP 8.0 Utilities - F",
+      "purl": "pkg:generic/qnx/com.qnx.qnx800.target.utils.base.f@0.0.1.00135T202311191043L",
+      "properties": [
+        {
+          "name": "qsp:package-id",
+          "value": "com.qnx.qnx800.target.utils.base.f"
+        },
+        {
+          "name": "qsp:package-version",
+          "value": "0.0.1.00135T202311191043L"
+        },
+        {
+          "name": "qsp:integrity",
+          "value": "verified"
+        },
+        {
+          "name": "qsp:file-count",
+          "value": "1"
+        },
+        {
+          "name": "qsp:signature",
+          "value": "valid"
+        },
+        {
+          "name": "qsp:signer-key-sha256",
+          "value": "3c39cc91e5da80bef7b54543b6012da554e0b8a393a1b27b9d47d6a8bb976952"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "bin/fullpath"
+          }
+        ]
+      }
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:com.qnx.qnx800.target.utils.base.h",
+      "supplier": {
+        "name": "BlackBerry Limited"
+      },
+      "name": "com.qnx.qnx800.target.utils.base.h",
+      "version": "0.0.1.00135T202311191043L",
+      "description": "QNX\u00ae SDP 8.0 Utilities - H",
+      "purl": "pkg:generic/qnx/com.qnx.qnx800.target.utils.base.h@0.0.1.00135T202311191043L",
+      "properties": [
+        {
+          "name": "qsp:package-id",
+          "value": "com.qnx.qnx800.target.utils.base.h"
+        },
+        {
+          "name": "qsp:package-version",
+          "value": "0.0.1.00135T202311191043L"
+        },
+        {
+          "name": "qsp:integrity",
+          "value": "verified"
+        },
+        {
+          "name": "qsp:file-count",
+          "value": "1"
+        },
+        {
+          "name": "qsp:signature",
+          "value": "valid"
+        },
+        {
+          "name": "qsp:signer-key-sha256",
+          "value": "3c39cc91e5da80bef7b54543b6012da554e0b8a393a1b27b9d47d6a8bb976952"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "bin/hostname"
+          }
+        ]
+      }
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:com.qnx.qnx800.target.utils.base.k",
+      "supplier": {
+        "name": "BlackBerry Limited"
+      },
+      "name": "com.qnx.qnx800.target.utils.base.k",
+      "version": "0.0.1.00282T202404151301L",
+      "description": "QNX\u00ae SDP 8.0 Utilities - K",
+      "purl": "pkg:generic/qnx/com.qnx.qnx800.target.utils.base.k@0.0.1.00282T202404151301L",
+      "properties": [
+        {
+          "name": "qsp:package-id",
+          "value": "com.qnx.qnx800.target.utils.base.k"
+        },
+        {
+          "name": "qsp:package-version",
+          "value": "0.0.1.00282T202404151301L"
+        },
+        {
+          "name": "qsp:integrity",
+          "value": "verified"
+        },
+        {
+          "name": "qsp:file-count",
+          "value": "1"
+        },
+        {
+          "name": "qsp:signature",
+          "value": "valid"
+        },
+        {
+          "name": "qsp:signer-key-sha256",
+          "value": "3c39cc91e5da80bef7b54543b6012da554e0b8a393a1b27b9d47d6a8bb976952"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "bin/ksh"
+          }
+        ]
+      }
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:com.qnx.qnx800.target.utils.base.m",
+      "supplier": {
+        "name": "BlackBerry Limited"
+      },
+      "name": "com.qnx.qnx800.target.utils.base.m",
+      "version": "0.6.0.06031T202610011839L",
+      "description": "QNX\u00ae SDP 8.0 Utilities - M",
+      "purl": "pkg:generic/qnx/com.qnx.qnx800.target.utils.base.m@0.6.0.06031T202610011839L",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "git@gitlab.rim.net:qnx/products/qnxcore.git",
+          "comment": "commit 22e6ac10b2985b1c465a04b6d5a007bca0bdba4c"
+        }
+      ],
+      "properties": [
+        {
+          "name": "qsp:package-id",
+          "value": "com.qnx.qnx800.target.utils.base.m"
+        },
+        {
+          "name": "qsp:package-version",
+          "value": "0.6.0.06031T202610011839L"
+        },
+        {
+          "name": "qsp:integrity",
+          "value": "verified"
+        },
+        {
+          "name": "qsp:file-count",
+          "value": "1"
+        },
+        {
+          "name": "qsp:signature",
+          "value": "valid"
+        },
+        {
+          "name": "qsp:signer-key-sha256",
+          "value": "3c39cc91e5da80bef7b54543b6012da554e0b8a393a1b27b9d47d6a8bb976952"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "bin/mount"
+          }
+        ]
+      }
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:com.qnx.qnx800.target.utils.base.s",
+      "supplier": {
+        "name": "BlackBerry Limited"
+      },
+      "name": "com.qnx.qnx800.target.utils.base.s",
+      "version": "0.0.1.00135T202311191043L",
+      "description": "QNX\u00ae SDP 8.0 Utilities - S",
+      "purl": "pkg:generic/qnx/com.qnx.qnx800.target.utils.base.s@0.0.1.00135T202311191043L",
+      "properties": [
+        {
+          "name": "qsp:package-id",
+          "value": "com.qnx.qnx800.target.utils.base.s"
+        },
+        {
+          "name": "qsp:package-version",
+          "value": "0.0.1.00135T202311191043L"
+        },
+        {
+          "name": "qsp:integrity",
+          "value": "verified"
+        },
+        {
+          "name": "qsp:file-count",
+          "value": "1"
+        },
+        {
+          "name": "qsp:signature",
+          "value": "valid"
+        },
+        {
+          "name": "qsp:signer-key-sha256",
+          "value": "3c39cc91e5da80bef7b54543b6012da554e0b8a393a1b27b9d47d6a8bb976952"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "bin/sync"
+          }
+        ]
+      }
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:com.qnx.qnx800.target.utils.base.t",
+      "supplier": {
+        "name": "BlackBerry Limited"
+      },
+      "name": "com.qnx.qnx800.target.utils.base.t",
+      "version": "0.6.0.06031T202610011839L",
+      "description": "QNX\u00ae SDP 8.0 Utilities - T",
+      "purl": "pkg:generic/qnx/com.qnx.qnx800.target.utils.base.t@0.6.0.06031T202610011839L",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "git@gitlab.rim.net:qnx/products/qnxcore.git",
+          "comment": "commit 22e6ac10b2985b1c465a04b6d5a007bca0bdba4c"
+        }
+      ],
+      "properties": [
+        {
+          "name": "qsp:package-id",
+          "value": "com.qnx.qnx800.target.utils.base.t"
+        },
+        {
+          "name": "qsp:package-version",
+          "value": "0.6.0.06031T202610011839L"
+        },
+        {
+          "name": "qsp:integrity",
+          "value": "verified"
+        },
+        {
+          "name": "qsp:file-count",
+          "value": "1"
+        },
+        {
+          "name": "qsp:signature",
+          "value": "valid"
+        },
+        {
+          "name": "qsp:signer-key-sha256",
+          "value": "3c39cc91e5da80bef7b54543b6012da554e0b8a393a1b27b9d47d6a8bb976952"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "bin/top"
+          }
+        ]
+      }
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:com.qnx.qnx800.target.utils.base.u",
+      "supplier": {
+        "name": "BlackBerry Limited"
+      },
+      "name": "com.qnx.qnx800.target.utils.base.u",
+      "version": "0.0.1.00135T202311191043L",
+      "description": "QNX\u00ae SDP 8.0 Utilities - U",
+      "purl": "pkg:generic/qnx/com.qnx.qnx800.target.utils.base.u@0.0.1.00135T202311191043L",
+      "properties": [
+        {
+          "name": "qsp:package-id",
+          "value": "com.qnx.qnx800.target.utils.base.u"
+        },
+        {
+          "name": "qsp:package-version",
+          "value": "0.0.1.00135T202311191043L"
+        },
+        {
+          "name": "qsp:integrity",
+          "value": "verified"
+        },
+        {
+          "name": "qsp:file-count",
+          "value": "1"
+        },
+        {
+          "name": "qsp:signature",
+          "value": "valid"
+        },
+        {
+          "name": "qsp:signer-key-sha256",
+          "value": "3c39cc91e5da80bef7b54543b6012da554e0b8a393a1b27b9d47d6a8bb976952"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "bin/umount"
+          }
+        ]
+      }
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:com.qnx.qnx800.target.utils.debugtools",
+      "supplier": {
+        "name": "BlackBerry Limited"
+      },
+      "name": "com.qnx.qnx800.target.utils.debugtools",
+      "version": "0.2.0.06031T202610011839L",
+      "description": "QNX\u00ae SDP 8.0 Utilities - Debugging Tools",
+      "purl": "pkg:generic/qnx/com.qnx.qnx800.target.utils.debugtools@0.2.0.06031T202610011839L",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "git@gitlab.rim.net:qnx/products/qnxcore.git",
+          "comment": "commit 22e6ac10b2985b1c465a04b6d5a007bca0bdba4c"
+        }
+      ],
+      "properties": [
+        {
+          "name": "qsp:package-id",
+          "value": "com.qnx.qnx800.target.utils.debugtools"
+        },
+        {
+          "name": "qsp:package-version",
+          "value": "0.2.0.06031T202610011839L"
+        },
+        {
+          "name": "qsp:integrity",
+          "value": "verified"
+        },
+        {
+          "name": "qsp:file-count",
+          "value": "2"
+        },
+        {
+          "name": "qsp:signature",
+          "value": "valid"
+        },
+        {
+          "name": "qsp:signer-key-sha256",
+          "value": "3c39cc91e5da80bef7b54543b6012da554e0b8a393a1b27b9d47d6a8bb976952"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "bin/pdebug"
+          },
+          {
+            "location": "lib/librcheck.so.1"
+          }
+        ]
+      }
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:com.qnx.qnx800.target.utils.gawk",
+      "supplier": {
+        "name": "BlackBerry Limited"
+      },
+      "name": "com.qnx.qnx800.target.utils.gawk",
+      "version": "0.6.0.06031T202610011839L",
+      "description": "QNX\u00ae SDP 8.0 Utilities - GNU Awk",
+      "purl": "pkg:generic/qnx/com.qnx.qnx800.target.utils.gawk@0.6.0.06031T202610011839L",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "git@gitlab.rim.net:qnx/products/qnxcore.git",
+          "comment": "commit 22e6ac10b2985b1c465a04b6d5a007bca0bdba4c"
+        }
+      ],
+      "properties": [
+        {
+          "name": "qsp:package-id",
+          "value": "com.qnx.qnx800.target.utils.gawk"
+        },
+        {
+          "name": "qsp:package-version",
+          "value": "0.6.0.06031T202610011839L"
+        },
+        {
+          "name": "qsp:integrity",
+          "value": "verified"
+        },
+        {
+          "name": "qsp:file-count",
+          "value": "1"
+        },
+        {
+          "name": "qsp:signature",
+          "value": "valid"
+        },
+        {
+          "name": "qsp:signer-key-sha256",
+          "value": "3c39cc91e5da80bef7b54543b6012da554e0b8a393a1b27b9d47d6a8bb976952"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "bin/gawk"
+          }
+        ]
+      }
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:com.qnx.qnx800.target.utils.hw",
+      "supplier": {
+        "name": "BlackBerry Limited"
+      },
+      "name": "com.qnx.qnx800.target.utils.hw",
+      "version": "0.2.0.00014T202411230051L",
+      "description": "QNX\u00ae SDP 8.0 Utilities - hardware",
+      "purl": "pkg:generic/qnx/com.qnx.qnx800.target.utils.hw@0.2.0.00014T202411230051L",
+      "properties": [
+        {
+          "name": "qsp:package-id",
+          "value": "com.qnx.qnx800.target.utils.hw"
+        },
+        {
+          "name": "qsp:package-version",
+          "value": "0.2.0.00014T202411230051L"
+        },
+        {
+          "name": "qsp:integrity",
+          "value": "verified"
+        },
+        {
+          "name": "qsp:file-count",
+          "value": "1"
+        },
+        {
+          "name": "qsp:signature",
+          "value": "valid"
+        },
+        {
+          "name": "qsp:signer-key-sha256",
+          "value": "3c39cc91e5da80bef7b54543b6012da554e0b8a393a1b27b9d47d6a8bb976952"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "sbin/rtc"
+          }
+        ]
+      }
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:com.qnx.qnx800.target.utils.libunwind",
+      "supplier": {
+        "name": "BlackBerry Limited"
+      },
+      "name": "libunwind",
+      "description": "QNX\u00ae SDP 8.0 Utilities - libunwind",
+      "version": "1.8.2",
+      "purl": "pkg:generic/libunwind@1.8.2",
+      "cpe": "cpe:2.3:a:libunwind_project:libunwind:1.8.2:*:*:*:*:*:*:*",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "git@gitlab.rim.net:qnx/osr/libunwind.git",
+          "comment": "commit 629bff669b3348fcba3a5b326a784dc527ade49e"
+        }
+      ],
+      "properties": [
+        {
+          "name": "qsp:package-id",
+          "value": "com.qnx.qnx800.target.utils.libunwind"
+        },
+        {
+          "name": "qsp:package-version",
+          "value": "1.8.2.00175T202605211154L"
+        },
+        {
+          "name": "qsp:integrity",
+          "value": "verified"
+        },
+        {
+          "name": "qsp:file-count",
+          "value": "1"
+        },
+        {
+          "name": "qsp:signature",
+          "value": "valid"
+        },
+        {
+          "name": "qsp:signer-key-sha256",
+          "value": "3c39cc91e5da80bef7b54543b6012da554e0b8a393a1b27b9d47d6a8bb976952"
+        },
+        {
+          "name": "qsp:version-source",
+          "value": "package-version"
+        },
+        {
+          "name": "qsp:version-evidence",
+          "value": "QNX package version 1.8.2.00175T202605211154L"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "lib/libunwind.so.8"
+          }
+        ]
+      }
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:com.qnx.qnx800.target.utils.qnx",
+      "supplier": {
+        "name": "BlackBerry Limited"
+      },
+      "name": "com.qnx.qnx800.target.utils.qnx",
+      "version": "0.6.0.06031T202610011839L",
+      "description": "QNX\u00ae SDP 8.0 Utilities - QNX Utils",
+      "purl": "pkg:generic/qnx/com.qnx.qnx800.target.utils.qnx@0.6.0.06031T202610011839L",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "git@gitlab.rim.net:qnx/products/qnxcore.git",
+          "comment": "commit 22e6ac10b2985b1c465a04b6d5a007bca0bdba4c"
+        }
+      ],
+      "properties": [
+        {
+          "name": "qsp:package-id",
+          "value": "com.qnx.qnx800.target.utils.qnx"
+        },
+        {
+          "name": "qsp:package-version",
+          "value": "0.6.0.06031T202610011839L"
+        },
+        {
+          "name": "qsp:integrity",
+          "value": "verified"
+        },
+        {
+          "name": "qsp:file-count",
+          "value": "3"
+        },
+        {
+          "name": "qsp:signature",
+          "value": "valid"
+        },
+        {
+          "name": "qsp:signer-key-sha256",
+          "value": "3c39cc91e5da80bef7b54543b6012da554e0b8a393a1b27b9d47d6a8bb976952"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "bin/hogs"
+          },
+          {
+            "location": "bin/ldd"
+          },
+          {
+            "location": "bin/stty"
+          }
+        ]
+      }
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:com.qnx.qnx800.target.utils.system",
+      "supplier": {
+        "name": "BlackBerry Limited"
+      },
+      "name": "com.qnx.qnx800.target.utils.system",
+      "version": "0.2.1.06031T202610011839L",
+      "description": "QNX\u00ae SDP 8.0 Utilities - System",
+      "purl": "pkg:generic/qnx/com.qnx.qnx800.target.utils.system@0.2.1.06031T202610011839L",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "git@gitlab.rim.net:qnx/products/qnxcore.git",
+          "comment": "commit 22e6ac10b2985b1c465a04b6d5a007bca0bdba4c"
+        }
+      ],
+      "properties": [
+        {
+          "name": "qsp:package-id",
+          "value": "com.qnx.qnx800.target.utils.system"
+        },
+        {
+          "name": "qsp:package-version",
+          "value": "0.2.1.06031T202610011839L"
+        },
+        {
+          "name": "qsp:integrity",
+          "value": "verified"
+        },
+        {
+          "name": "qsp:file-count",
+          "value": "7"
+        },
+        {
+          "name": "qsp:signature",
+          "value": "valid"
+        },
+        {
+          "name": "qsp:signer-key-sha256",
+          "value": "3c39cc91e5da80bef7b54543b6012da554e0b8a393a1b27b9d47d6a8bb976952"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "bin/getfacl"
+          },
+          {
+            "location": "bin/on"
+          },
+          {
+            "location": "bin/pidin"
+          },
+          {
+            "location": "bin/setfacl"
+          },
+          {
+            "location": "bin/slay"
+          },
+          {
+            "location": "bin/use"
+          },
+          {
+            "location": "usr/bin/getconf"
+          }
+        ]
+      }
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "image",
+      "dependsOn": [
+        "file:bin/diagd",
+        "file:bin/gatewayd",
+        "file:bin/sensord",
+        "pkg:com.qnx.qnx800.host.mkqnximage",
+        "pkg:com.qnx.qnx800.osr.bsdtar",
+        "pkg:com.qnx.qnx800.osr.less",
+        "pkg:com.qnx.qnx800.osr.sqlite3",
+        "pkg:com.qnx.qnx800.osr.toybox",
+        "pkg:com.qnx.qnx800.target.base",
+        "pkg:com.qnx.qnx800.target.base.compression.bz2",
+        "pkg:com.qnx.qnx800.target.base.compression.libz",
+        "pkg:com.qnx.qnx800.target.base.compression.lzma",
+        "pkg:com.qnx.qnx800.target.base.cpp",
+        "pkg:com.qnx.qnx800.target.base.libcatalog",
+        "pkg:com.qnx.qnx800.target.base.libexpat",
+        "pkg:com.qnx.qnx800.target.base.libm",
+        "pkg:com.qnx.qnx800.target.base.libregex",
+        "pkg:com.qnx.qnx800.target.base.libxml2",
+        "pkg:com.qnx.qnx800.target.base.shutdown",
+        "pkg:com.qnx.qnx800.target.base.text.ncurses",
+        "pkg:com.qnx.qnx800.target.connectivity.devc",
+        "pkg:com.qnx.qnx800.target.driver.virtio.devb",
+        "pkg:com.qnx.qnx800.target.drivers.libfdt",
+        "pkg:com.qnx.qnx800.target.fs.base",
+        "pkg:com.qnx.qnx800.target.fs.cam",
+        "pkg:com.qnx.qnx800.target.fs.dosfs",
+        "pkg:com.qnx.qnx800.target.fs.notify",
+        "pkg:com.qnx.qnx800.target.fs.qnx6fs",
+        "pkg:com.qnx.qnx800.target.fs.qtdfs",
+        "pkg:com.qnx.qnx800.target.fs.utils",
+        "pkg:com.qnx.qnx800.target.microkernel.core",
+        "pkg:com.qnx.qnx800.target.microkernel.libslog2",
+        "pkg:com.qnx.qnx800.target.microkernel.slogger2",
+        "pkg:com.qnx.qnx800.target.microkernel.tools",
+        "pkg:com.qnx.qnx800.target.net.curl",
+        "pkg:com.qnx.qnx800.target.net.devsfdt",
+        "pkg:com.qnx.qnx800.target.net.devspci",
+        "pkg:com.qnx.qnx800.target.net.devsusb",
+        "pkg:com.qnx.qnx800.target.net.devsvirtio",
+        "pkg:com.qnx.qnx800.target.net.devutils",
+        "pkg:com.qnx.qnx800.target.net.dhcp",
+        "pkg:com.qnx.qnx800.target.net.iosock",
+        "pkg:com.qnx.qnx800.target.net.iperf2",
+        "pkg:com.qnx.qnx800.target.net.iperf3",
+        "pkg:com.qnx.qnx800.target.net.modsphy",
+        "pkg:com.qnx.qnx800.target.net.nfs",
+        "pkg:com.qnx.qnx800.target.net.ntp",
+        "pkg:com.qnx.qnx800.target.net.openSSH",
+        "pkg:com.qnx.qnx800.target.net.tcpdump",
+        "pkg:com.qnx.qnx800.target.net.utils",
+        "pkg:com.qnx.qnx800.target.net.utils.if_up",
+        "pkg:com.qnx.qnx800.target.net.utils.ifwatchd",
+        "pkg:com.qnx.qnx800.target.os_services.base",
+        "pkg:com.qnx.qnx800.target.os_services.libjson",
+        "pkg:com.qnx.qnx800.target.os_services.libqh",
+        "pkg:com.qnx.qnx800.target.os_services.mqueue",
+        "pkg:com.qnx.qnx800.target.pci.lib",
+        "pkg:com.qnx.qnx800.target.pci.uisupport",
+        "pkg:com.qnx.qnx800.target.pci.utils",
+        "pkg:com.qnx.qnx800.target.security.authentication",
+        "pkg:com.qnx.qnx800.target.security.crypto.openssl3",
+        "pkg:com.qnx.qnx800.target.security.crypto.qcrypto.core",
+        "pkg:com.qnx.qnx800.target.security.crypto.qcrypto.openssl3",
+        "pkg:com.qnx.qnx800.target.security.pam",
+        "pkg:com.qnx.qnx800.target.security.random",
+        "pkg:com.qnx.qnx800.target.security.secpol",
+        "pkg:com.qnx.qnx800.target.security.secpol.support",
+        "pkg:com.qnx.qnx800.target.text.charconv",
+        "pkg:com.qnx.qnx800.target.tools.cpp",
+        "pkg:com.qnx.qnx800.target.usb.base",
+        "pkg:com.qnx.qnx800.target.usb.dcd",
+        "pkg:com.qnx.qnx800.target.utils.base.d",
+        "pkg:com.qnx.qnx800.target.utils.base.e",
+        "pkg:com.qnx.qnx800.target.utils.base.f",
+        "pkg:com.qnx.qnx800.target.utils.base.h",
+        "pkg:com.qnx.qnx800.target.utils.base.k",
+        "pkg:com.qnx.qnx800.target.utils.base.m",
+        "pkg:com.qnx.qnx800.target.utils.base.s",
+        "pkg:com.qnx.qnx800.target.utils.base.t",
+        "pkg:com.qnx.qnx800.target.utils.base.u",
+        "pkg:com.qnx.qnx800.target.utils.debugtools",
+        "pkg:com.qnx.qnx800.target.utils.gawk",
+        "pkg:com.qnx.qnx800.target.utils.hw",
+        "pkg:com.qnx.qnx800.target.utils.libunwind",
+        "pkg:com.qnx.qnx800.target.utils.qnx",
+        "pkg:com.qnx.qnx800.target.utils.system"
+      ]
+    }
+  ]
+}
