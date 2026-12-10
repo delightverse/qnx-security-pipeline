@@ -1,0 +1,42 @@
+---> Starting slogger2
+---> Starting PCI Services
+---> Starting fsevmgr
+---> Starting devb
+# Path=0 - 
+ target=0 lun=0     Direct-Access(0) - VIRTIO  Rev: 
+---> Mounting file systems
+---> Mounting file systems
+---> Starting Networking
+---> Starting sshd
+---> Starting misc
+---> Starting sensord
+sensord: serving /dev/sensor/temp, sampling every 100 ms at priority 21
+---> Starting gatewayd
+QSP-TESTS-BEGIN
+QSP-TEST-START /system/bin/qsp-test-gatewayd_test
+gatewayd: serving /dev/sensor/temp on http://0.0.0.0:8080/
+1..3
+ok 1 - GET / answered 200 on 127.0.0.1:8080
+ok 2 - JSON body with a sensor reading (temp_c=19.54)
+ok 3 - anything but GET / is refused (404)
+QSP-TEST-RESULT /system/bin/qsp-test-gatewayd_test 0
+QSP-TEST-START /system/bin/qsp-test-hardening_test
+1..3
+ok 1 - nothing listens on qconn's port 8000 (connection refused)
+ok 2 - /system/etc/ssh/sshd_config: PermitRootLogin no
+ok 3 - /system/etc/ssh/sshd_config: KbdInteractiveAuthentication no
+QSP-TEST-RESULT /system/bin/qsp-test-hardening_test 0
+QSP-TEST-START /system/bin/qsp-test-sensord_test
+1..3
+ok 1 - /dev/sensor/temp readable and well-formed (temp_c=19.60)
+ok 2 - reading within sensor range (-40..125 C)
+ok 3 - periodic sampling running (6 samples in 0.5 s, period 100 ms)
+# timer lateness so far: max 4023 us (informational under emulation)
+QSP-TEST-RESULT /system/bin/qsp-test-sensord_test 0
+QSP-TESTS-END
+
+To exit QEMU, type <ctrl>a x
+
+Process count:22
+Startup complete
+QNX noname 8.0.0 2026/10/30-09:09:47EDT QEMU_virt aarch64le

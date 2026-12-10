@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>qnx-security-pipeline</title>
-<meta name="description" content="Build, boot-test and audit QNX 8.0 images: sample reports from real x86_64 and aarch64 images.">
+<meta name="description" content="Build, boot-test and audit QNX 8.0 images: a real product blocked, fixed and released, with its CI reports for x86_64 and aarch64.">
 <style>
 :root {
   --bg: #fbfaf8; --fg: #1c1b1a; --muted: #5f5b57; --line: #e4e0db; --card: #ffffff;
@@ -41,6 +41,17 @@ dd { margin: 0; }
 ul { padding-left: 20px; margin: 0 0 12px; }
 li { margin-bottom: 6px; }
 code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.9em; }
+.build { margin-bottom: 16px; }
+.build h3 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+.badge { font-size: 0.8rem; font-weight: 600; padding: 2px 8px; border-radius: 999px; border: 1px solid currentColor; }
+.badge.fail { color: var(--bad); } .badge.pass { color: var(--ok); }
+.arch { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin-top: 12px; }
+.arch > div { border-top: 1px solid var(--line); padding-top: 10px; }
+.arch b { display: block; margin-bottom: 2px; }
+.why { margin: 0 0 4px; }
+table { border-collapse: collapse; width: 100%; font-size: 0.92rem; margin: 0 0 12px; }
+th, td { text-align: left; padding: 6px 10px 6px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+.scroll { overflow-x: auto; }
 footer { margin-top: 48px; color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--line); padding-top: 16px; }
 </style>
 </head>
@@ -52,8 +63,94 @@ footer { margin-top: 48px; color: var(--muted); font-size: 0.85rem; border-top: 
   verified SBOM is scanned for known vulnerabilities and hardening problems.</p>
   <p><a href="https://github.com/delightverse/qnx-security-pipeline">Source on GitHub</a></p>
 
-  <h2>Sample reports from real images</h2>
-  <p>Both images are QNX's own <code>mkqnximage</code> QEMU demo image from SDP 8.0.5, audited
+  <h2>A real product, from blocked to released</h2>
+  <p><a href="https://github.com/delightverse/qnx-sensor-gateway">qnx-sensor-gateway</a> is a small QNX 8.0 product built to use the pipeline
+  the way a team would: <code>sensord</code>, a resource manager sampling a sensor every 100 ms
+  at real-time priority, and <code>gatewayd</code>, which serves the readings over HTTP. Its CI
+  builds both programs for x86_64 and aarch64le, creates a fresh image, boot-tests it on QNX in
+  QEMU, removes the test programs and runs the release gate on the image that ships. Everything
+  below comes from those CI runs.</p>
+
+  <section class="card build">
+    <h3>v1: the first image <span class="badge fail">blocked</span></h3>
+    <p class="why">Built with <code>mkqnximage</code>'s defaults. The product worked and its tests
+    passed, but the gate stopped it: two SSH host private keys baked into the image, the
+    <code>qconn</code> debug agent started at boot, and SSH allowing root login.
+    <a href="https://github.com/delightverse/qnx-sensor-gateway/commit/4dabc87">Commit and CI run</a></p>
+    <div class="arch">
+      <div><b>x86_64</b><span class="fail">blocked</span>: 2 secrets, 2 high hardening findings<div class="files"><a href="gateway/v1/x86_64/report.html">report</a> <a href="gateway/v1/x86_64/sbom.cdx.json">SBOM</a> <a href="gateway/v1/x86_64/qsp.sarif">SARIF</a> <a href="gateway/v1/x86_64/report.json">JSON</a> <a href="gateway/v1/x86_64/boot-test.xml">JUnit</a> <a href="gateway/v1/x86_64/boot-console.log">boot console</a></div></div>
+      <div><b>aarch64le</b><span class="fail">blocked</span>: 2 secrets, 2 high hardening findings<div class="files"><a href="gateway/v1/aarch64le/report.html">report</a> <a href="gateway/v1/aarch64le/sbom.cdx.json">SBOM</a> <a href="gateway/v1/aarch64le/qsp.sarif">SARIF</a> <a href="gateway/v1/aarch64le/report.json">JSON</a> <a href="gateway/v1/aarch64le/boot-test.xml">JUnit</a> <a href="gateway/v1/aarch64le/boot-console.log">boot console</a></div></div>
+    </div>
+  </section>
+
+  <section class="card build">
+    <h3>v1.0.0: the hardened release <span class="badge pass">passed</span></h3>
+    <p class="why">No secrets and no hardening findings above low, under a stricter policy that
+    also blocks medium ones. Released with <a href="https://github.com/delightverse/qnx-sensor-gateway/releases/tag/v1.0.0">signed SBOMs</a>
+    that are <a href="https://github.com/delightverse/qnx-sensor-gateway/blob/main/.github/workflows/rescan.yml">re-scanned every day</a>.
+    <a href="https://github.com/delightverse/qnx-sensor-gateway/actions/runs/48078577436">CI run</a></p>
+    <div class="arch">
+      <div><b>x86_64</b><span class="pass">passed</span>: 174 files verified, 3 of 3 tests on QNX<div class="files"><a href="gateway/v2/x86_64/report.html">report</a> <a href="gateway/v2/x86_64/sbom.cdx.json">SBOM</a> <a href="gateway/v2/x86_64/qsp.sarif">SARIF</a> <a href="gateway/v2/x86_64/report.json">JSON</a> <a href="gateway/v2/x86_64/boot-test.xml">JUnit</a> <a href="gateway/v2/x86_64/boot-console.log">boot console</a></div></div>
+      <div><b>aarch64le</b><span class="pass">passed</span>: 166 files verified, 3 of 3 tests on QNX<div class="files"><a href="gateway/v2/aarch64le/report.html">report</a> <a href="gateway/v2/aarch64le/sbom.cdx.json">SBOM</a> <a href="gateway/v2/aarch64le/qsp.sarif">SARIF</a> <a href="gateway/v2/aarch64le/report.json">JSON</a> <a href="gateway/v2/aarch64le/boot-test.xml">JUnit</a> <a href="gateway/v2/aarch64le/boot-console.log">boot console</a></div></div>
+    </div>
+  </section>
+
+  <section class="card build">
+    <h3>Planted problems <span class="badge fail">blocked</span></h3>
+    <p class="why">A <a href="https://github.com/delightverse/qnx-sensor-gateway/tree/demo/planted-problems">branch that is never merged</a> adds
+    three mistakes to the hardened product: an admin password in a configuration file, a
+    diagnostics daemon (<code>diagd</code>) built without the hardening flags, and that daemon
+    listening on port 9000. It boots and its tests pass; the gate stops it.
+    <a href="https://github.com/delightverse/qnx-sensor-gateway/actions/runs/48081144764">CI run</a></p>
+    <div class="arch">
+      <div><b>x86_64</b><span class="fail">blocked</span>: the password, and <code>diagd</code>'s missing mitigations<div class="files"><a href="gateway/demo/x86_64/report.html">report</a> <a href="gateway/demo/x86_64/sbom.cdx.json">SBOM</a> <a href="gateway/demo/x86_64/qsp.sarif">SARIF</a> <a href="gateway/demo/x86_64/report.json">JSON</a> <a href="gateway/demo/x86_64/boot-test.xml">JUnit</a> <a href="gateway/demo/x86_64/boot-console.log">boot console</a></div></div>
+      <div><b>aarch64le</b><span class="fail">blocked</span>: the password<div class="files"><a href="gateway/demo/aarch64le/report.html">report</a> <a href="gateway/demo/aarch64le/sbom.cdx.json">SBOM</a> <a href="gateway/demo/aarch64le/qsp.sarif">SARIF</a> <a href="gateway/demo/aarch64le/report.json">JSON</a> <a href="gateway/demo/aarch64le/boot-test.xml">JUnit</a> <a href="gateway/demo/aarch64le/boot-console.log">boot console</a></div></div>
+    </div>
+  </section>
+
+  <h2>What changed from v1 to v1.0.0</h2>
+  <div class="scroll"><table>
+    <thead><tr><th>v1 finding</th><th>Fix in v1.0.0</th></tr></thead>
+    <tbody>
+      <tr><td>2 SSH host private keys in the image, the same in every copy (secrets)</td><td>Built with <code>--sshd-pregen=no</code>: each device makes its own keys at first boot</td></tr>
+      <tr><td><code>qconn</code> starts at boot (QSP-H001, high)</td><td>Removed by <a href="https://github.com/delightverse/qnx-sensor-gateway/blob/main/scripts/build-image.sh"><code>build-image.sh</code></a></td></tr>
+      <tr><td>SSH allows root login (QSP-H002, high)</td><td><code>PermitRootLogin no</code></td></tr>
+      <tr><td>SSH accepts passwords (QSP-H003, medium)</td><td><code>KbdInteractiveAuthentication no</code></td></tr>
+      <tr><td>The test programs were audited as part of the image</td><td>CI removes them before the audit: the image audited is the image shipped</td></tr>
+    </tbody>
+  </table></div>
+  <p>A new on-target test, <a href="https://github.com/delightverse/qnx-sensor-gateway/blob/main/tests/qnx/hardening_test.c"><code>hardening_test</code></a>,
+  checks the result on the running system. <code>qsp diff</code> between the two builds, for both
+  architectures:</p>
+  <div class="scroll"><table>
+    <thead><tr><th>Change</th><th>Component</th></tr></thead>
+    <tbody>
+      <tr><td>Removed</td><td><code>qsp-test-gatewayd_test</code></td></tr>
+      <tr><td>Removed</td><td><code>qsp-test-sensord_test</code></td></tr>
+    </tbody>
+  </table></div>
+  <p><b>Vulnerabilities: 0 introduced, 0 fixed.</b> The fixes were configuration, not package
+  versions. The 77 vulnerability matches are in QNX's own packages, the same in every build
+  here, and none is known to be exploited.</p>
+
+  <h2>What the planted problems show</h2>
+  <ul>
+    <li><b>One password, found twice.</b> It was written inline in the image buildfile, so it is
+      reported in both <code>build/system.build</code> and the <code>etc/gatewayd.conf</code> it
+      produces. Reports show a redacted hint, never the value.</li>
+    <li><b>The binary is read, not the build flags.</b> QNX 8.0's <code>qcc</code> adds PIE, full
+      RELRO and a stack protector even without flags, so <code>diagd</code> has them. It lacks
+      FORTIFY_SOURCE on both architectures and, on x86_64, a non-executable stack marking, which
+      the x86_64 linker leaves out without <code>-z noexecstack</code>. That is QSP-H008 and blocks.
+      The aarch64 toolchain marks the stack by default, so there is no finding there, and no false
+      alarm.</li>
+    <li><b>New network services are visible.</b> <code>diagd</code> is listed among the programs
+      started at boot as accepting network connections, found from its code calling
+      <code>listen()</code>, not from a list of known names.</li>
+  </ul>
+
+  <h2>Baseline: QNX's own demo image</h2>
+  <p>For comparison, QNX's own <code>mkqnximage</code> QEMU demo image from SDP 8.0.5, audited
   with the <a href="https://github.com/delightverse/qnx-security-pipeline/blob/main/examples/qsp-policy.toml">example release policy</a>
   and <a href="https://github.com/delightverse/qnx-security-pipeline/blob/main/examples/qsp-vex.json">VEX file</a>.</p>
   <div class="grid">
@@ -68,7 +165,7 @@ footer { margin-top: 48px; color: var(--muted); font-size: 0.85rem; border-top: 
         <dt>Boot test</dt><dd class="pass">passed</dd>
         <dt>Release gate</dt><dd class="fail">blocked</dd>
       </dl>
-      <div class="files"><a href="sample/x86/sbom.cdx.json">SBOM</a><a href="sample/x86/qsp.sarif">SARIF</a><a href="sample/x86/report.json">JSON</a><a href="sample/x86/boot-console.log">boot console</a></div>
+      <div class="files"><a href="sample/x86/sbom.cdx.json">SBOM</a> <a href="sample/x86/qsp.sarif">SARIF</a> <a href="sample/x86/report.json">JSON</a> <a href="sample/x86/boot-console.log">boot console</a></div>
     </section>
     <section class="card">
       <h3>aarch64le</h3>
@@ -81,11 +178,11 @@ footer { margin-top: 48px; color: var(--muted); font-size: 0.85rem; border-top: 
         <dt>Boot test</dt><dd class="pass">passed</dd>
         <dt>Release gate</dt><dd class="fail">blocked</dd>
       </dl>
-      <div class="files"><a href="sample/aarch64/sbom.cdx.json">SBOM</a><a href="sample/aarch64/qsp.sarif">SARIF</a><a href="sample/aarch64/report.json">JSON</a><a href="sample/aarch64/boot-console.log">boot console</a><a href="sample/aarch64/boot-test.xml">JUnit</a></div>
+      <div class="files"><a href="sample/aarch64/sbom.cdx.json">SBOM</a> <a href="sample/aarch64/qsp.sarif">SARIF</a> <a href="sample/aarch64/report.json">JSON</a> <a href="sample/aarch64/boot-console.log">boot console</a> <a href="sample/aarch64/boot-test.xml">JUnit</a></div>
     </section>
   </div>
 
-  <h2>Reading these results</h2>
+  <h2>Reading the baseline</h2>
   <ul>
     <li><b>The gate blocks on purpose.</b> QNX's demo image ships two SSH host keys, starts the
       <code>qconn</code> debug agent at boot and allows SSH root login. Those are fine for a demo
@@ -108,7 +205,8 @@ footer { margin-top: 48px; color: var(--muted); font-size: 0.85rem; border-top: 
     <li><a href="https://github.com/delightverse/qnx-security-pipeline/blob/main/docs/threat-model.md">Threat model</a>: what the tool protects against, and what it does not</li>
   </ul>
 
-  <footer>Generated by qnx-security-pipeline 0.1.0 on 5 December 2026. QNX software is
+  <footer>Product reports generated by qnx-security-pipeline in qnx-sensor-gateway's CI on
+  8 December 2026; baseline reports on 5 December 2026. QNX software is
   licensed separately and is not included here; these files describe an image, they do not
   contain it.</footer>
 </main>
